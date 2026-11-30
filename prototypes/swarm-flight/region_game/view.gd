@@ -120,11 +120,8 @@ func nectar_event(event: Dictionary) -> void:
 		if id < list.size(): item = list[id]
 	if (kind.begins_with("flower_") or kind.begins_with("material_")) and not item.is_empty() and not bool(item.get("enabled",true)): return
 	if kind == "material_hit": _material_recoil[id] = 0.24
-	if kind == "pulse" and model != null and model.field != null:
-		var target: Vector2 = event.get("to", model.p)
-		for candidate in model.field.materials:
-			if not bool(candidate.get("enabled",true)): continue
-			if int(event.get("source_id",-1)) == candidate.id or candidate.p.distance_to(target)<8: _material_recoil[int(candidate.id)] = 0.24
+	if kind == "pulse" and event.has("source_id"):
+		_material_recoil[int(event.source_id)] = .24
 	if not item.is_empty() and (kind.ends_with("_bud") or kind.ends_with("_ripe") or kind.ends_with("_fading") or kind.ends_with("_empty")):
 		_life_motes.append({"p":item.p,"age":0.0,"duration":0.9,
 			"fall":kind.ends_with("_fading") or kind.ends_with("_empty"),
@@ -283,6 +280,16 @@ func _draw() -> void:
 			if item.dropped: actors.append({"kind":"material_drop","y":item.p.y+6,"data":item})
 	var entry: Vector2 = model.field.layout.nodes[0].p
 	actors.append({"kind":"entry","y":entry.y+SIGN_FOOT.y,"p":entry})
+	var field = model.field
+	if field.guard_state not in ["none","away"]:
+		var guard_at: Vector2 = field.guard_position()
+		if _visible(guard_at):
+			var foot := guard_at + Vector2(0,32)
+			if field.guard_state not in ["flee","return"]: _bee_shadow(foot,Vector2(11,3))
+			var depth := foot.y
+			if field.guard_state == "sweep":
+				depth = maxf(depth,_flower_depth(field.flowers[field.GUARD_FLOWER_ID])+1)
+			actors.append({"kind":"guard","y":depth,"p":guard_at})
 	_bee_shadow(model.p+BEE_FOOT,Vector2(16,5))
 	actors.append({"kind":"player","y":model.p.y+BEE_FOOT.y})
 	actors.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a.y) < float(b.y))
@@ -292,6 +299,7 @@ func _draw() -> void:
 			"material": _draw_living_material(actor.data)
 			"material_drop": _draw_material_drop(actor.data)
 			"entry": _draw_entry(actor.p)
+			"guard": _draw_pond_guard(actor.p)
 			"player":
 				_draw_working_bee()
 				_draw_bag()
@@ -308,6 +316,29 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE/MeadowLayout.FIELD_ZOOM)
 	_draw_home_bearing()
 	_draw_pickup_labels()
+
+func _draw_pond_guard(at: Vector2) -> void:
+	var field = model.field
+	var facing: float = field.guard_facing()
+	var progress: float = field.guard_ratio()
+	var pitch := 0.0
+	var height := 1.0 if reduced_motion else 1.0 + sin(clock*24.0)*.035
+	var opacity := 1.0
+	match field.guard_state:
+		"warn":
+			pitch = .34
+			height *= .80
+		"sweep":
+			pitch = -.12
+			height *= .88
+		"flee":
+			pitch = -.56 if reduced_motion else -.56 - .65*sin(progress*PI)
+			opacity = 1.0-smoothstep(.65,1.0,progress)
+		"return":
+			opacity = smoothstep(0,.25,progress)
+	draw_set_transform(_world_offset+at,pitch*facing,Vector2(facing,height))
+	draw_texture_rect_region(CREATURE_ATLAS,Rect2(-31,-23.25,62,46.5),Rect2(256,0,256,192),Color(1,1,1,opacity))
+	draw_set_transform(_world_offset)
 
 func _frame_station() -> void:
 	var zoom := 1.0
@@ -381,7 +412,7 @@ func _resource_root(flower: Dictionary) -> Vector2:
 	return flower.p+Vector2(float(id%3-1)*4,29+float((id*7)%6)*3.8+(5.0 if area_key=="meadow" else 0.0))
 
 func _flower_contact(flower: Dictionary) -> bool:
-	return collecting and int(flower.stock)>0 and int(flower.id) in model.field._locked
+	return collecting and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id))
 
 func _flower_depth(flower: Dictionary) -> float:
 	var ground := _resource_root(flower).y
@@ -391,6 +422,8 @@ func _flower_visual_point(flower: Dictionary) -> Vector2:
 	var at: Vector2 = flower.p
 	if not reduced_motion and flower.phase != "empty":
 		at += Vector2(sin(clock*1.5+float(flower.id)*.7)*1.5,0)
+		if model.field.guard_blocks(int(flower.id)):
+			at.x += 4.5*sin(model.field.guard_ratio()*TAU)
 		if _flower_contact(flower):
 			var pull := smoothstep(0.0,.85,float(flower.progress))
 			at += at.direction_to(model.p) * (pull*5.0)
@@ -629,6 +662,10 @@ func _action_hint(action: String) -> String:
 	return "E / 左键" if action == "interact" else "Q / 右键"
 
 func _nectar_caption(flower: Dictionary) -> String:
+	var field = model.field
+	if int(flower.id) == field.GUARD_FLOWER_ID and int(flower.stock) > 0:
+		if field.guard_state == "warn" or field.guard_blocks(int(flower.id)):
+			return "%s  扇开小蚊" % _action_hint("pulse")
 	if _flower_contact(flower): return "采蜜中"
 	if flower.phase == "empty": return "花期已过"
 	if flower.phase == "bud": return "花苞渐开"
@@ -649,7 +686,8 @@ func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
 	var icon := anchor
 	if not cap.is_empty():
 		var can_work: bool = int(flower.stock) > 0 and model.field.cargo < model.field.capacity()
-		var tag := _field_note(anchor, cap, can_work, 42, false, "interact" if cap.contains("按住") else "")
+		var action := "pulse" if cap.contains("扇开小蚊") else "interact" if cap.contains("按住") else ""
+		var tag := _field_note(anchor, cap, can_work, 42, false, action)
 		icon = Vector2(tag.position.x + 21, tag.get_center().y)
 	draw_circle(icon,radius,glass,true,-1,true)
 	draw_arc(icon,radius-1,0,TAU,40,Color("bda777"),1.4,true)
