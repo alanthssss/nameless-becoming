@@ -235,7 +235,7 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 		_locked.clear()
 		if last_action == "采蜜中": last_action = "选择下一处目标，或沿来路返回"
 	for item in materials:
-		if item.dropped and not item.taken and p.distance_to(item.p) < 42:
+		if _can_pickup_drop(item):
 			material_count += 1
 			_event("material_picked", int(item.id))
 			_enter_phase(item,"empty",true)
@@ -250,6 +250,9 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 	if elapsed >= _next_sample:
 		trace.append({"t": snappedf(elapsed, 0.01), "x": snappedf(p.x, 0.1), "y": snappedf(p.y, 0.1), "energy": snappedf(energy, 0.01), "cargo": cargo, "materials": material_count, "target_nearby":target_nearby()})
 		_next_sample += 0.25
+
+func _can_pickup_drop(item: Dictionary) -> bool:
+	return item.dropped and not item.taken and p.distance_to(item.p) < 42
 
 func _flower_in_reach(index: int) -> bool:
 	if index < 0 or index >= flowers.size(): return false
@@ -395,7 +398,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 			if not item.has(key): return false
 		if item.id != i or item.node != candidate.materials[i].node or item.band != candidate.materials[i].band: return false
 		if item.anchor != candidate.materials[i].anchor or not item.p is Vector2 or not item.p.is_finite(): return false
-		if item.p.distance_to(item.anchor) > 30 or not item.hits is int or item.hits < 0 or item.hits > 4: return false
+		if not _valid_material_position(item,data) or not item.hits is int or item.hits < 0 or item.hits > 4: return false
 		if not item.dropped is bool or not item.taken is bool or not _number(item.stun) or item.stun < 0: return false
 		if not _valid_phase(item,true): return false
 		if item.dropped and (item.phase != "fading" or item.taken): return false
@@ -416,6 +419,9 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		if get(key) is Array: get(key).assign(data[key].duplicate(true))
 		else: set(key, data[key])
 	return true
+
+func _valid_material_position(item: Dictionary, _data: Dictionary) -> bool:
+	return item.p.distance_to(item.anchor) <= 30.0
 
 static func _number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
