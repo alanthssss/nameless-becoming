@@ -237,6 +237,7 @@ npm run test
 
 按用途读取，避免把历史方案误当当前决定：
 
+- [从《无名：成蜂》到 Honey：文学设定与可玩内容](docs/design/story-and-playable-content.md)整理了梦中成蜂、四季邻居与师徒交棒，也列出了 Honey 0.32.7 的两区玩法和旧原型中仍能玩到的桥段。
 - [采蜜小店抽象成长树MVP定稿与扩展方向](docs/design/nectar-growth-tree-mvp.md)：NH-GT-v1，9个付费显示节点/12次升级、前置与阶段收束、界面/旧档兼容及分步扩展；设计定稿待实施，0.19候选保持原规则。
 - [Swarm Flight CI 耗时分析与并行验证](docs/CI_PERFORMANCE_2026-11-01.md)：实际步骤耗时、按改动选择测试组的规则与远端验证入口。
 - [完整GDD元素总目录](docs/design/swarm-flight-element-catalog.md)：全作需求来源、元素族、必要状态与GitHub覆盖；族级起点不等于资产完成。
