@@ -52,6 +52,7 @@ func sound_for_event(event: Dictionary) -> String:
 		"depart": return "depart_wind"
 		"pulse", "pulse_empty": return "pulse"
 		"material_dropped": return "fiber_release"
+		"guard_contact": return "hurt"
 		"material_opened": return "resin_open"
 		"material": return event.type
 		"rescue": return "recover"

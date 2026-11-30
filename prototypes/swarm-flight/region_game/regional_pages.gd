@@ -50,7 +50,7 @@ func _build_menu() -> void:
 	menu_slots = page.button("选择存档",Rect2(257,270,170,115),driver.open_slots,19,"files",66)
 	menu_restart = page.button("新的一轮",Rect2(53,386,170,115),ask_restart,19,"reel",66)
 	menu_quit = page.button("",Rect2(257,386,170,115),driver.quit_game,19,"gate",66)
-	menu_footer = page.label("Demo "+("0.32.8" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
+	menu_footer = page.label("Demo "+("0.32.9" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
 	menu_key = page.label("",Rect2(270,514,150,28),16,HORIZONTAL_ALIGNMENT_RIGHT)
 	if driver.slots_enabled: _build_slots()
 	var medal := _plate("complete")

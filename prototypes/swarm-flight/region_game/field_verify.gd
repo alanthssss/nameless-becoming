@@ -42,16 +42,16 @@ func check_fiber_handling() -> void:
 	check(restored.material_count==1 and restored.cargo==restored.capacity(),"full honey bag still catches one tuft exactly once")
 	for i in 242: f.step(.05,Vector2.ZERO,false)
 	check(not head.dropped and not Field.available(head) and f.material_count==0,"uncollected tuft expires after its visible grace period")
-	f=fresh_at("pond",2)
-	head=f.materials[2]
+	f=fresh_at("pond",4)
+	head=f.materials[4]
 	f._pulse(f.face)
 	check(head.hits==1 and not head.dropped,"thick pocket husk opens in visible stages")
 	for i in 12: f.step(.05,Vector2.ZERO,false,false,true,f.face)
 	check(head.dropped and f.material_count==0,"held beat finishes thick husk after cooldown")
-	f=fresh_at("pond",2)
+	f=fresh_at("pond",4)
 	f.stats.owned.append("beat")
 	f._pulse(f.face)
-	check(f.materials[2].dropped,"grown wings open thick husk on first beat")
+	check(f.materials[4].dropped,"grown wings open thick husk on first beat")
 
 func check_resin_handling() -> void:
 	var f=fresh_at("violet",0)

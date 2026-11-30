@@ -194,6 +194,7 @@ func _translate_event(e: Dictionary) -> void:
 		events[-1].direction = face
 		events[-1].to = at
 		if kind == "material_hit": events[-1].source_id = e.id
+		else: events[-1].guard_hit = true
 	elif kind not in ["returned","exhausted"]:
 		emit(kind,at,int(e.id))
 
