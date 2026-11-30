@@ -19,12 +19,28 @@ const PLANT_CLEARANCE := 24.0
 # The ripe or shaken tuft spreads past the husk only above its socket.
 const FIBER_TUFT := Rect2(-32,-26,64,22)
 
+# One blue flower in the third cluster. Its normal seeded position and supply are preserved.
+const GUARD_FLOWER_ID := 8
+const GUARD_NOTICE := 165.0
+const GUARD_TIMES := {"warn":0.8, "sweep":0.5, "recover":2.8, "flee":0.5, "away":6.0, "return":0.75}
+const GUARD_PERCH := Vector2(-38,-28)
+const GUARD_LAUNCH := Vector2(-42,-8)
+const GUARD_CROSS := Vector2(41,-2)
+
+var guard_state := "none"
+var _guard_time := 0.0
+var _guard_flee_from := Vector2.ZERO
+var _guard_flee_side := 1
 var supply_rank := 0
 var drawing_resin_id := -1
 var _beat_shown := false
 
 func configure(area: String,level: int,seed_value: int = 1) -> void:
 	super.configure(area,level,seed_value)
+	guard_state = "perch" if region == "pond" else "none"
+	_guard_time = 0.0
+	_guard_flee_from = Vector2.ZERO
+	_guard_flee_side = 1
 	drawing_resin_id = -1
 	_beat_shown = false
 	layout = RegionalLayout.build(region,false)
@@ -144,7 +160,69 @@ func set_supply_rank(rank: int) -> void:
 			item.taken = false
 			item.stun = 0.0
 
+func guard_ratio() -> float:
+	return _guard_time / float(GUARD_TIMES[guard_state]) if GUARD_TIMES.has(guard_state) else 0.0
+
+func guard_position() -> Vector2:
+	if region != "pond" or flowers.is_empty(): return Vector2.ZERO
+	var anchor: Vector2 = flowers[GUARD_FLOWER_ID].p
+	var t := guard_ratio()
+	var offset := GUARD_PERCH
+	match guard_state:
+		"warn":
+			offset = GUARD_PERCH.lerp(GUARD_LAUNCH,smoothstep(0,1,t))
+		"sweep":
+			offset = GUARD_LAUNCH.lerp(GUARD_CROSS,t)
+		"recover":
+			var arc := smoothstep(0,0.42,t)
+			offset = GUARD_CROSS.lerp(GUARD_PERCH,arc) + Vector2.UP * sin(PI*arc)*19.0
+		"flee","away","return":
+			var far_side := Vector2(_guard_flee_side*98.0,-62.0)
+			offset = far_side
+			if guard_state == "flee": offset = _guard_flee_from.lerp(far_side,t*(2.0-t))
+			elif guard_state == "return": offset = far_side.lerp(GUARD_PERCH,smoothstep(0,1,t))
+	return anchor + offset
+
+func guard_facing() -> float:
+	match guard_state:
+		"recover": return -1.0 if guard_ratio() < 0.42 else 1.0
+		"flee","away": return float(_guard_flee_side)
+		"return": return -float(_guard_flee_side)
+	return 1.0
+
+func guard_blocks(id: int) -> bool:
+	return guard_state == "sweep" and id == GUARD_FLOWER_ID and flowers[id].stock > 0
+
+func _advance_guard(dt: float) -> void:
+	if guard_state == "none": return
+	if guard_state == "perch":
+		var flower := flowers[GUARD_FLOWER_ID]
+		if flower.stock > 0 and p.distance_squared_to(flower.p) <= GUARD_NOTICE * GUARD_NOTICE:
+			guard_state = "warn"
+		return
+	if guard_state == "warn" and flowers[GUARD_FLOWER_ID].stock <= 0:
+		_guard_time = maxf(0.0,_guard_time-dt)
+		if _guard_time <= 0.0: guard_state = "perch"
+		return
+	_guard_time += dt
+	if _guard_time + 0.000001 < float(GUARD_TIMES[guard_state]): return
+	_guard_time = 0.0
+	match guard_state:
+		"warn": guard_state = "sweep"
+		"sweep": guard_state = "recover"
+		"flee": guard_state = "away"
+		"away": guard_state = "return"
+		"recover","return": guard_state = "perch"
+
+func _harvest_targets() -> Array[int]:
+	if not guard_blocks(GUARD_FLOWER_ID) or GUARD_FLOWER_ID not in _locked: return _locked
+	var working := _locked.duplicate()
+	working.erase(GUARD_FLOWER_ID)
+	if working.is_empty(): last_action = "小蚊掠过，花心在晃"
+	return working
+
 func _supply(dt: float) -> void:
+	_advance_guard(dt)
 	var rate: float = [0.5,1.0/1.4,1.0][supply_rank]
 	for f in flowers:
 		if not f.enabled: continue
@@ -239,7 +317,14 @@ func _pulse(aim: Vector2) -> void:
 		if not clear_line(p,item.p): continue
 		selected = item
 		shortest = distance_sq
-	if selected.is_empty():
+	var hit_guard := false
+	var guard_at := Vector2.ZERO
+	if guard_state in ["perch","warn","sweep","recover"]:
+		guard_at = guard_position()
+		var to_guard := guard_at - p
+		var distance_sq := to_guard.length_squared()
+		hit_guard = distance_sq <= shortest and (distance_sq <= 0.001 or direction.dot(to_guard.normalized()) >= 0.5) and clear_line(p,guard_at)
+	if selected.is_empty() and not hit_guard:
 		if not _beat_shown:
 			_event("pulse_empty",-1)
 			events[-1].direction = direction
@@ -250,6 +335,15 @@ func _pulse(aim: Vector2) -> void:
 	energy -= 2.0
 	pulse_left = 0.55
 	pulse_flash = 0.18
+	if hit_guard:
+		_guard_flee_from = guard_at - Vector2(flowers[GUARD_FLOWER_ID].p)
+		_guard_flee_side = -1 if direction.x < 0 else 1
+		guard_state = "flee"
+		_guard_time = 0.0
+		_event("guard_hit",GUARD_FLOWER_ID)
+		events[-1].world_target = guard_at
+		last_action = "小蚊飞开，花心空出来了"
+		return
 	selected.stun = 0.42
 	if selected.phase == "fading":
 		# Disturbed bark and an almost-ripe head give enough time to finish the action.
@@ -307,6 +401,8 @@ func snapshot() -> Dictionary:
 	result.population_version = 1
 	result.space_version = POND_SPACE_VERSION if region == "pond" else 4
 	result.supply_rank = supply_rank
+	if region == "pond":
+		result.guard = {"state":guard_state,"time":_guard_time,"flee_from":_guard_flee_from,"flee_side":_guard_flee_side}
 	return result
 
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
@@ -372,6 +468,21 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		data = data.duplicate(true)
 		if version < 4: _clear_pond_flowers(data.flowers,coast,[JAR_RECT])
 		_clear_pond_flowers(data.flowers,coast,_pond_obstacles(coast),32)
+	if data.has("guard"):
+		if data.region != "pond" or not data.guard is Dictionary: return false
+		var guard: Dictionary = data.guard
+		if guard.get("state") != "perch" and not GUARD_TIMES.has(guard.get("state")): return false
+		if not _number(guard.get("time")) or guard.time < 0: return false
+		if guard.state == "perch":
+			if guard.time != 0: return false
+		elif guard.time >= GUARD_TIMES[guard.state]: return false
+		if not guard.get("flee_from") is Vector2 or not guard.flee_from.is_finite() or guard.flee_from.length() > 65.0: return false
+		if not guard.get("flee_side") is int or guard.flee_side not in [-1,1]: return false
 	if not super.restore(data,allow_gate_arrival): return false
+	if data.has("guard"):
+		guard_state = data.guard.state
+		_guard_time = data.guard.time
+		_guard_flee_from = data.guard.flee_from
+		_guard_flee_side = data.guard.flee_side
 	supply_rank = int(data.supply_rank)
 	return true
