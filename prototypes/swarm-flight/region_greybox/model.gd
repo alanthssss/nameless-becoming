@@ -209,6 +209,7 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 	p = Layout.move(layout, p, requested, BODY)
 	if p.distance_to(old + requested) > 0.1: collision_seconds += dt
 	distance += old.distance_to(p)
+	_after_movement(old,dt)
 	# Use the actual interaction boundary. The pre-step position also covers an
 	# older save just outside the gate that re-enters on its first resumed tick.
 	if old.distance_to(layout.nodes[0].p) > ENTRY_RADIUS: departed = true
@@ -250,6 +251,9 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 	if elapsed >= _next_sample:
 		trace.append({"t": snappedf(elapsed, 0.01), "x": snappedf(p.x, 0.1), "y": snappedf(p.y, 0.1), "energy": snappedf(energy, 0.01), "cargo": cargo, "materials": material_count, "target_nearby":target_nearby()})
 		_next_sample += 0.25
+
+func _after_movement(_previous: Vector2, _dt: float) -> void:
+	pass
 
 func _can_pickup_drop(item: Dictionary) -> bool:
 	return item.dropped and not item.taken and p.distance_to(item.p) < 42

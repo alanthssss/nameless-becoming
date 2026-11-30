@@ -29,6 +29,7 @@ func wait_for(field, state: String) -> void:
 
 func _initialize() -> void:
 	guard_contact()
+	close_pass()
 	fiber_trip()
 	other_routes()
 	regional_save()
@@ -62,6 +63,31 @@ func guard_contact() -> void:
 	for i in 25:
 		dodge.step(DT,side,false)
 	check(not dodge.events.any(func(e): return e.kind=="guard_contact"),"moving across the committed line evades the strike")
+
+func close_pass() -> void:
+	# On open ground this timing keeps the centres at least 21.25 units apart.
+	# Leaving one frame later crosses the 20-unit contact radius.
+	for still_frames in [6,7]:
+		var field = fresh()
+		var start: Vector2 = field.guard_position()
+		field.p = start + Vector2(55,0)
+		wait_for(field,"sweep")
+		for frame in 21:
+			field.step(1.0/60.0,Vector2.ZERO if frame < still_frames else Vector2.RIGHT,false)
+		var contacts: Array = field.events.filter(func(e): return e.kind=="guard_contact")
+		check(contacts.size()==(0 if still_frames==6 else 1),"relative motion distinguishes a grazing escape from contact (%d frames)" % still_frames)
+
+	# Fly into the very last segment of the sweep. State changes to recover on this tick.
+	var last = fresh()
+	var perch: Vector2 = last.guard_position()
+	last.p = perch+Vector2(110,0)
+	wait_for(last,"sweep")
+	last.p = perch+Vector2(0,65)
+	advance(last,6)
+	last.p = last.guard_position()+Vector2(42,0)
+	last.v = Vector2.LEFT*last.SPEED
+	last.step(DT,Vector2.LEFT,false)
+	check(last.guard_state=="recover" and last.guard_hurt_left>0,"approaching bee contacts the final moving segment before recovery")
 
 func fiber_trip() -> void:
 	var field = fresh()

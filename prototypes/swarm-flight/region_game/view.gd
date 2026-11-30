@@ -433,7 +433,7 @@ func _resource_root(flower: Dictionary) -> Vector2:
 	return flower.p+Vector2(float(id%3-1)*4,29+float((id*7)%6)*3.8+(5.0 if area_key=="meadow" else 0.0))
 
 func _flower_contact(flower: Dictionary) -> bool:
-	return collecting and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id))
+	return collecting and model.field.guard_hurt_left <= 0 and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id))
 
 func _flower_depth(flower: Dictionary) -> float:
 	var ground := _resource_root(flower).y

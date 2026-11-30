@@ -255,35 +255,49 @@ func _warn_guard() -> void:
 	_guard_contacted = false
 	guard_state = "warn"
 
-func _advance_guard(dt: float) -> void:
+func _after_movement(previous: Vector2, dt: float) -> void:
+	var immune_at_start := _guard_protection
 	guard_hurt_left = maxf(0.0,guard_hurt_left-dt)
 	_guard_protection = maxf(0.0,_guard_protection-dt)
-	if guard_state in ["none","away"]: return
-	if guard_state == "perch":
-		var flower := flowers[GUARD_FLOWER_ID]
-		if flower.stock > 0 and p.distance_squared_to(flower.p) <= GUARD_NOTICE * GUARD_NOTICE and clear_line(guard_position(),p):
-			_warn_guard()
-		return
-	var before := guard_position()
-	_guard_time = minf(_guard_time+dt,float(GUARD_TIMES[guard_state]))
-	if guard_state == "sweep" and not _guard_contacted and _guard_protection <= 0.0:
-		var tip := guard_position()
-		if Layout.segment_distance(p,before,tip) <= BODY+4.0:
-			_guard_contacted = true
-			_guard_protection = 1.0
-			guard_hurt_left = 0.35
-			energy = maxf(0.0,energy-3.0)
-			p = Layout.move(layout,p,guard_warning_direction()*35.0,BODY)
-			_event("guard_contact",GUARD_FLOWER_ID)
-			events[-1].world_target = tip
-			last_action = "被小蚊撞开，体力 −3"
-	if _guard_time + 0.000001 < float(GUARD_TIMES[guard_state]): return
-	_guard_time = 0.0
-	match guard_state:
-		"warn": guard_state = "sweep"
-		"sweep": guard_state = "recover"
-		"recover": guard_state = "perch"
-		"flee": guard_state = "away"
+	var landed := p
+	var used := 0.0
+	while used < dt-0.000001:
+		if guard_state in ["none","away"]: return
+		if guard_state == "perch":
+			var flower := flowers[GUARD_FLOWER_ID]
+			if flower.stock > 0 and p.distance_squared_to(flower.p) <= GUARD_NOTICE * GUARD_NOTICE and clear_line(guard_position(),p):
+				_warn_guard()
+			return
+		var duration := float(GUARD_TIMES[guard_state])
+		var slice := minf(dt-used,duration-_guard_time)
+		var start := guard_position()
+		_guard_time += slice
+		if guard_state == "sweep" and not _guard_contacted and used+slice > immune_at_start:
+			# Clip both trajectories to the same vulnerable part of the sweep,
+			# including a partial first or final segment on a state transition.
+			var begin := maxf(used,immune_at_start)
+			var finish := used+slice
+			var tip := guard_position()
+			var gnat_start := start.lerp(tip,(begin-used)/slice)
+			var bee_start := previous.lerp(landed,begin/dt)
+			var bee_end := previous.lerp(landed,finish/dt)
+			if Layout.segment_distance(Vector2.ZERO,bee_start-gnat_start,bee_end-tip) <= BODY+4.0:
+				_guard_contacted = true
+				_guard_protection = 1.0
+				guard_hurt_left = 0.35
+				energy = maxf(0.0,energy-3.0)
+				p = Layout.move(layout,landed,guard_warning_direction()*35.0,BODY)
+				_event("guard_contact",GUARD_FLOWER_ID)
+				events[-1].world_target = tip
+				last_action = "被小蚊撞开，体力 −3"
+		used += slice
+		if _guard_time + 0.000001 < duration: return
+		_guard_time = 0.0
+		match guard_state:
+			"warn": guard_state = "sweep"
+			"sweep": guard_state = "recover"
+			"recover": guard_state = "perch"
+			"flee": guard_state = "away"
 
 func _harvest_targets() -> Array[int]:
 	if not guard_blocks(GUARD_FLOWER_ID) or GUARD_FLOWER_ID not in _locked: return _locked
@@ -293,7 +307,6 @@ func _harvest_targets() -> Array[int]:
 	return working
 
 func _supply(dt: float) -> void:
-	_advance_guard(dt)
 	var rate: float = [0.5,1.0/1.4,1.0][supply_rank]
 	for f in flowers:
 		if not f.enabled: continue
