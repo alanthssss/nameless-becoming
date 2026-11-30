@@ -295,27 +295,26 @@ func check_twin_pickup() -> void:
 		for j in i:
 			check(not layout[i].intersects(layout[j]), "gain labels at the same corner do not overlap")
 
-func check_seed_pickup() -> void:
-	var field = game.model.field
-	var head: Dictionary = field.materials[0]
+func check_guard_pickup(kind: String) -> void:
+	var field=game.model.field
+	var g=field.guards[2]
+	var source: Dictionary=field.materials[2]
+	var before: int=game.model.materials[kind]
 	cues.clear()
-	field.p = head.anchor - Vector2(85,0)
-	game.model.step(.05, Vector2.ZERO, false, false, true, Vector2.LEFT)
+	while g.hp>0:
+		field.p=g.position()+Vector2(-85,0)
+		game.model.step(.05,Vector2.ZERO,false,false,true,field.p.direction_to(g.position()))
 	await frames(2)
-	check(cues == ["pulse"], "missing the head plays only the wingbeat")
-	field.p = head.anchor - Vector2(85,0)
-	game.model.step(.05, Vector2.ZERO, false, false, true, Vector2.RIGHT)
-	await frames(2)
-	check(cues == ["pulse", "pulse", "fiber_release"], "real release plays wing then rustle, before collection")
-	check(head.dropped and game.model.materials.fiber == 0 and game.ui.field_hud.pickup_bursts.is_empty() and game.world.harvest_texts.is_empty(), "loosening a tuft does not announce a pickup")
-	field.p = head.p
+	check(cues.has("pulse") and cues.has("fiber_release"),"fight and release have audible feedback")
+	check(source.dropped and game.model.materials[kind]==before,"physical drop before wallet feedback")
+	for i in 8: game.model.step(.05,Vector2.ZERO,false,false)
+	field.p=source.p
 	await frames(3)
-	check(cues.count("fiber") == 1, "catching the released fiber plays its pickup once")
-	check(game.model.materials.fiber == 1 and game.ui.fiber_text.text == "1", "caught tuft increments HUD inventory")
-	check(game.world.harvest_texts.back().text == "纤维 +1" and game.ui.field_hud.pickup_bursts.back().units == ["fiber"],
-		"caught fiber labels the source and lights the fiber slot")
-	field.p = field.layout.nodes[0].p
-	field.v = Vector2.ZERO
+	check(cues.count(kind)==1 and game.model.materials[kind]==before+1,"one material pickup and sound")
+	var name_: String=game.ui.notes.PICKUP_NAMES[kind]
+	check(game.world.harvest_texts.back().text==name_+" +1" and game.ui.field_hud.pickup_bursts.back().units==[kind],"world and wallet show the same reward")
+	field.p=field.layout.nodes[0].p
+	field.v=Vector2.ZERO
 	await frames(2)
 
 func check_station_entrances() -> void:
@@ -463,7 +462,7 @@ func run() -> void:
 	check(game.sound._music[1].stream == game.sound.AUTUMN and game.sound.AUTUMN.loop and game.sound._music[1].playing and not game.sound._flute.playing,"pond starts the looping autumn recording without a flute cue")
 	check(cues.count("depart_wind") == 1 and game.model.trip_index == 1,"one committed departure gives one rush of air")
 	check(game.world.area_key == "pond","world follows region")
-	await check_seed_pickup()
+	await check_guard_pickup("fiber")
 	check(game.persist(),"active field persisted")
 	var before: Dictionary = game.model.to_payload()
 	game.pause_game()
@@ -590,16 +589,7 @@ func run() -> void:
 	await frames(12) # Let a rapid book-to-map transition finish its closing fade.
 	check(game.sound._area == "meadow" and not game.sound._flute.playing and game.sound._music[1].playing, "meadow plays the autumn score with its leaf bed")
 	cues.clear()
-	var bark: Dictionary = game.model.field.materials[0]
-	game.model.field.p = bark.anchor - Vector2(45,0)
-	game.model.step(.05, Vector2.ZERO, false, false, true, Vector2.RIGHT)
-	await frames(2)
-	check(cues == ["pulse", "resin_open"] and game.world.harvest_texts.is_empty() and game.ui.field_hud.pickup_bursts.is_empty(), "opening bark has no pickup feedback yet")
-	for i in 22: game.model.step(.05, Vector2.ZERO, true, false)
-	await frames(2)
-	check(cues.count("resin") == 1, "pulling exposed resin to completion plays one pickup")
-	check(game.world.harvest_texts.back().text == "树脂 +1" and game.ui.field_hud.pickup_bursts.back().units == ["resin"],
-		"collected resin labels the source and lights the resin slot")
+	await check_guard_pickup("resin")
 	check(game.model.field.supply_rank == 1,"purchased abundance reaches the field")
 	game.pause_game()
 	check(game.persist(),"purple midtrip save")

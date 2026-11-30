@@ -179,7 +179,7 @@ const DATA := {
 		},
 		{
 			"id": "reed_flick",
-			"name": "挑绒落点",
+			"name": "挑鳞落点",
 			"branch": "forage",
 			"stage": "mid",
 			"ring": 3,
@@ -191,7 +191,7 @@ const DATA := {
 		},
 		{
 			"id": "resin_pull",
-			"name": "走着拉脂",
+			"name": "顺风接羽",
 			"branch": "forage",
 			"stage": "mid",
 			"ring": 3,
@@ -215,7 +215,7 @@ const DATA := {
 		},
 		{
 			"id": "catch_net",
-			"name": "回旋接绒",
+			"name": "回旋接物",
 			"branch": "forage",
 			"stage": "late",
 			"ring": 5,
@@ -227,7 +227,7 @@ const DATA := {
 		},
 		{
 			"id": "split_seam",
-			"name": "顺纹取材",
+			"name": "趁风取材",
 			"branch": "forage",
 			"stage": "late",
 			"ring": 6,
@@ -555,8 +555,8 @@ const DATA := {
 				"gather1"
 			],
 			"requires_any": [],
-			"effect_text": "紧穗或紧树皮两击减为一击；v1 候选余风可让蚊后方的成熟种穗松开。",
-			"feedback": "先见蚊侧翻，再见穗头弹动，接到绒才入袋。",
+			"effect_text": "振翅伤害从一格提升至两格。",
+			"feedback": "守花生物受击收翅，两格同时暗下。",
 			"stage": "demo",
 			"branch": "forage"
 		},
@@ -713,7 +713,7 @@ const DATA := {
 					"supply1"
 				]
 			},
-			"effect_text": "从庭院开放紫花地，可采紫蜜和树脂。",
+			"effect_text": "从庭院开放紫花地，可采紫蜜并从画眉处取得画眉羽。",
 			"feedback": "出发牌出现第二个目的地。",
 			"stage": "demo",
 			"branch": "trade"
@@ -984,7 +984,7 @@ const DATA := {
 		{
 			"id": "reed_flick1",
 			"cell": "reed_flick",
-			"name": "挑绒落点 Ⅰ",
+			"name": "挑鳞落点 Ⅰ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -999,13 +999,13 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "面对成熟种穗振翅，摇杆方向可在前方 ±25° 内把脱落绒送向 44 单位外。落物仍需飞近 42 单位接入袋。",
-			"feedback": "种穗向出手方向倾倒，绒在指定一侧落地。"
+			"effect_text": "击退小蚊时，可用出手方向调整蚊翅鳞的落点。最远 44 单位。",
+			"feedback": "鳞片沿最后一次振翅的方向飘开。"
 		},
 		{
 			"id": "reed_flick2",
 			"cell": "reed_flick",
-			"name": "挑绒落点 Ⅱ",
+			"name": "挑鳞落点 Ⅱ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -1020,13 +1020,13 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "面对成熟种穗振翅，摇杆方向可在前方 ±38° 内把脱落绒送向 68 单位外。落物仍需飞近 42 单位接入袋。",
-			"feedback": "种穗向出手方向倾倒，绒在指定一侧落地。"
+			"effect_text": "击退小蚊时，可用出手方向调整蚊翅鳞的落点。最远 68 单位。",
+			"feedback": "鳞片沿最后一次振翅的方向飘开。"
 		},
 		{
 			"id": "resin_pull1",
 			"cell": "resin_pull",
-			"name": "走着拉脂 Ⅰ",
+			"name": "顺风接羽 Ⅰ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -1041,13 +1041,13 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "先贴近松皮树脂接上丝线，拉取的 0.8 秒内可边飞边拉；离源至多 76 单位、速度不高于 48 单位/秒，超界松线。",
-			"feedback": "树皮到蜂尾的细丝绷紧，凝脂脱落时才入袋。"
+			"effect_text": "贴着飘下的画眉羽飞，借回旋的风把它带向自己。可带动 76 单位内的羽毛。",
+			"feedback": "羽轴朝飞行方向偏转，接到才入袋。"
 		},
 		{
 			"id": "resin_pull2",
 			"cell": "resin_pull",
-			"name": "走着拉脂 Ⅱ",
+			"name": "顺风接羽 Ⅱ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -1062,8 +1062,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "先贴近松皮树脂接上丝线，拉取的 0.8 秒内可边飞边拉；离源至多 92 单位、速度不高于 72 单位/秒，超界松线。",
-			"feedback": "树皮到蜂尾的细丝绷紧，凝脂脱落时才入袋。"
+			"effect_text": "贴着飘下的画眉羽飞，借回旋的风把它带向自己。可带动 92 单位内的羽毛。",
+			"feedback": "羽轴朝飞行方向偏转，接到才入袋。"
 		},
 		{
 			"id": "fork1",
@@ -1083,8 +1083,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "按住振翅蓄力 0.35 秒再松开，前方 ±38°、145 距离内至多 2 个不同成熟宿主各受一击，耗 3 体力。纤维逐件追接，裂开的树皮仍要拉脂。",
-			"feedback": "风纹在每个实际受击宿主前分开；掉了几团就看见几团绒。"
+			"effect_text": "蓄力振翅，向前方多个守花目标分出风纹。至多影响 2 个目标。",
+			"feedback": "每个命中的目标分别收翅。"
 		},
 		{
 			"id": "fork2",
@@ -1104,13 +1104,13 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "按住振翅蓄力 0.35 秒再松开，前方 ±50°、175 距离内至多 3 个不同成熟宿主各受一击，耗 3 体力。纤维逐件追接，裂开的树皮仍要拉脂。",
-			"feedback": "风纹在每个实际受击宿主前分开；掉了几团就看见几团绒。"
+			"effect_text": "蓄力振翅，向前方多个守花目标分出风纹。至多影响 3 个目标。",
+			"feedback": "每个命中的目标分别收翅。"
 		},
 		{
 			"id": "catch_net1",
 			"cell": "catch_net",
-			"name": "回旋接绒 Ⅰ",
+			"name": "回旋接物 Ⅰ",
 			"stage": "late",
 			"branch": "forage",
 			"cost": {
@@ -1126,13 +1126,13 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "点按互动对 100 半径里的至多 2 个已脱落绒团牵引 56 单位，冷却 3 秒。进入现有拾取半径才入袋。",
-			"feedback": "绒向蜂的停点绕弧，命中拾取时一团团入袋。"
+			"effect_text": "点按互动，牵引附近已掉落的鳞片与羽毛。100 单位内至多 2 件。",
+			"feedback": "掉落物绕弧接近蜜蜂，碰到后入袋。"
 		},
 		{
 			"id": "catch_net2",
 			"cell": "catch_net",
-			"name": "回旋接绒 Ⅱ",
+			"name": "回旋接物 Ⅱ",
 			"stage": "late",
 			"branch": "forage",
 			"cost": {
@@ -1148,13 +1148,13 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "点按互动对 140 半径里的至多 3 个已脱落绒团牵引 78 单位，冷却 3 秒。进入现有拾取半径才入袋。",
-			"feedback": "绒向蜂的停点绕弧，命中拾取时一团团入袋。"
+			"effect_text": "点按互动，牵引附近已掉落的鳞片与羽毛。140 单位内至多 3 件。",
+			"feedback": "掉落物绕弧接近蜜蜂，碰到后入袋。"
 		},
 		{
 			"id": "split_seam1",
 			"cell": "split_seam",
-			"name": "顺纹取材 Ⅰ",
+			"name": "趁风取材 Ⅰ",
 			"stage": "late",
 			"branch": "forage",
 			"cost": {
@@ -1171,13 +1171,13 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "成熟带双纹的宿主开裂后 1.2 秒内接绒或拉脂，剥出第二份同材。每趟前 2 株双纹宿主有效，每一成熟批次只给一次。",
-			"feedback": "第二层纹在第一份实入袋后才张开，两份材料在收据中可分别核对。"
+			"effect_text": "击退守花生物后，及时追接可多收一份同种材料。每趟前 2 次，落物后 1.2 秒内。",
+			"feedback": "第二份鳞或羽独立入袋。"
 		},
 		{
 			"id": "split_seam2",
 			"cell": "split_seam",
-			"name": "顺纹取材 Ⅱ",
+			"name": "趁风取材 Ⅱ",
 			"stage": "late",
 			"branch": "forage",
 			"cost": {
@@ -1193,8 +1193,8 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "成熟带双纹的宿主开裂后 1.8 秒内接绒或拉脂，剥出第二份同材。每趟前 3 株双纹宿主有效，每一成熟批次只给一次。",
-			"feedback": "第二层纹在第一份实入袋后才张开，两份材料在收据中可分别核对。"
+			"effect_text": "击退守花生物后，及时追接可多收一份同种材料。每趟前 3 次，落物后 1.8 秒内。",
+			"feedback": "第二份鳞或羽独立入袋。"
 		},
 		{
 			"id": "pleats1",
@@ -1686,8 +1686,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "经过未成熟材料芽时互动护芽，同一区至多 1 株；当前剩余的成熟时间 ×0.78。同一批芽只受一次。",
-			"feedback": "宿主展出一圈护叶，成熟时换成可采纹理。"
+			"effect_text": "在尚未开放的花苞旁护芽，让花提早开放。本区 1 株，剩余花期等待 ×0.78。",
+			"feedback": "花萼张开，花心逐渐露出。"
 		},
 		{
 			"id": "bud2",
@@ -1707,8 +1707,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "经过未成熟材料芽时互动护芽，同一区至多 2 株；当前剩余的成熟时间 ×0.65。同一批芽只受一次。",
-			"feedback": "宿主展出一圈护叶，成熟时换成可采纹理。"
+			"effect_text": "在尚未开放的花苞旁护芽，让花提早开放。本区 2 株，剩余花期等待 ×0.65。",
+			"feedback": "花萼张开，花心逐渐露出。"
 		},
 		{
 			"id": "ripple1",

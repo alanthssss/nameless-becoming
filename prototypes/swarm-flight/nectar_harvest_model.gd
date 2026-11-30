@@ -135,6 +135,9 @@ static func _growth_count(ids: Array) -> int:
 		if id in ids: count += 1
 	return count
 
+func material_name(kind: String) -> String:
+	return "纤维" if kind=="fiber" else "树脂"
+
 func locked_reason(id: String) -> String:
 	var definition := upgrade(id)
 	if definition.is_empty(): return "未知成长"
@@ -148,7 +151,7 @@ func locked_reason(id: String) -> String:
 	if id == "reserve" and (not visited_meadow or rose_sold < 6): return "先探索花地并交售 6 份紫花蜜（%d / 6）" % rose_sold
 	if id == "reserve" and "twin" not in owned and "shortcut" not in owned: return "双簇采蜜或叶间近道：任选其一"
 	for kind in ["fiber","resin"]:
-		if materials[kind] < int(definition.get(kind,0)): return "还需 %d %s" % [int(definition[kind])-materials[kind],"纤维" if kind == "fiber" else "树脂"]
+		if materials[kind] < int(definition.get(kind,0)): return "还需 %d %s" % [int(definition[kind])-materials[kind],material_name(kind)]
 	if coins < int(definition.cost): return "还需 %d 金币" % (int(definition.cost)-coins)
 	return ""
 

@@ -87,7 +87,7 @@ static func steelyard(v: Node2D, t: float, entering: bool) -> void:
 		var drop := smoothstep(.09, .36, t)
 		var at := Vector2(234,390).lerp(pan+Vector2(2,-7),drop)
 		at.y -= 22.0*sin(PI*drop)
-		goods(v, FIBER, at, .66)
+		preload("res://region_game/creature_art.gd").draw_material(v,"wing_scale",at,24)
 
 static func sheet(v: Node2D, meadow: bool, t: float) -> void:
 	var texture := MEADOW_SHEET if meadow else POND_SHEET

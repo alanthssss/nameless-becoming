@@ -6,9 +6,11 @@ const INITIAL_SITES := [0,3,6,8,10,12,15,18,20,22,24,26,28,30,32,34]
 const MIDDLE_EXTRA := [1,4,7,13,16,21,27,33]
 const NECTAR_SECONDS := [20.0,14.0,10.0]
 const OPEN_FLOWER_AGE_RATE := 0.45
-const RESIN_REACH := 64.0
+const Guard = preload("res://region_game/regional_guard.gd")
+const DRIFT_SECONDS := 0.35
+const DROP_DRIFT := 24.0
+# Retained for validating pre-0.33 saved fields.
 const RESIN_SECONDS := 0.8
-const TUFT_DRIFT := 24.0
 # Pixel registration in a 970×561 proof of the entire pond painting, including the handle.
 const JAR_RECT := Rect2(RegionalLayout.PLATE.position + Vector2(93,161)/Vector2(970,561)*RegionalLayout.PLATE.size,
 		Vector2(64,79)/Vector2(970,561)*RegionalLayout.PLATE.size)
@@ -19,44 +21,19 @@ const PLANT_CLEARANCE := 24.0
 # The ripe or shaken tuft spreads past the husk only above its socket.
 const FIBER_TUFT := Rect2(-32,-26,64,22)
 
-# One blue flower in the third cluster. Its normal seeded position and supply are preserved.
 const GUARD_FLOWER_ID := 8
-const GUARD_MATERIAL_ID := 2 # One branch-site yield travels with the gnat.
-const GUARD_MAX_HP := 3
-const GUARD_NOTICE := 165.0
-const GUARD_PERCH := Vector2(-38,-28)
-const GUARD_TIMES := {"warn":0.7, "sweep":0.35, "recover":1.2, "flee":0.5}
-const OLD_GUARD_TIMES := {"warn":0.8, "sweep":0.5, "recover":2.8, "flee":0.5, "away":6.0, "return":0.75}
-const GUARD_DRIFT_SECONDS := 0.35
-
-var guard_state := "none"
-var guard_hp := GUARD_MAX_HP
+const GUARD_MATERIAL_ID := 2
+const OLD_GUARD_TIMES := {"warn":0.8,"sweep":0.5,"recover":2.8,"flee":0.5,"away":6.0,"return":0.75}
+var guards: Array[Guard] = []
 var guard_hurt_left := 0.0
 var _guard_protection := 0.0
-var _guard_contacted := false
-var _guard_owns_site := false
-var _guard_husk_anchor := Vector2.ZERO
-var _guard_time := 0.0
-var _guard_target := GUARD_PERCH
-var _guard_flee_from := Vector2.ZERO
-var _guard_flee_side := 1
 var supply_rank := 0
-var drawing_resin_id := -1
 var _beat_shown := false
 
-func configure(area: String,level: int,seed_value: int = 1) -> void:
+func configure(area: String, level: int, seed_value: int = 1) -> void:
 	super.configure(area,level,seed_value)
-	guard_state = "perch" if region == "pond" else "none"
-	guard_hp = GUARD_MAX_HP
-	guard_hurt_left = 0.0
-	_guard_protection = 0.0
-	_guard_contacted = false
-	_guard_owns_site = region == "pond"
-	_guard_target = GUARD_PERCH
-	_guard_time = 0.0
-	_guard_flee_from = Vector2.ZERO
-	_guard_flee_side = 1
-	drawing_resin_id = -1
+	guard_hurt_left = 0
+	_guard_protection = 0
 	_beat_shown = false
 	layout = RegionalLayout.build(region,false)
 	var original := _seeded_flower_sites(layout,trip_seed)
@@ -73,7 +50,6 @@ func configure(area: String,level: int,seed_value: int = 1) -> void:
 		# Reproduce the 0.32.1 sites first. Only move flowers that still crowd a host.
 		_clear_pond_flowers(flowers,layout,[JAR_RECT])
 		_clear_pond_flowers(flowers,layout,_pond_obstacles(layout),32)
-		_guard_husk_anchor = _place_guard_husk()
 	supply_rank = 0
 	set_supply_rank(0)
 
@@ -162,149 +138,60 @@ func set_supply_rank(rank: int) -> void:
 			f.phase_duration = FLOWER_DURATIONS.empty
 			f.stock = 0
 			f.progress = 0.0
+	guards.clear()
 	for item in materials:
-		item.erase("resin_draw")
-		item.enabled = active_material(int(item.id),supply_rank)
-		if item.enabled:
-			_initial_phase(item,6.0 if int(item.id) == 1 else 25.0 if int(item.id) in [3,5] else 0.0,true)
-		else:
-			item.phase = "empty"
-			item.phase_time = 0.0
-			item.phase_duration = MATERIAL_DURATIONS.empty
-			item.hits = 0
-			item.dropped = false
-			item.taken = false
-			item.stun = 0.0
+		item.enabled = active_material(item.id,supply_rank)
+		_clear_material(item)
+		guards.append(Guard.new(item.id,region=="violet",self))
 
-	if _guard_owns_site:
-		var reserved := materials[GUARD_MATERIAL_ID]
-		reserved.phase = "empty"
-		reserved.phase_time = 0.0
-		reserved.phase_duration = MATERIAL_DURATIONS.empty
+func _clear_material(item: Dictionary) -> void:
+	item.phase = "empty"
+	item.phase_time = 0.0
+	item.phase_duration = MATERIAL_DURATIONS.empty
+	item.p = item.anchor
+	item.dropped = false
+	item.taken = false
+	item.hits = 0
+	item.stun = 0.0
+	for key in ["resin_draw","drop_origin","drop_end"]: item.erase(key)
 
-func material_host_anchor(item: Dictionary) -> Vector2:
-	if _guard_owns_site and item.id == GUARD_MATERIAL_ID: return _guard_husk_anchor
-	return item.anchor
+func guard_contact(guard: Guard) -> void:
+	if _guard_protection>0: return
+	_guard_protection = 1.0
+	guard_hurt_left = 0.35
+	energy = maxf(0,energy-3)
+	p = Layout.move(layout,p,guard.direction()*35,BODY)
+	guard_event("guard_contact",guard,guard.position())
+	last_action = "被"+guard.name_text()+"撞开，体力 −3"
 
-func _place_guard_husk() -> Vector2:
-	# Place the empty seed socket near the carrier. Keep all seeded flower sites
-	# clear so a later abundance rank cannot grow a blossom through the stalk.
-	var perch: Vector2 = flowers[GUARD_FLOWER_ID].p + GUARD_PERCH
-	var obstacles := _pond_obstacles(layout)
-	obstacles.append(Rect2(perch-Vector2(23,17),Vector2(46,34)))
-	for flower in flowers:
-		obstacles.append(Rect2(Vector2(flower.p)+FLOWER_FOOTPRINT.position,FLOWER_FOOTPRINT.size).grow(5))
-	var span: Vector2 = RegionalLayout.FIBER_SPAN*RegionalLayout.material_scale(materials[GUARD_MATERIAL_ID].band)
-	for ring in range(1,18):
-		for spoke in 16:
-			var at := perch + Vector2.LEFT.rotated(spoke*TAU/16.0)*(ring*16.0)
-			var body := Rect2(at-span*RegionalLayout.FIBER_SOCKET,span)
-			if obstacles.any(func(occupied: Rect2): return occupied.intersects(body,true)): continue
-			var root := body.position + span*Vector2(.65,.99)
-			if Layout.walkable(layout,root,12.0) and Layout.walkable(layout,at,5.0): return at
-	return materials[GUARD_MATERIAL_ID].anchor
-
-func guard_carries_fiber() -> bool:
-	return _guard_owns_site and guard_hp > 0
-
-func guard_warning_direction() -> Vector2:
-	var direction := GUARD_PERCH.direction_to(_guard_target)
-	return Vector2.RIGHT if direction.is_zero_approx() else direction
-
-func guard_ratio() -> float:
-	return _guard_time / float(GUARD_TIMES[guard_state]) if GUARD_TIMES.has(guard_state) else 0.0
-
-func guard_position() -> Vector2:
-	if region != "pond" or flowers.is_empty(): return Vector2.ZERO
-	var anchor: Vector2 = flowers[GUARD_FLOWER_ID].p
-	var t := guard_ratio()
-	var offset := GUARD_PERCH
-	match guard_state:
-		"warn":
-			offset -= guard_warning_direction()*sin(t*PI)*5.0
-		"sweep":
-			offset = GUARD_PERCH.lerp(_guard_target,t)
-		"recover":
-			offset = _guard_target.lerp(GUARD_PERCH,smoothstep(0.30,1.0,t))
-		"flee","away":
-			offset = _guard_flee_from + Vector2(_guard_flee_side*98.0,-62.0)*(t*(2.0-t) if guard_state=="flee" else 1.0)
-	return anchor + offset
-
-func guard_facing() -> float:
-	if guard_state in ["flee","away"]: return float(_guard_flee_side)
-	var facing := -guard_warning_direction().x if guard_state == "recover" else guard_warning_direction().x
-	return -1.0 if facing < 0.0 else 1.0
-
-func guard_blocks(id: int) -> bool:
-	return guard_state == "sweep" and id == GUARD_FLOWER_ID and flowers[id].stock > 0
-
-func _warn_guard() -> void:
-	var flower_at: Vector2 = flowers[GUARD_FLOWER_ID].p
-	var from := flower_at+GUARD_PERCH
-	var direction := from.direction_to(p)
-	if direction.is_zero_approx(): direction = Vector2.RIGHT
-	var travel := minf(from.distance_to(p)+15.0,GUARD_NOTICE+GUARD_PERCH.length())
-	var end := from
-	# Stop at the first bank. A locked straight attack never slides around a bend.
-	for n in range(1,ceili(travel/6.0)+1):
-		var at := from+direction*minf(n*6.0,travel)
-		if not Layout.walkable(layout,at,5): break
-		end = at
-	_guard_target = end-flower_at
-	_guard_time = 0.0
-	_guard_contacted = false
-	guard_state = "warn"
+func guard_event(kind: String, guard: Guard, at: Vector2) -> void:
+	_event(kind,guard.flower)
+	events[-1].world_target = at
 
 func _after_movement(previous: Vector2, dt: float) -> void:
-	var immune_at_start := _guard_protection
-	guard_hurt_left = maxf(0.0,guard_hurt_left-dt)
-	_guard_protection = maxf(0.0,_guard_protection-dt)
+	var immune := _guard_protection
+	guard_hurt_left = maxf(0,guard_hurt_left-dt)
+	_guard_protection = maxf(0,_guard_protection-dt)
 	var landed := p
-	var used := 0.0
-	while used < dt-0.000001:
-		if guard_state in ["none","away"]: return
-		if guard_state == "perch":
-			var flower := flowers[GUARD_FLOWER_ID]
-			if flower.stock > 0 and p.distance_squared_to(flower.p) <= GUARD_NOTICE * GUARD_NOTICE and clear_line(guard_position(),p):
-				_warn_guard()
-			return
-		var duration := float(GUARD_TIMES[guard_state])
-		var slice := minf(dt-used,duration-_guard_time)
-		var start := guard_position()
-		_guard_time += slice
-		if guard_state == "sweep" and not _guard_contacted and used+slice > immune_at_start:
-			# Clip both trajectories to the same vulnerable part of the sweep,
-			# including a partial first or final segment on a state transition.
-			var begin := maxf(used,immune_at_start)
-			var finish := used+slice
-			var tip := guard_position()
-			var gnat_start := start.lerp(tip,(begin-used)/slice)
-			var bee_start := previous.lerp(landed,begin/dt)
-			var bee_end := previous.lerp(landed,finish/dt)
-			if Layout.segment_distance(Vector2.ZERO,bee_start-gnat_start,bee_end-tip) <= BODY+4.0:
-				_guard_contacted = true
-				_guard_protection = 1.0
-				guard_hurt_left = 0.35
-				energy = maxf(0.0,energy-3.0)
-				p = Layout.move(layout,landed,guard_warning_direction()*35.0,BODY)
-				_event("guard_contact",GUARD_FLOWER_ID)
-				events[-1].world_target = tip
-				last_action = "被小蚊撞开，体力 −3"
-		used += slice
-		if _guard_time + 0.000001 < duration: return
-		_guard_time = 0.0
-		match guard_state:
-			"warn": guard_state = "sweep"
-			"sweep": guard_state = "recover"
-			"recover": guard_state = "perch"
-			"flee": guard_state = "away"
+	for guard in guards:
+		if materials[guard.slot].enabled: guard.advance(self,previous,landed,dt,immune)
+
+func guard_blocks(id: int) -> bool:
+	var guard := flower_guard(id)
+	return guard != null and guard.state=="sweep" and flowers[id].stock>0
+
+func flower_guard(id: int) -> Guard:
+	var slot := Guard.FLOWERS.find(id)
+	return guards[slot] if slot>=0 and slot<guards.size() and materials[slot].enabled else null
 
 func _harvest_targets() -> Array[int]:
-	if not guard_blocks(GUARD_FLOWER_ID) or GUARD_FLOWER_ID not in _locked: return _locked
-	var working := _locked.duplicate()
-	working.erase(GUARD_FLOWER_ID)
-	if working.is_empty(): last_action = "小蚊掠过，花心在晃"
+	var working: Array[int] = []
+	for id in _locked:
+		if not guard_blocks(id): working.append(id)
 	return working
+
+func _harvest(dt: float) -> void:
+	if guard_hurt_left<=0: super._harvest(dt)
 
 func _supply(dt: float) -> void:
 	var rate: float = [0.5,1.0/1.4,1.0][supply_rank]
@@ -316,57 +203,15 @@ func _supply(dt: float) -> void:
 			if f.nectar_wait <= 0.00001:
 				f.erase("nectar_wait")
 				f.stock = 1
-	for i in materials.size():
-		var item: Dictionary = materials[i]
-		if not item.enabled: continue
-		if _guard_owns_site and i == GUARD_MATERIAL_ID:
-			if item.dropped:
-				_advance_life(item,dt,true)
-				if item.dropped:
-					var t := clampf(float(item.phase_time)/GUARD_DRIFT_SECONDS,0.0,1.0)
-					item.p = Vector2(item.drop_origin).lerp(item.drop_end,smoothstep(0.0,1.0,t))
-			continue
-		_advance_life(item,dt*rate if item.phase in ["empty","bud"] else dt,true)
-		if item.dropped or not available(item): continue
-		item.stun = maxf(0,float(item.stun)-dt)
-		if float(item.stun) > 0: continue
-		# Attached seed heads and bark seams stay on their host.
-		item.p = item.anchor
+	for item in materials:
+		if not item.dropped: continue
+		_advance_life(item,dt,true)
+		if item.dropped and item.has("drop_origin"):
+			var t := smoothstep(0,DRIFT_SECONDS,float(item.phase_time))
+			item.p = Vector2(item.drop_origin).lerp(item.drop_end,t)
 
 static func shell_strength(item: Dictionary) -> int:
 	return 1 if item.band == "near" else 2
-
-func resin_open(item: Dictionary) -> bool:
-	return region == "violet" and available(item) and not item.dropped and item.hits >= shell_strength(item)
-
-func nearby_material(radius: float, opened_only := false) -> Dictionary:
-	var best := {}
-	var best_rank := -1
-	var shortest := INF
-	for item in materials:
-		if not item.enabled or (opened_only and not resin_open(item)): continue
-		if _guard_owns_site and item.id == GUARD_MATERIAL_ID and not item.dropped: continue
-		var distance_sq := p.distance_squared_to(item.p)
-		if distance_sq > radius*radius: continue
-		var rank := 2 if resin_open(item) and distance_sq<=RESIN_REACH*RESIN_REACH else 1 if available(item) else 0
-		if rank < best_rank or (rank == best_rank and distance_sq >= shortest): continue
-		if clear_line(p,item.p):
-			shortest = distance_sq
-			best_rank = rank
-			best = item
-	return best
-
-func material_for_hint() -> Dictionary:
-	var item := nearby_material(stats.pulse_radius())
-	if item.is_empty() or cargo >= capacity(): return item
-	for index in _locked:
-		if _flower_in_reach(index): return {}
-	var distance_sq := p.distance_squared_to(item.p)
-	if resin_open(item) and distance_sq<=RESIN_REACH*RESIN_REACH: return item
-	for flower in flowers:
-		if flower.stock>0 and (not available(item) or p.distance_squared_to(flower.p)<distance_sq) and _flower_in_reach(int(flower.id)):
-			return {}
-	return item
 
 func _after_nectar_picked(flower: Dictionary) -> void:
 	flower.stock = 0
@@ -394,7 +239,7 @@ func _enter_phase(item: Dictionary, state: String, material: bool) -> void:
 		item.erase("drop_end")
 
 func _can_pickup_drop(item: Dictionary) -> bool:
-	if item.has("drop_origin") and item.phase_time < GUARD_DRIFT_SECONDS: return false
+	if item.has("drop_origin") and item.phase_time < DRIFT_SECONDS: return false
 	return super._can_pickup_drop(item)
 
 func _event(kind: String, id: int) -> void:
@@ -402,27 +247,22 @@ func _event(kind: String, id: int) -> void:
 	if kind in ["material_hit","material_picked","material_dropped"]:
 		events[-1].world_target = materials[id].p
 
+func in_pulse_range(guard: Guard) -> bool:
+	return materials[guard.slot].enabled and guard.hp>0 and p.distance_to(guard.position())<=stats.pulse_radius() and clear_line(p,guard.position())
+
 func _pulse(aim: Vector2) -> void:
-	if pulse_left > 0.0 or energy <= 2.0: return
+	if pulse_left>0 or energy<=2: return
 	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
-	var selected := {}
-	var shortest: float = stats.pulse_radius() * stats.pulse_radius()
-	for item in materials:
-		if not item.enabled or item.dropped or not available(item) or resin_open(item): continue
-		var offset: Vector2 = item.p - p
+	var selected: Guard
+	var shortest := INF
+	for guard in guards:
+		if not in_pulse_range(guard): continue
+		var offset := guard.position()-p
 		var distance_sq := offset.length_squared()
-		if distance_sq > shortest or (distance_sq > 0.001 and direction.dot(offset.normalized()) < 0.5): continue
-		if not clear_line(p,item.p): continue
-		selected = item
+		if distance_sq>shortest or (distance_sq>0.001 and direction.dot(offset.normalized())<0.5): continue
+		selected = guard
 		shortest = distance_sq
-	var hit_guard := false
-	var guard_at := Vector2.ZERO
-	if guard_state in ["perch","warn","sweep","recover"]:
-		guard_at = guard_position()
-		var to_guard := guard_at - p
-		var distance_sq := to_guard.length_squared()
-		hit_guard = distance_sq <= shortest and (distance_sq <= 0.001 or direction.dot(to_guard.normalized()) >= 0.5) and clear_line(p,guard_at)
-	if selected.is_empty() and not hit_guard:
+	if selected==null:
 		if not _beat_shown:
 			_event("pulse_empty",-1)
 			events[-1].direction = direction
@@ -430,102 +270,39 @@ func _pulse(aim: Vector2) -> void:
 		return
 	_beat_shown = true
 	face = direction
-	energy -= 2.0
+	energy -= 2
 	pulse_left = 0.55
 	pulse_flash = 0.18
-	if hit_guard:
-		guard_hp -= 1
-		_event("guard_hit",GUARD_FLOWER_ID)
-		events[-1].world_target = guard_at
-		if guard_hp == 0:
-			_guard_flee_from = guard_at - Vector2(flowers[GUARD_FLOWER_ID].p)
-			_guard_flee_side = -1 if direction.x < 0 else 1
-			guard_state = "flee"
-			_guard_time = 0.0
-			_event("guard_defeated",GUARD_FLOWER_ID)
-			events[-1].world_target = guard_at
-			if _guard_owns_site:
-				var item := materials[GUARD_MATERIAL_ID]
-				item.dropped = true
-				item.phase = "fading"
-				item.phase_time = 0.0
-				item.phase_duration = DROP_SECONDS
-				item.drop_origin = guard_at
-				item.drop_end = Layout.move(layout,guard_at,direction*TUFT_DRIFT,5)
-				item.p = guard_at
-				_event("material_dropped",GUARD_MATERIAL_ID)
-			last_action = "小蚊逃走了，飞近接绒" if _guard_owns_site else "小蚊逃走，花心空出来了"
-		else:
-			if guard_state == "perch": _warn_guard()
-			last_action = "振翅击中小蚊"
-		return
-	selected.stun = 0.42
-	if selected.phase == "fading":
-		# Disturbed bark and an almost-ripe head give enough time to finish the action.
-		selected.phase_time = minf(selected.phase_time,selected.phase_duration-3.0)
-	var required := shell_strength(selected)
-	selected.hits = mini(required, int(selected.hits) + (2 if "beat" in stats.owned else 1))
-	_event("material_hit",selected.id)
-	if selected.hits < required:
-		last_action = "种穗已经裂开" if region == "pond" else "树皮已经松动"
-		return
-	if region == "violet":
-		_event("material_opened",selected.id)
-		last_action = "树脂已露出，贴近并持续采集"
-		return
-	selected.dropped = true
-	selected.phase = "fading"
-	selected.phase_time = 0.0
-	selected.phase_duration = DROP_SECONDS
-	# The tuft can be caught near the lee side of the ear, never over an impassable shore.
-	selected.p = Layout.move(layout,selected.anchor,direction * TUFT_DRIFT,5)
-	_event("material_dropped",selected.id)
-	last_action = "材料已松落，靠近拾取"
+	selected.hit(self,direction,2 if "beat" in stats.owned else 1)
 
-func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false, pulse: bool = false, aim := Vector2.ZERO, entry_pressed := false) -> void:
-	drawing_resin_id = -1
+func release_material(guard: Guard, at: Vector2, aim: Vector2) -> void:
+	var item := materials[guard.slot]
+	item.dropped = true
+	item.phase = "fading"
+	item.phase_time = 0.0
+	item.phase_duration = DROP_SECONDS
+	item.drop_origin = at
+	item.drop_end = Layout.move(layout,at,aim*DROP_DRIFT,5)
+	item.p = at
+	_event("material_dropped",guard.slot)
+	last_action = "画眉飞离，飞近接羽" if guard.bird else "小蚊飞离，飞近接鳞"
+
+func step(delta: float, motion: Vector2, collect: bool, space_held := false, pulse := false, aim := Vector2.ZERO, entry_pressed := false) -> void:
 	if not pulse: _beat_shown = false
 	super.step(delta,motion,collect,space_held,pulse,aim,entry_pressed)
 
-func _harvest(dt: float) -> void:
-	if guard_hurt_left > 0.0: return
-	var source := nearby_material(RESIN_REACH,true)
-	if not source.is_empty() and cargo < capacity():
-		for index in _locked:
-			if _flower_in_reach(index):
-				super._harvest(dt)
-				return
-	if source.is_empty():
-		super._harvest(dt)
-		return
-	_locked.clear()
-	drawing_resin_id = source.id
-	last_action = "正在收树脂"
-	var drawn := float(source.get("resin_draw",0.0)) + dt
-	if drawn < RESIN_SECONDS - 0.00001:
-		source.resin_draw = drawn
-		return
-	material_count += 1
-	_event("material_picked",source.id)
-	_enter_phase(source,"empty",true)
-	source.taken = true
-	drawing_resin_id = -1
-	last_action = "树脂 +1"
-
 func snapshot() -> Dictionary:
 	var result := super.snapshot()
-	result.population_version = 1
+	result.population_version = 2
 	result.space_version = POND_SPACE_VERSION if region == "pond" else 4
 	result.supply_rank = supply_rank
-	if region == "pond":
-		result.guard = {"version":2,"state":guard_state,"time":_guard_time,"hp":guard_hp,
-			"owns_site":_guard_owns_site,"target":_guard_target,"contacted":_guard_contacted,
-			"hurt_left":guard_hurt_left,"protection":_guard_protection,
-			"flee_from":_guard_flee_from,"flee_side":_guard_flee_side}
+	result.encounters = guards.map(func(g: Guard): return g.snapshot())
+	result.hurt_left = guard_hurt_left
+	result.protection = _guard_protection
 	return result
 
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
-	if not data is Dictionary or data.get("population_version") != 1 or data.get("supply_rank") not in [0,1,2]: return false
+	if not data is Dictionary or data.get("population_version") not in [1,2] or data.get("supply_rank") not in [0,1,2]: return false
 	if not data.get("flowers") is Array or not data.get("materials") is Array: return false
 	for i in data.flowers.size():
 		var f = data.flowers[i]
@@ -541,6 +318,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 			if data.get("region") != "violet" or not item.enabled or item.get("dropped") != false or item.get("phase") not in ["ripe","fading"]: return false
 			if not item.get("hits") is int or not item.has("band") or item.hits < shell_strength(item): return false
 		if not item.enabled and (item.get("phase") != "empty" or item.get("phase_time") != 0 or item.get("taken") != false): return false
+	if not data.get("trip_seed") is int or data.trip_seed<1: return false
 	var version = data.get("space_version",1)
 	if version not in [1,2,3,4,POND_SPACE_VERSION] or data.get("region") not in ["pond","violet"]: return false
 	if not data.get("p") is Vector2 or not data.p.is_finite(): return false
@@ -587,37 +365,62 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		data = data.duplicate(true)
 		if version < 4: _clear_pond_flowers(data.flowers,coast,[JAR_RECT])
 		_clear_pond_flowers(data.flowers,coast,_pond_obstacles(coast),32)
-	var guard: Dictionary = {}
-	if data.has("guard"):
-		if data.region != "pond" or not data.guard is Dictionary: return false
-		guard = data.guard
-		if not _valid_guard(guard): return false
+	var modern: bool = data.population_version==2
+	var next_guards: Array[Guard] = []
+	if modern:
+		if not data.get("encounters") is Array or data.encounters.size()!=Guard.FLOWERS.size() or data.flowers.size()!=36: return false
+		if not _valid_protection(data): return false
+		var expected = get_script().new()
+		expected.configure(data.region,0,data.trip_seed)
+		for i in Guard.FLOWERS.size():
+			var g: Guard = expected.guards[i]
+			if not g.restore(data.encounters[i]): return false
+			if not active_material(i,data.supply_rank) and g.state!="perch": return false
+			next_guards.append(g)
+	elif data.has("guard"):
+		if data.region!="pond" or not data.guard is Dictionary or not _valid_guard(data.guard): return false
 	if not super.restore(data,allow_gate_arrival): return false
-	if region == "pond":
-		if guard.has("version"):
-			guard_state = guard.state
-			guard_hp = guard.hp
-			_guard_time = guard.time
-			_guard_target = guard.target
-			_guard_contacted = guard.contacted
-			guard_hurt_left = guard.hurt_left
-			_guard_protection = guard.protection
-			_guard_flee_from = guard.flee_from
-			_guard_flee_side = guard.flee_side
-			_guard_owns_site = guard.owns_site
-		else:
-			# Preserve the original host, including loose/taken/regrowing yields. The
-			# carrier starts on the next departure, never by confiscating a legacy crop.
-			_guard_owns_site = false
-			if guard.get("state","perch") in ["flee","away","return"]:
-				guard_state = "away"
-				guard_hp = 0
 	supply_rank = int(data.supply_rank)
+	if modern:
+		guards = next_guards
+		guard_hurt_left = data.hurt_left
+		_guard_protection = data.protection
+	else:
+		_migrate_encounters(data.get("guard",{}))
 	return true
+
+func _migrate_encounters(old: Dictionary) -> void:
+	for g in guards:
+		var item := materials[g.slot]
+		if g.slot==GUARD_MATERIAL_ID and old.has("version"):
+			g.restore(old)
+			guard_hurt_left = old.hurt_left
+			_guard_protection = old.protection
+		elif g.slot==GUARD_MATERIAL_ID and old.get("state","") in ["flee","away","return"]:
+			g.hp = 0
+			g.state = "away"
+		# A previously detached reward can still be collected exactly once.
+		if (item.dropped or item.taken) and g.hp>0:
+			g.hp = 0
+			g.state = "away"
+			g.time = 0
+		if not item.dropped:
+			var collected: bool = item.taken
+			_clear_material(item)
+			item.taken = collected
+		else:
+			item.erase("resin_draw")
+			item.hits = 0
+			item.stun = 0.0
+	last_action = "飞近花丛采蜜，或振翅驱开守花的邻居"
+
+static func _valid_protection(data: Dictionary) -> bool:
+	if not _number(data.get("hurt_left")) or data.hurt_left<0 or data.hurt_left>0.35: return false
+	return _number(data.get("protection")) and data.protection>=data.hurt_left and data.protection<=1
 
 static func _valid_guard(guard: Dictionary) -> bool:
 	var legacy := not guard.has("version")
-	var times := OLD_GUARD_TIMES if legacy else GUARD_TIMES
+	var times := OLD_GUARD_TIMES if legacy else Guard.MOSQUITO
 	if not guard.get("state") is String: return false
 	if not _number(guard.get("time")) or guard.time < 0: return false
 	if times.has(guard.state):
@@ -627,23 +430,35 @@ static func _valid_guard(guard: Dictionary) -> bool:
 	if guard.flee_from.length() > (65.0 if legacy else 270.0): return false
 	if not guard.get("flee_side") is int or guard.flee_side not in [-1,1]: return false
 	if legacy: return true
-	if guard.version != 2 or not guard.get("hp") is int or guard.hp < 0 or guard.hp > GUARD_MAX_HP: return false
+	if guard.version != 2 or not guard.get("hp") is int or guard.hp < 0 or guard.hp > 3: return false
 	if (guard.hp == 0) != (guard.state in ["flee","away"]): return false
 	if not guard.get("owns_site") is bool or not guard.get("contacted") is bool: return false
-	if not guard.get("target") is Vector2 or not guard.target.is_finite() or guard.target.distance_to(GUARD_PERCH)>213.0: return false
+	if not guard.get("target") is Vector2 or not guard.target.is_finite() or guard.target.distance_to(Vector2(-38,-28))>213.0: return false
 	if not _number(guard.get("hurt_left")) or guard.hurt_left < 0 or guard.hurt_left > 0.35: return false
 	return _number(guard.get("protection")) and guard.protection >= guard.hurt_left and guard.protection <= 1.0
 
 func _valid_material_position(item: Dictionary, data: Dictionary) -> bool:
+	if data.population_version == 2:
+		var g: Dictionary = data.encounters[item.id]
+		if item.has("resin_draw") or item.get("hits")!=0 or item.get("stun")!=0: return false
+		if (item.taken or item.dropped) and (g.hp>0 or not item.enabled): return false
+		if not item.dropped:
+			return item.phase=="empty" and item.phase_time==0 and item.p==item.anchor and not item.has("drop_origin") and not item.has("drop_end")
+		if not item.has("drop_origin"):
+			return not item.has("drop_end") and super._valid_material_position(item,data)
+		return _valid_drift(item,data.flowers[Guard.FLOWERS[item.id]].p+g.flee_from)
 	var guard: Dictionary = data.get("guard",{})
 	var assigned: bool = data.region == "pond" and guard.get("version") == 2 and guard.get("owns_site",false) == true and item.id == GUARD_MATERIAL_ID
 	if not assigned or not item.dropped:
 		if item.has("drop_origin") or item.has("drop_end"): return false
 		if assigned and (item.phase != "empty" or item.phase_time != 0.0 or item.p != item.anchor or (guard.hp > 0 and item.taken)): return false
 		return super._valid_material_position(item,data)
-	if guard.hp != 0 or not item.get("drop_origin") is Vector2 or not item.get("drop_end") is Vector2: return false
-	if not item.drop_origin.is_finite() or not item.drop_end.is_finite() or not _number(item.phase_time): return false
-	var start: Vector2 = data.flowers[GUARD_FLOWER_ID].p + guard.flee_from
-	if not start.is_equal_approx(item.drop_origin) or start.distance_to(item.drop_end)>TUFT_DRIFT+.01: return false
-	var t := clampf(float(item.phase_time)/GUARD_DRIFT_SECONDS,0.0,1.0)
-	return Vector2(item.p).is_equal_approx(start.lerp(item.drop_end,smoothstep(0.0,1.0,t)))
+	if guard.hp!=0: return false
+	return _valid_drift(item,data.flowers[GUARD_FLOWER_ID].p+guard.flee_from)
+
+func _valid_drift(item: Dictionary, start: Vector2) -> bool:
+	if not item.get("drop_origin") is Vector2 or not item.get("drop_end") is Vector2 or not _number(item.phase_time): return false
+	if not item.drop_origin.is_finite() or not item.drop_end.is_finite(): return false
+	if not start.is_equal_approx(item.drop_origin) or start.distance_to(item.drop_end)>DROP_DRIFT+.01: return false
+	var t := smoothstep(0,DRIFT_SECONDS,float(item.phase_time))
+	return Vector2(item.p).is_equal_approx(start.lerp(item.drop_end,t))

@@ -12,6 +12,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from prepare_honey_wildlife_art import add_empty_pan, stock_shelf
+
 
 def extract(input_path: Path, output: Path):
     art = Image.open(input_path).convert("RGB")
@@ -86,7 +88,9 @@ def extract(input_path: Path, output: Path):
              (873,469),(859,472),(841,472),(642,461)]
     grain = sample(315 + 21*np.sin(x*.023), 477 + 9*np.sin(y*.07+x*.002))
     layer(mask(sheet), np.clip(grain*[.39,.31,.27], 0, 255), .65)
-    Image.fromarray(base).save(output / "honey-inner-courtyard.webp", quality=94, method=6)
+    courtyard = Image.fromarray(base)
+    stock_shelf(courtyard)
+    courtyard.save(output / "honey-inner-courtyard.webp", quality=94, method=6)
 
     # Keep illustrated contours and pigment grain when swapping which brush
     # stroke carries teal. Both strokes retain the texture of the original.
@@ -114,9 +118,7 @@ def extract(input_path: Path, output: Path):
     # Drawn at their registered scale in a single small transparent atlas.
     # Tuples contain target atlas positions and source silhouettes.
     parts = [
-        ((0,0), (225,463,283,493), [(227,470),(232,467),(238,465),(243,464),(252,465),(259,464),(267,465),(271,468),(278,469),(281,475),(276,482),(264,489),(251,492),(239,489),(229,482),(226,476)]),
         ((65,0), (359,448,389,478), [(367,451),(373,448),(380,450),(385,454),(388,463),(385,471),(380,475),(370,476),(364,473),(360,467),(360,459),(363,454)]),
-        ((104,0), (200,374,230,403), [(205,383),(212,378),(220,377),(225,379),(228,385),(227,393),(222,399),(212,402),(205,399),(202,393),(203,387)]),
         ((145,0), (223,325,264,360), [(230,328),(239,326),(251,327),(256,329),(256,333),(262,338),(259,341),(255,343),(257,348),(254,354),(249,358),(235,358),(229,355),(227,350),(229,342),(223,341),(225,336),(230,333)]),
     ]
     atlas = Image.new("RGBA",(208,40))
@@ -127,6 +129,7 @@ def extract(input_path: Path, output: Path):
         x1,y1,x2,y2 = bounds
         cut = component.crop((*point(x1,y1),*point(x2,y2)))
         atlas.paste(cut.resize((x2-x1,y2-y1),Image.Resampling.LANCZOS),destination)
+    add_empty_pan(atlas)
     atlas.save(output / "honey-steelyard-goods.webp", lossless=True, method=6)
 
 

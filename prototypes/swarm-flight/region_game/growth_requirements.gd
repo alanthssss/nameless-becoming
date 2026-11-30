@@ -3,8 +3,8 @@ extends VBoxContainer
 const READY_INK := Color("395538")
 const MISSING_INK := Color("803d23")
 const INK := Color("443822")
-const RESOURCE_NAMES := {"coins":"金币","fiber":"纤维","resin":"树脂"}
-const RESOURCE_SOURCES := {"coins":"回庭院交售花蜜","fiber":"在池岸振开种穗、飞近接绒","resin":"在紫花地振开树皮、贴近收脂"}
+const RESOURCE_NAMES := {"coins":"金币","fiber":"蚊翅鳞","resin":"画眉羽"}
+const RESOURCE_SOURCES := {"coins":"回庭院交售花蜜","fiber":"在池岸击退小蚊、飞近接鳞","resin":"在紫花地击退画眉、飞近接羽"}
 var ui
 var links: Array[Button] = []
 var open_group := ""

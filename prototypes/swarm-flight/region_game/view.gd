@@ -2,6 +2,7 @@ extends "res://nectar_harvest_view.gd"
 ## The terrain plates are registered to the same world coordinates as the
 ## field coast. Leaf tips, reflections and dappled light move within their
 ## original paint. Roots, shores, interaction points and buildings stay fixed.
+const CreatureArt = preload("res://region_game/creature_art.gd")
 const CourtyardStations = preload("res://region_game/courtyard_stations.gd")
 const COURTYARD_PLATE: Texture2D = preload("res://art/honey-inner-courtyard.webp")
 const BasinVisitor = preload("res://region_game/basin_visitor.gd")
@@ -69,7 +70,7 @@ var _painted_area := ""
 var _crowns: Array[Dictionary] = []
 var _surfaces: Array[Sprite2D] = []
 var _life_motes: Array[Dictionary] = []
-var _material_recoil := {}
+var _struck_at := Vector2.ZERO
 var _full_glow := 0.0
 var _guard_recoil := 0.0
 var prompt_surface := StyleBoxFlat.new()
@@ -102,8 +103,6 @@ func _process(delta: float) -> void:
 	_guard_recoil = maxf(0.0,_guard_recoil-delta)
 	for mote in _life_motes: mote.age += delta
 	_life_motes = _life_motes.filter(func(m: Dictionary) -> bool: return float(m.age) < float(m.duration))
-	for id in _material_recoil:
-		_material_recoil[id] = maxf(0.0, float(_material_recoil[id]) - delta)
 
 func nectar_event(event: Dictionary) -> void:
 	var kind := str(event.get("kind", ""))
@@ -114,7 +113,9 @@ func nectar_event(event: Dictionary) -> void:
 		_show_pickup(event)
 		return
 	if kind == "full": _full_glow = .85
-	if kind == "pulse" and event.get("guard_hit",false): _guard_recoil = .22
+	if kind == "pulse" and event.get("guard_hit",false):
+		_guard_recoil = .22
+		_struck_at = event.to
 	var item: Dictionary = {}
 	var id := int(event.get("id", event.get("amount", -1)))
 	var material := kind.begins_with("material_")
@@ -122,10 +123,7 @@ func nectar_event(event: Dictionary) -> void:
 		var list: Array = model.field.materials if material else model.field.flowers
 		if id < list.size(): item = list[id]
 	if (kind.begins_with("flower_") or kind.begins_with("material_")) and not item.is_empty() and not bool(item.get("enabled",true)): return
-	if kind == "material_hit": _material_recoil[id] = 0.24
-	if kind == "pulse" and event.has("source_id"):
-		_material_recoil[int(event.source_id)] = .24
-	if not item.is_empty() and (kind.ends_with("_bud") or kind.ends_with("_ripe") or kind.ends_with("_fading") or kind.ends_with("_empty")):
+	if not material and not item.is_empty() and (kind.ends_with("_bud") or kind.ends_with("_ripe") or kind.ends_with("_fading") or kind.ends_with("_empty")):
 		_life_motes.append({"p":item.p,"age":0.0,"duration":0.9,
 			"fall":kind.ends_with("_fading") or kind.ends_with("_empty"),
 			"color":Color("c39a67") if kind.ends_with("_empty") else Color("e3c87c") if kind.ends_with("_fading") else Color("dcebb5")})
@@ -277,32 +275,28 @@ func _draw() -> void:
 			actors.append({"kind":"flower","y":_flower_depth(flower),"data":flower})
 	for item in model.field.materials:
 		if not bool(item.get("enabled",true)): continue
-		if _visible(model.field.material_host_anchor(item)):
-			_ground_shadow(_material_root(item),Vector2(22,6),.17)
-			actors.append({"kind":"material","y":_material_depth(item),"data":item})
 		if item.dropped and _visible(item.p): actors.append({"kind":"material_drop","y":item.p.y+6,"data":item})
 	var entry: Vector2 = model.field.layout.nodes[0].p
 	actors.append({"kind":"entry","y":entry.y+SIGN_FOOT.y,"p":entry})
 	var field = model.field
-	if field.guard_state not in ["none","away"]:
-		var guard_at: Vector2 = field.guard_position()
-		if _visible(guard_at):
-			var foot := guard_at + Vector2(0,32)
-			if field.guard_state != "flee": _bee_shadow(foot,Vector2(11,3))
-			var depth := foot.y
-			if field.guard_state == "sweep":
-				depth = maxf(depth,_flower_depth(field.flowers[field.GUARD_FLOWER_ID])+1)
-			actors.append({"kind":"guard","y":depth,"p":guard_at})
+	for guard in field.guards:
+		if not field.materials[guard.slot].enabled or guard.state=="away": continue
+		var at: Vector2 = guard.position()
+		if not _visible(at): continue
+		var foot := at+Vector2(0,32)
+		if guard.state!="flee": _bee_shadow(foot,Vector2(18,4) if guard.bird else Vector2(11,3))
+		var depth := foot.y
+		if guard.state=="sweep": depth = maxf(depth,_flower_depth(field.flowers[guard.flower])+1)
+		actors.append({"kind":"guard","y":depth,"data":guard})
 	_bee_shadow(model.p+BEE_FOOT,Vector2(16,5))
 	actors.append({"kind":"player","y":model.p.y+BEE_FOOT.y})
 	actors.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a.y) < float(b.y))
 	for actor in actors:
 		match actor.kind:
 			"flower": _draw_living_flower(actor.data)
-			"material": _draw_living_material(actor.data)
 			"material_drop": _draw_material_drop(actor.data)
 			"entry": _draw_entry(actor.p)
-			"guard": _draw_pond_guard(actor.p)
+			"guard": _draw_guard(actor.data)
 			"player":
 				_draw_working_bee()
 				_draw_bag()
@@ -320,46 +314,31 @@ func _draw() -> void:
 	_draw_home_bearing()
 	_draw_pickup_labels()
 
-func _draw_pond_guard(at: Vector2) -> void:
-	var field = model.field
-	var facing: float = field.guard_facing()
-	var progress: float = field.guard_ratio()
-	var pitch := 0.0
-	var height := 1.0 if reduced_motion else 1.0 + sin(clock*24.0)*.035
-	var opacity := 1.0
-	match field.guard_state:
-		"warn":
-			pitch = .34
-			height *= .80
-		"sweep":
-			pitch = -.12
-			height *= .88
-		"flee":
-			pitch = -.56 if reduced_motion else -.56 - .65*sin(progress*PI)
-			opacity = 1.0-smoothstep(.65,1.0,progress)
-	if not reduced_motion:
-		pitch += sin(_guard_recoil/.22*PI)*.35
-	draw_set_transform(_world_offset+at,pitch*facing,Vector2(facing,height))
-	var tint := Color.WHITE.lerp(Color("ffca8a"),_guard_recoil/.22)
-	tint.a = opacity
-	draw_texture_rect_region(CREATURE_ATLAS,Rect2(-31,-23.25,62,46.5),Rect2(256,0,256,192),tint)
-	if field.guard_carries_fiber():
-		var grip := Vector2(-2,15 + (field.GUARD_MAX_HP-field.guard_hp)*1.5)
-		draw_line(Vector2(-6,5),grip+Vector2(-3,0),Color("514938"),1.5,true)
-		draw_line(Vector2(6,6),grip+Vector2(4,0),Color("514938"),1.5,true)
-		_seed_down(grip+Vector2(0,5),.77,1.0,false)
+func _draw_guard(guard) -> void:
+	var at: Vector2 = guard.position()
+	var facing: float = guard.facing()
+	var beat := 0.0 if reduced_motion else sin(clock*(8 if guard.bird else 22))
+	var height := 1.0+beat*.035
+	var recoil := _guard_recoil/.22 if at.distance_to(_struck_at)<70 else 0.0
+	var pitch := .12 if guard.state=="warn" else 0.0
+	if not reduced_motion: pitch += sin(recoil*PI)*.25
+	var tint := Color.WHITE.lerp(Color("ffd392"),recoil)
+	if guard.state=="flee": tint.a = 1.0-smoothstep(.65,1.0,guard.ratio())
+	draw_set_transform(_world_offset+at+Vector2(0,beat*1.6),pitch*facing,Vector2(facing,height))
+	CreatureArt.draw_guard(self,area_key,guard.state,tint)
 	draw_set_transform(_world_offset)
-	if field.guard_state == "warn":
-		var axis: Vector2 = field.guard_warning_direction()
-		var tip := at+axis*34
-		var side := axis.orthogonal()*4
-		draw_polyline(PackedVector2Array([tip-axis*7+side,tip,tip-axis*7-side]),Color("764a37"),4,true)
-		draw_polyline(PackedVector2Array([tip-axis*7+side,tip,tip-axis*7-side]),Color("ffce8c"),1.8,true)
-	if field.guard_hp > 0 and model.p.distance_to(at) < field.GUARD_NOTICE+52:
-		for i in field.GUARD_MAX_HP:
-			var center := at+Vector2((i-1)*9,-24)
+	if guard.state == "warn":
+		var axis: Vector2 = guard.direction()
+		var tip := at+axis*(53 if guard.bird else 34)
+		var side := axis.orthogonal()*5
+		var arrow := PackedVector2Array([tip-axis*7+side,tip,tip-axis*7-side])
+		draw_polyline(arrow,Color("764a37"),4,true)
+		draw_polyline(arrow,Color("ffce8c"),1.8,true)
+	if guard.hp>0 and model.p.distance_to(at)<guard.notice()+52:
+		for i in guard.max_hp():
+			var center := at+Vector2((i-(guard.max_hp()-1)*.5)*9,-43 if guard.bird else -28)
 			draw_circle(center,4.2,Color("463d34"),true,-1,true)
-			draw_circle(center,2.8,Color("ffc785") if i < field.guard_hp else Color("827767"),true,-1,true)
+			draw_circle(center,2.8,Color("ffc785") if i<guard.hp else Color("827767"),true,-1,true)
 
 func _frame_station() -> void:
 	var zoom := 1.0
@@ -444,7 +423,7 @@ func _flower_visual_point(flower: Dictionary) -> Vector2:
 	if not reduced_motion and flower.phase != "empty":
 		at += Vector2(sin(clock*1.5+float(flower.id)*.7)*1.5,0)
 		if model.field.guard_blocks(int(flower.id)):
-			at.x += 4.5*sin(model.field.guard_ratio()*TAU)
+			at.x += 4.5*sin(model.field.flower_guard(int(flower.id)).ratio()*TAU)
 		if _flower_contact(flower):
 			var pull := smoothstep(0.0,.85,float(flower.progress))
 			at += at.direction_to(model.p) * (pull*5.0)
@@ -516,86 +495,13 @@ func _draw_living_flower(flower: Dictionary) -> void:
 		var fall := fposmod(clock*.65+float(flower.id)*.21,1.0)
 		_ellipse(at+Vector2(18+sin(fall*PI)*9,fall*43),Vector2(3,1.5),Color(.74,.59,.37,(1-fall)*.65))
 
-const FIBER_HOST: Texture2D = preload("res://art/collection-fiber-source.webp")
-const RESIN_HOST: Texture2D = preload("res://art/collection-resin-source.webp")
-const AMBER_DROP := Rect2(148,691,372,469)
-
-const FIBER_SOCKET := MeadowLayout.FIBER_SOCKET
-const FIBER_FOOT := Vector2(.65,.99)
-const RESIN_SOCKET := Vector2(.50,.44)
-const RESIN_FOOT := Vector2(.51,.98)
-
-func _material_span(item: Dictionary) -> Vector2:
-	var size := MeadowLayout.FIBER_SPAN if area_key == "pond" else RESIN_HOST.get_size()*(126.0/RESIN_HOST.get_width())
-	return size*MeadowLayout.material_scale(item.band)
-
-func _material_root(item: Dictionary) -> Vector2:
-	var foot_offset := FIBER_FOOT-FIBER_SOCKET if area_key == "pond" else RESIN_FOOT-RESIN_SOCKET
-	return model.field.material_host_anchor(item) + _material_span(item)*foot_offset
-
-func _material_depth(item: Dictionary) -> float:
-	var depth := _material_root(item).y
-	if model.field.drawing_resin_id == item.id:
-		return minf(depth,model.p.y+BEE_FOOT.y-1)
-	return depth
-
-func _draw_living_material(item: Dictionary) -> void:
-	if not bool(item.get("enabled",true)): return
-	var fiber := area_key == "pond"
-	var span := _material_span(item)
-	var body := Rect2(model.field.material_host_anchor(item)-span*(FIBER_SOCKET if fiber else RESIN_SOCKET),span)
-	var covered: bool = _material_depth(item)>model.p.y+BEE_FOOT.y and body.grow(8).has_point(model.p)
-	var tint := Color(1,1,1,.58) if covered else Color.WHITE
-	draw_texture_rect(FIBER_HOST if fiber else RESIN_HOST,body,false,tint)
-	if item.dropped or item.phase == "empty": return
-	var ratio := FieldLife.phase_ratio(item)
-	var growth := .30+ratio*.70 if item.phase == "bud" else 1.0
-	var at: Vector2 = item.anchor
-	var recoil: float = float(_material_recoil.get(int(item.id),0.0))
-	if recoil>0 and not reduced_motion: at.x += sin(recoil*72.0)*recoil*11.0
-	if fiber:
-		var spread := 1.16 if int(item.hits)>0 else .82
-		_seed_down(at,growth*span.y/108.0,spread,item.phase=="fading")
-	else:
-		var open: bool = model.field.resin_open(item)
-		var extent := (14.0 if open else 6.5 if int(item.hits)>0 else 4.5)*growth*span.y/104.0
-		extent *= 1.0-.56*float(item.get("resin_draw",0.0))/model.field.RESIN_SECONDS
-		var resin_tint := Color("d7a774") if item.phase=="fading" else Color.WHITE
-		# A narrow bark lip lifts away from the bead at the exposed seam.
-		var gap := 9.0 if open else 3.0 if int(item.hits)>0 else 0.0
-		var bark_foot := at+Vector2(-3,9)
-		var tip := at+Vector2(-4-gap,-9)
-		_curve(bark_foot,bark_foot+Vector2(-4,-5),tip+Vector2(2,4),tip,Color("795337"),3.2)
-		_curve(bark_foot,bark_foot+Vector2(-4,-4),tip+Vector2(2,4),tip,Color("bc975d"),1.1)
-		UIArt.painted_sprite(self,UIArt.RESOURCES,AMBER_DROP,at,extent,resin_tint)
-
-func _seed_down(at: Vector2, size: float, spread: float, weathered: bool) -> void:
-	var fiber_color := Color("d6c79f") if weathered else Color("f4e7bb")
-	var highlight := Color("e1d2ac") if weathered else Color("fff4d6")
-	for i in 7:
-		var t := float(i-3)/3.0
-		var root := at + Vector2(t*3.0,3.0+absf(t))*size
-		var tip := root + Vector2(t*16.0*spread,-(12.0-absf(t)*5.0)+sin(float(i)*2.2)*2.0)*size
-		_curve(root,root.lerp(tip,.25)+Vector2(t*2.0,0),root.lerp(tip,.72),tip,Color("bc9a62"),maxf(1.0,1.8*size))
-		var tuft := 3.5+float(i%3)
-		for j in 3:
-			var end := tip + Vector2((float(j)-1.0)*3.8+t*3.0,-tuft+absf(float(j)-1)*1.6)*size
-			draw_line(tip,end,highlight if j==1 else fiber_color,maxf(1.0,1.5*size),true)
-
 func _draw_material_drop(item: Dictionary) -> void:
 	var at: Vector2 = item.p
-	var travel := clampf(float(item.phase_time)/.35,0.0,1.0)
-	if not reduced_motion and not item.has("drop_origin"):
-		at = item.anchor.lerp(at,smoothstep(0,1,travel))
-		at.y -= sin(travel*PI)*13.0
-	_ground_shadow(item.p+Vector2(0,7),Vector2(13,4),.18)
-	if area_key == "pond":
-		_seed_down(at+Vector2(0,3),.95,1.22,FieldLife.phase_ratio(item)>.72)
-	else:
-		# Drops already loose in a 0.31 meadow save remain individually pickable.
-		UIArt.painted_icon(self,"resin",at,11)
+	if not reduced_motion: at.y -= 3.0*sin(float(item.phase_time)*4)
+	_ground_shadow(item.p+Vector2(0,9),Vector2(13,4),.18)
+	CreatureArt.draw_material(self,"fiber" if area_key=="pond" else "resin",at,34)
 	if FieldLife.phase_ratio(item)>.68:
-		draw_arc(at,17,-PI*.5,-PI*.5+TAU*(1.0-FieldLife.phase_ratio(item)),28,Color("e3c383"),2,true)
+		draw_arc(at,18,-PI*.5,-PI*.5+TAU*(1.0-FieldLife.phase_ratio(item)),28,Color("e3c383"),2,true)
 
 func _draw_entry(at: Vector2) -> void:
 	var foot := at+SIGN_FOOT
@@ -608,12 +514,6 @@ func _field_bee_pose() -> Dictionary:
 	var facing: Vector2 = field.face
 	var at: Vector2 = field.p
 	var body_scale := .82
-	if field.drawing_resin_id >= 0:
-		var scar: Vector2 = field.materials[field.drawing_resin_id].anchor
-		var toward := at.direction_to(scar)
-		if not toward.is_zero_approx():
-			facing = toward
-			at += toward*minf(6.0,at.distance_to(scar))
 	for id in field._locked:
 		var flower: Dictionary = field.flowers[int(id)]
 		if not _flower_contact(flower): continue
@@ -652,10 +552,10 @@ func _draw_resource_feedback() -> void:
 	if field.guard_hurt_left > 0:
 		_field_note(model.p+Vector2(0,-98),"被撞开 · 体力 −3",false)
 		return
-	if area_key == "pond":
-		var tuft: Dictionary = field.materials[field.GUARD_MATERIAL_ID]
-		if tuft.has("drop_origin") and model.p.distance_to(tuft.p) <= field.stats.pulse_radius():
-			_draw_material_hint(tuft)
+	for item in field.materials:
+		if item.dropped and model.p.distance_to(item.p)<=field.stats.pulse_radius():
+			var title := "飞近接蚊翅鳞" if area_key=="pond" else "飞近接画眉羽"
+			_field_note(item.p+Vector2(0,-36),title+" · 将散" if FieldLife.phase_ratio(item)>.70 else title,true)
 			return
 	var focus := {}
 	var best := INF
@@ -679,10 +579,12 @@ func _draw_resource_feedback() -> void:
 			best = distance
 			focus = flower
 	if active_count>0: return
-	var material: Dictionary = field.material_for_hint()
-	if not material.is_empty():
-		_draw_material_hint(material)
-	elif not focus.is_empty():
+	for guard in field.guards:
+		if field.in_pulse_range(guard):
+			var label: String = "画眉回身 · 振翅" if guard.bird and guard.state=="recover" else "瞄准"+guard.name_text()+"振翅"
+			_field_note(guard.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
+			return
+	if not focus.is_empty():
 		_draw_nectar_status(focus,true)
 
 func _action_hint(action: String) -> String:
@@ -691,10 +593,6 @@ func _action_hint(action: String) -> String:
 	return "E / 左键" if action == "interact" else "Q / 右键"
 
 func _nectar_caption(flower: Dictionary) -> String:
-	var field = model.field
-	if int(flower.id) == field.GUARD_FLOWER_ID and int(flower.stock) > 0:
-		if field.guard_state == "warn" or field.guard_blocks(int(flower.id)):
-			return "%s  瞄准小蚊振翅" % _action_hint("pulse")
 	if _flower_contact(flower): return "采蜜中"
 	if flower.phase == "empty": return "花期已过"
 	if flower.phase == "bud": return "花苞渐开"
@@ -715,7 +613,7 @@ func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
 	var icon := anchor
 	if not cap.is_empty():
 		var can_work: bool = int(flower.stock) > 0 and model.field.cargo < model.field.capacity()
-		var action := "pulse" if cap.contains("瞄准小蚊振翅") else "interact" if cap.contains("按住") else ""
+		var action := "interact" if cap.contains("按住") else ""
 		var tag := _field_note(anchor, cap, can_work, 42, false, action)
 		icon = Vector2(tag.position.x + 21, tag.get_center().y)
 	draw_circle(icon,radius,glass,true,-1,true)
@@ -735,42 +633,6 @@ func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
 	draw_polyline(drop,cream,1.5,true)
 	if _flower_contact(flower):
 		draw_arc(icon,radius+2.5,-PI/2,-PI/2+TAU*maxf(.01,float(flower.progress)),40,cream,3,true)
-
-func _draw_material_hint(item: Dictionary) -> void:
-	var field = model.field
-	var fiber := area_key=="pond"
-	var at: Vector2 = item.p
-	if item.dropped:
-		var title := "飞近收取 1 份纤维" if fiber else "飞近拾取树脂"
-		_field_note(at+Vector2(0,-32),title+" · 将散" if FieldLife.phase_ratio(item)>.70 else title,true)
-		return
-	if not FieldLife.available(item):
-		var words := "种绒正在蓬松" if fiber else "裂口正在凝脂"
-		if item.phase=="empty": words="空种壳 · 待长新绒" if fiber else "空树皮 · 待凝脂"
-		_field_note(at+Vector2(0,-43),words,false)
-		return
-	if field.resin_open(item):
-		var close_enough: bool = model.p.distance_to(at)<=field.RESIN_REACH
-		var message := "贴近裂口收树脂"
-		if close_enough: message = "按住 %s  收树脂" % _action_hint("interact")
-		if item.phase=="fading" and FieldLife.phase_ratio(item)>.60: message += " · 将干"
-		_field_note(at+Vector2(0,-99),message,true,0,false,"interact" if close_enough else "")
-		var fill: float = float(item.get("resin_draw",0.0))/field.RESIN_SECONDS
-		if field.drawing_resin_id==item.id:
-			var contact: Vector2 = model.p+Vector2(0,6)
-			var strand_start := at+Vector2(0,6)
-			_curve(strand_start,strand_start.lerp(contact,.35)+Vector2(0,5),strand_start.lerp(contact,.72)+Vector2(0,3),contact,Color("d7a34b"),1.5)
-		if fill>0:
-			draw_arc(at,20,-PI*.5,-PI*.5+TAU*fill,36,Color("f5bc62"),3,true)
-		return
-	var total: int = field.shell_strength(item)
-	var hits: int = item.hits
-	if total>1:
-		for i in total:
-			draw_circle(at+Vector2(float(i)*11.0-5.5,-24),3.0,Color("b6a580") if i<hits else Color("ffdd90"))
-	var action := "朝种穗振翅取绒" if fiber else "朝裂口振翅掀皮"
-	if hits > 0: action = "再振一次落绒" if fiber else "再振一次开皮"
-	_field_note(at + Vector2(0,-99), "%s  %s" % [_action_hint("pulse"), action], true,0,false,"pulse")
 
 func _draw_region_effects() -> void:
 	if model.field.guard_hurt_left > 0:
@@ -795,7 +657,7 @@ func _draw_region_effects() -> void:
 		if not reduced_motion: q.y -= sin(t*PI)*26
 		if reduced_motion: continue
 		if mote.has("material"):
-			UIArt.icon(self,mote.material,q,14*(1-t*.30))
+			CreatureArt.draw_material(self,mote.material,q,26*(1-t*.30))
 		else:
 			var radius := 6.8*(1-t*.34)
 			draw_circle(q,radius+1,Color("94682c"),true,-1,true)
@@ -899,13 +761,14 @@ func _field_note(at: Vector2, words: String, active: bool, mark_width := 0, scre
 	var box := Rect2((center-extent/2).round(),extent)
 	if not screen_space:
 		var avoid := Rect2(model.p-Vector2(26,26),Vector2(52,52))
-		if area_key == "pond":
-			var field = model.field
-			if field.guard_state not in ["away","none"] and model.p.distance_to(field.guard_position()) <= field.GUARD_NOTICE+55:
-				avoid = avoid.merge(Rect2(field.guard_position()-Vector2(32,32),Vector2(64,61)))
-			var tuft: Dictionary = field.materials[field.GUARD_MATERIAL_ID]
-			if tuft.has("drop_origin") and model.p.distance_to(tuft.p) <= field.stats.pulse_radius():
-				avoid = avoid.merge(Rect2(tuft.p-Vector2(20,20),Vector2(40,32)))
+		for guard in model.field.guards:
+			if not model.field.materials[guard.slot].enabled or guard.hp<=0: continue
+			if model.p.distance_to(guard.position())<=guard.notice()+55:
+				var span := Vector2(106,88) if guard.bird else Vector2(68,65)
+				avoid = avoid.merge(Rect2(guard.position()-span*.55,span))
+		for item in model.field.materials:
+			if item.dropped and model.p.distance_to(item.p)<=model.field.stats.pulse_radius():
+				avoid = avoid.merge(Rect2(item.p-Vector2(20,20),Vector2(40,40)))
 		if box.grow(12).intersects(avoid):
 			box.position.y = maxf(bounds.position.y+5,avoid.position.y-15-extent.y)
 	if screen_space and box.intersects(prompt_screen.grow(7)):
