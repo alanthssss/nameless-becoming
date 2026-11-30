@@ -269,7 +269,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in field layout; do
+          for suite in field layout pond_guard; do
             "$GODOT_BIN" --headless --path prototypes/swarm-flight --script "res://region_game/${suite}_verify.gd" 2>&1 | tee "$RUNNER_TEMP/region-game-${suite}.log"
             ! grep -E "SCRIPT ERROR|ERROR:|Parse Error|FAIL " "$RUNNER_TEMP/region-game-${suite}.log"
           done

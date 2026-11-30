@@ -256,6 +256,9 @@ func _flower_in_reach(index: int) -> bool:
 	var f := flowers[index]
 	return int(f.stock) > 0 and p.distance_to(f.p) <= stats.harvest_radius() and clear_line(p, f.p)
 
+func _harvest_targets() -> Array[int]:
+	return _locked
+
 func _harvest(dt: float) -> void:
 	if cargo >= capacity():
 		last_action = "蜜囊已满，仍可取材料或回入口"
@@ -280,10 +283,12 @@ func _harvest(dt: float) -> void:
 				last_action = "花正在生长，沿路还有花源"
 				break
 		return
+	var working := _harvest_targets()
+	if working.is_empty(): return
 	harvest_seconds += dt
 	energy -= 1.3 * dt
 	last_action = "采蜜中"
-	for index in _locked:
+	for index in working:
 		var f := flowers[index]
 		f.progress = minf(1.0, float(f.progress) + stats.harvest_rate() * dt)
 		if float(f.progress) >= 0.99999:

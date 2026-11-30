@@ -133,7 +133,8 @@ func _sync_field() -> void:
 		creatures.append({"id":str(item.id),"pos":item.p,"region":1 if area == "meadow" else 0,"state":"rest" if Field.available(item) and not item.dropped else "gone"})
 	harvesting_ids.clear()
 	if field.last_action == "采蜜中":
-		for id in field._locked: harvesting_ids.append(str(id))
+		for id in field._locked:
+			if not field.guard_blocks(id): harvesting_ids.append(str(id))
 
 func step(delta: float,move: Vector2,collect: bool,space_held: bool,pulse_held: bool = false,aim: Vector2 = Vector2.ZERO) -> void:
 	if at_home():
@@ -188,11 +189,11 @@ func _translate_event(e: Dictionary) -> void:
 	elif kind == "pulse_empty":
 		emit("pulse_empty",p)
 		events[-1].direction = e.direction
-	elif kind == "material_hit":
+	elif kind in ["material_hit","guard_hit"]:
 		emit("pulse",p,1)
 		events[-1].direction = face
 		events[-1].to = at
-		events[-1].source_id = e.id
+		if kind == "material_hit": events[-1].source_id = e.id
 	elif kind not in ["returned","exhausted"]:
 		emit(kind,at,int(e.id))
 
