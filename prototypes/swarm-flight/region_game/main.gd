@@ -53,7 +53,6 @@ func sound_for_event(event: Dictionary) -> String:
 		"pulse", "pulse_empty": return "pulse"
 		"material_dropped": return "fiber_release"
 		"guard_contact": return "hurt"
-		"material_opened": return "resin_open"
 		"material": return event.type
 		"rescue": return "recover"
 		"harvest", "dash", "tap", "hurt", "sell", "full", "buy", "denied", "complete":
@@ -297,8 +296,7 @@ func pulse_direction() -> Vector2:
 
 func has_material_hint() -> bool:
 	if model.field == null: return false
-	var item: Dictionary = model.field.material_for_hint()
-	return not item.is_empty() and RegionalModel.Field.available(item) and not item.dropped and not model.field.resin_open(item)
+	return model.field.guards.any(func(g): return model.field.in_pulse_range(g))
 
 func control_hint(action: String) -> String:
 	return bindings.hint(action,input_device)

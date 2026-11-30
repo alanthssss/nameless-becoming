@@ -89,6 +89,10 @@ func _draw() -> void:
 		draw_arc(centre,38,0,TAU,90,Color("a75238",.66+.29*cos(TAU*pulse/ui.energy_dial.PULSE_SECONDS)),1.8,true)
 	Art.painted_bee(self,Rect2(37,510,49,49),1.0,Color.WHITE,true,m.energy_stage())
 	_number(Vector2(32,570),"%d / %d" % [ceili(m.energy),int(m.max_energy())],60,13,HORIZONTAL_ALIGNMENT_CENTER)
+	for kind in ["fiber","resin"]:
+		var at: Vector2 = RESOURCE_CENTERS[kind]
+		preload("res://region_game/creature_art.gd").draw_material(self,kind,at,26)
+		_number(at+Vector2(15,5),FieldStyle.PICKUP_NAMES[kind],47,13,HORIZONTAL_ALIGNMENT_LEFT)
 	var values := [str(m.coins),str(m.materials.fiber),str(m.materials.resin),"%d / %d" % [m.cargo_total(),m.capacity()]]
 	for i in values.size():
 		_number(Vector2(161+(i%2)*113,528+floori(i/2.0)*31),values[i],48,15)
@@ -123,4 +127,4 @@ func _draw_pickup_burst(burst: Dictionary) -> void:
 			draw_circle(at, size-1.2, fill, true, -1, true)
 			draw_circle(at-Vector2.ONE*size*.3, size*.28, Color("fff8dd"), true, -1, true)
 		else:
-			Art.painted_icon(self, kind, at, size)
+			preload("res://region_game/creature_art.gd").draw_material(self,kind,at,size*2.3)

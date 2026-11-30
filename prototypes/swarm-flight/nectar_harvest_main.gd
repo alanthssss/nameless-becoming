@@ -431,7 +431,7 @@ func buy_upgrade(id: String) -> void:
 		var paid := "%d 金币" % int(definition.cost)
 		for kind in ["fiber","resin"]:
 			if int(definition.get(kind,0)) > 0:
-				paid += " · %d %s" % [int(definition[kind]),"纤维" if kind == "fiber" else "树脂"]
+				paid += " · %d %s" % [int(definition[kind]),model.material_name(kind)]
 		if id == "reserve":
 			mode = "complete"
 			ui.show_mode(mode)
@@ -535,14 +535,14 @@ func consume_events(pending: Array) -> void:
 			if mode == "shop": ui.show_shop_payment(event.amount)
 			else: message("交付蓝花蜜 %d、紫花蜜 %d · 获得 %d 金币" % [delivered.blue,delivered.rose,event.amount],4)
 		elif kind == "rescue":
-			home_return_summary = "救援带回 · 蓝花蜜 %d · 紫花蜜 %d\n损失 · 蓝花蜜 %d · 紫花蜜 %d\n材料保留 · 纤维 %d · 树脂 %d" % [event.cargo.blue,event.cargo.rose,event.lost.blue,event.lost.rose,event.materials.fiber,event.materials.resin]
+			home_return_summary = "救援带回 · 蓝花蜜 %d · 紫花蜜 %d\n损失 · 蓝花蜜 %d · 紫花蜜 %d\n材料保留 · %s %d · %s %d" % [event.cargo.blue,event.cargo.rose,event.lost.blue,event.lost.rose,model.material_name("fiber"),event.materials.fiber,model.material_name("resin"),event.materials.resin]
 			home_sale_summary = ""
 			message("同伴送回 · 蓝蜜保留 %d、损失 %d\n紫蜜保留 %d、损失 %d · 材料保留" % [event.cargo.blue,event.lost.blue,event.cargo.rose,event.lost.rose],5)
 			persist()
 		elif kind == "full": message("蜜囊已满",2)
 		elif kind == "return":
 			sound.play_event("arrival_bell",0)
-			home_return_summary = "本次带回 · 蓝花蜜 %d · 紫花蜜 %d\n材料现有 · 纤维 %d · 树脂 %d" % [event.cargo.blue,event.cargo.rose,event.materials.fiber,event.materials.resin]
+			home_return_summary = "本次带回 · 蓝花蜜 %d · 紫花蜜 %d\n材料现有 · %s %d · %s %d" % [event.cargo.blue,event.cargo.rose,model.material_name("fiber"),event.materials.fiber,model.material_name("resin"),event.materials.resin]
 			home_sale_summary = ""
 			message("带回蓝花蜜 %d、紫花蜜 %d · 体力已补满" % [event.cargo.blue,event.cargo.rose],4)
 			persist()

@@ -17,7 +17,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if not preview:
-		Art.icon(self,kind,size*.5,14)
+		if kind in ["wing_scale","feather"]:
+			preload("res://region_game/creature_art.gd").draw_material(self,kind,size*.5,minf(size.x,size.y))
+		else: Art.icon(self,kind,size*.5,14)
 		return
 	var start := 34.0
 	var width := maxf(20,size.x-start-12)

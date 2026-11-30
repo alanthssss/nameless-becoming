@@ -172,16 +172,18 @@ func run() -> void:
 	if not check(game.model.cargo_total()==game.model.capacity() and game.world.nectar_motes.size()==2,"two simultaneous picks fill two slots and render two drops"): return
 	if not check(game.world._full_glow>0,"full bag signals the return direction"): return
 	var mat: Dictionary=field.materials[0]
-	mat.phase="ripe"
-	mat.phase_time=0.0
-	field.p=mat.p-Vector2(55,0)
-	field.face=Vector2.RIGHT
-	game.model._sync_field()
+	var guard=field.guards[0]
 	var fiber_before: int=game.model.materials.fiber
-	key(KEY_Q,true)
-	await frames(42)
-	key(KEY_Q,false)
-	if not check(mat.dropped and game.model.materials.fiber==fiber_before,"fiber falls before credit while nectar bag is full"): return
+	for beat in 3:
+		field.p=guard.position()-Vector2(80,0)
+		field.face=Vector2.RIGHT
+		game.model._sync_field()
+		key(KEY_Q,true)
+		await frames(2)
+		key(KEY_Q,false)
+		await frames(34)
+		if guard.hp==0: break
+	if not check(mat.dropped and game.model.materials.fiber==fiber_before,"wing scales fall before credit while nectar bag is full"): return
 	if not await fly(mat.p): return
 	await frames(4)
 	if not check(game.model.materials.fiber==fiber_before+1,"fiber pickup still works at full nectar capacity"): return

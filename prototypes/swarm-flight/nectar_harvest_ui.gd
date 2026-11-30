@@ -374,10 +374,8 @@ func _build_hud() -> void:
 	for kind in ["coin","fiber","resin","bag"]:
 		var line := row(assets,5)
 		line.custom_minimum_size.y = 28
-		var symbol := HudIcon.new()
-		symbol.kind = kind
-		symbol.custom_minimum_size = Vector2(24,24)
-		line.add_child(symbol)
+		hud_symbol(line,kind,{"coin":"金币","fiber":"纤维","resin":"树脂","bag":"花蜜"}[kind])
+		line.get_child(0).custom_minimum_size = Vector2(24,24)
 		var caption := text_line(line,{"coin":"金币","fiber":"纤维","resin":"树脂","bag":"花蜜"}[kind],18,Color("63533b"))
 		caption.custom_minimum_size.x = 38
 		var amount := text_line(line,"0",20,Color("3e3526"))

@@ -87,8 +87,8 @@ func run() -> void:
 	check(board.inspect_data().id=="twin" and ui.return_to_goal.visible and "备好花蜜" in ui.return_to_goal.text,"pointer opens the exact dependency with named way back")
 	var twin_requirements: Array = condition.shown_rows
 	check(twin_requirements.any(func(r): return r.targets==["gather2"] and "第 2 档" in r.text),"multi-rank dependency identifies exact second rank")
-	check(ui.cost_stock.resin.text=="树脂" and "持有 1" in ui.cost_stock.resin.get_parent().tooltip_text and ui.detail_costs.resin.text=="3","multi-material price and stock label")
-	check(twin_requirements.any(func(r): return r.kind=="cost" and "还差 2 树脂" in r.text),"three resin recipe and one resin held explain the deficit")
+	check(ui.cost_stock.resin.text=="画眉羽" and "持有 1" in ui.cost_stock.resin.get_parent().tooltip_text and ui.detail_costs.resin.text=="3","multi-material price and stock label")
+	check(twin_requirements.any(func(r): return r.kind=="cost" and "还差 2 画眉羽" in r.text),"three resin recipe and one resin held explain the deficit")
 	check(not condition.show_remaining and condition.links.any(func(b): return b.get_meta("group","")=="remaining"),"other outstanding work collapses behind an actionable summary")
 	await pad(JOY_BUTTON_LEFT_STICK)
 	await pad(JOY_BUTTON_LEFT_STICK)

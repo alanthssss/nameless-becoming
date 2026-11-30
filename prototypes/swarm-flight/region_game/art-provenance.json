@@ -372,5 +372,26 @@
       "honey-menu-shop.webp": "e0c606f072bfc9d460add1c95f92d2893008a96f4ffab26a4f60906a20ca3555"
     },
     "settings_symbols": "Five original interface symbols derived from the approved settings prototype, stored in art/honey-settings-symbols.svg."
+  },
+  "field_creatures_0330": {
+    "generator": "Built-in ImageGen, 2026-11-30, referencing the existing Honey player painting. Internal playable art; Alan and independent player review pending.",
+    "editable_sources": "docs/art/honey-regional-creatures",
+    "prompts": {
+      "guard-poses.png": "Match the existing golden bee's warm gouache volume, soft brown edges and upper-left lighting. Rightward profile mosquito with one pair of narrow translucent wings, segmented abdomen, long proboscis and three visible angled legs, hovering and darting. Chinese hwamei with warm cinnamon wings, long tail and pale cream eye stripe, wings raised then swept downward.",
+      "loot.png": "A cool silver-blue fan of three small, ribbed, rounded mosquito wing scales, and a separate cinnamon-brown hwamei feather with pale gold quill. Preserve natural gouache modeling at 18 pixels.",
+      "stocked-shelf.png": "Replace lower-tier yarn with fan clusters of wing scales, amber nuggets with resting chestnut feathers on the existing leaf plate. Crop and feather only the replaced shelf section.",
+      "petal-pan.png": "Extract the peach-rose petal pan, remove the beige load, preserve an unbroken shallow pink interior and warm umber bottom edge."
+    },
+    "registration": "tools/prepare_honey_wildlife_art.py registers two RGBA poses per species about the thorax and centers the inventory icons. Drawn facing right and mirrored from the guard's actual direction. The shop image and empty pan are registered by tools/split_honey_courtyard.py; the journal labels and specimens use export_game_art.py.",
+    "outputs": {
+      "honey-field-guard-poses.webp": "daf8b0f49296f55f3e1db174258d2036882722d6397e69a1ac6f8dcb39a1f114",
+      "honey-wing-scale.webp": "5ff07f990a89d4da1c9c398f190ecd3043ba79fdbbbe907c4db9de830cea4e88",
+      "honey-hwamei-feather.webp": "0af87f23b48d38f01c9860566044086d3d7ca642bd35cb1ece34d8b90be6864a",
+      "honey-inner-courtyard.webp": "257f222bac80a49507297c3cffcfeb95679cbc75bf2fcd4e0f958cf1ce70596d",
+      "honey-steelyard-goods.webp": "78a9beb0cfbe62447ba459e960cb8e8b4f645a19969e2ed8fba2f048b5676b6a",
+      "honey-pages/field-hud.webp": "6fd888f9dbd7c37366c2790781aad8fa7a768c800fe46d20dad281c79286863d",
+      "honey-pages/guide.webp": "7e943ba1457d16bc3e7e53e30b70c3e5995236181c6e0f9a7008228739de2233",
+      "honey-pages/guide-violet.webp": "e495dc3dfcb51b973ad9a390f2a5f174d3f6da7bde7b2303bded89ff504b4fda"
+    }
   }
 }

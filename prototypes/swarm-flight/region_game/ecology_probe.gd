@@ -91,14 +91,11 @@ func run() -> void:
 		flower.phase_time=flower.phase_duration-.01
 		field._supply(.05)
 		check(flower.phase=="empty" and flower.stock==0 and not flower.has("nectar_wait"),"natural end of flower phase discards residual nectar clock")
-		if region=="meadow":
-			var host: Dictionary=field.materials[0]
-			field._enter_phase(host,"ripe",true)
-			field.p=host.p-Vector2(0,23)
-			field._pulse(Vector2.DOWN)
-			for i in 8: m.step(.05,Vector2.ZERO,true,false)
-			check(field.drawing_resin_id==host.id and view._material_depth(host)<m.p.y+View.BEE_FOOT.y,"extracting resin keeps working bee in front of the bark")
-			await shot(view,"meadow-resin-contact")
+		var guard=field.guards[2]
+		field.p=guard.anchor
+		m.step(.05,Vector2.ZERO,false,false)
+		check(guard.state=="warn","approaching the guarded bloom triggers a visible warning")
+		await shot(view,region+"-guard-warning")
 		view.queue_free()
 		await process_frame
 	print("FIELD ECOLOGY %d checks, %d failures"%[checks,failures])

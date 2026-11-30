@@ -18,12 +18,15 @@ var entry_pressed := false
 func upgrade_defs() -> Array:
 	var definitions: Array = super.upgrade_defs().filter(func(d): return d.id != "shortcut")
 	for upgrade in definitions:
-		if upgrade.id == "beat": upgrade.description = "较紧的种穗和树皮只需一次振翅"
-	definitions.append({"id":"supply1","name":"花地萌发","description":"花源 16 → 24 · 材料 3 → 4\n补蜜 20 → 14 秒","cost":8,"fiber":1,"branch":2,"row":1,"requires":["gather1"]})
-	definitions.append({"id":"supply2","name":"花地繁盛","description":"花源 24 → 36 · 材料 4 → 6\n补蜜 14 → 10 秒","cost":18,"fiber":3,"resin":1,"branch":2,"row":2,"requires":["supply1","meadow"]})
+		if upgrade.id == "beat": upgrade.description = "每次振翅伤害 1 → 2；画眉回身时额外削去一格"
+	definitions.append({"id":"supply1","name":"花地萌发","description":"花源 16 → 24 · 守花点 3 → 4\n补蜜 20 → 14 秒","cost":8,"fiber":1,"branch":2,"row":1,"requires":["gather1"]})
+	definitions.append({"id":"supply2","name":"花地繁盛","description":"花源 24 → 36 · 守花点 4 → 6\n补蜜 14 → 10 秒","cost":18,"fiber":3,"resin":1,"branch":2,"row":2,"requires":["supply1","meadow"]})
 	return definitions
 
 func resource_rank() -> int: return 2 if "supply2" in owned else 1 if "supply1" in owned else 0
+
+func material_name(kind: String) -> String:
+	return "蚊翅鳞" if kind=="fiber" else "画眉羽"
 
 func locked_reason(id: String) -> String:
 	if id == "shortcut": return "这片花路没有近道"
@@ -129,8 +132,9 @@ func _sync_field() -> void:
 		item.type = "rose" if area == "meadow" else "blue"
 		flowers.append(item)
 	creatures.clear()
-	for item in field.materials:
-		creatures.append({"id":str(item.id),"pos":item.p,"region":1 if area == "meadow" else 0,"state":"rest" if Field.available(item) and not item.dropped else "gone"})
+	for guard in field.guards:
+		if field.materials[guard.slot].enabled:
+			creatures.append({"id":str(guard.slot),"pos":guard.position(),"region":1 if area=="meadow" else 0,"state":guard.state})
 	harvesting_ids.clear()
 	if field.last_action == "采蜜中":
 		for id in field._locked:
