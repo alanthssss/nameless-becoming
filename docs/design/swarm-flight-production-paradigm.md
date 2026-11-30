@@ -4,6 +4,8 @@
 
 **2026-11-24 首作范围。** Alan 确定首作以休闲采集、轻对抗和成长为核心。按[首作 GDD](swarm-flight-gdd.md#lean-nectar-first-game)选择本轮需要的元素和验证。下列四季、24 关映射、M1/M2 全战役覆盖及 G5 合同属于此前飞行战役，留存用于旧版回归和后作评估。
 
+**本机试玩包（Alan，2026-11-30）。** 日常在这台 Mac 试手感时，Codex 默认交付 Mac 版。Alan 要在 Windows 上试玩，或当前任务到了 Windows 专项验证、Steam Windows 发行检查点时，再导出 Windows 包。按当次验证目标选择平台，避免每次微调都重复打包。[Windows 与 Steam 发行检查点](solar-term-campaign-production-spec.md#production-now)
+
 按Alan于2026-10-28要求，GitHub milestone／issue管理目标、依赖和结果；**当前阶段、选中的issue和唯一下一动作只维护在[制作规格§0.11 Now](solar-term-campaign-production-spec.md#production-now)**，具体版本与门禁证据留在原批次回执。本文只索引路线，不复制一套动态待办。历史实现不因本规范建立而自动通过任何门禁。
 
 **旧飞行战役的交付名称（2026-11-01）。** 当时整段称为“池岸归途”：从池边出发，选路穿雨、帮助邻居，最后回到蜂巢。汇报以实际可玩的旅程和完整24关发布缺口为单位，不再用内部关卡编号作概念。代码、旧包与历史记录中的编号仅供定位，不改变其映射。
