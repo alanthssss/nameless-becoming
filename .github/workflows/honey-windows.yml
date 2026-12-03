@@ -1,14 +1,6 @@
 name: Honey Windows package
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/honey-windows.yml'
-      - 'prototypes/swarm-flight/export_presets.cfg'
-      - 'tools/honey_steam_smoke.gd'
-      - 'prototypes/swarm-flight/project.godot'
-      - 'prototypes/swarm-flight/boot.*'
-      - 'prototypes/swarm-flight/region_game/**'
 permissions:
   contents: read
 
