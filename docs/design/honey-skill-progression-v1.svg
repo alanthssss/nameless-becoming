@@ -1,0 +1,234 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="970" viewBox="0 0 1620 970" role="img" aria-labelledby="title desc">
+  <title id="title">Honey 六向技能树：从首次备粮到庭院蜜宴</title>
+  <desc id="desc">从试玩版首次备粮出发，沿采蜜、取材、载量、续航、花源、经营六条路径投资。在两个不同方向学到中期专长首档，亲手点亮花径灯，才能继续各自已学的方向。两个不同方向学到末端首档，可付费备桌，到庭院亲手敲铃开席。封罐后的路线上均为设计候选。</desc>
+  <style>text{font-family:'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif;fill:#263d30}.title{font-size:45px;font-weight:650}.sub{font-size:21px;fill:#4e6255}.section{font-size:19px;font-weight:650}.label{font-size:21px;font-weight:650}.caption{font-size:15.5px;fill:#496052}.gate{font-size:21px;font-weight:650;fill:#70460c}.gold{font-size:16px;fill:#785516}.root{fill:white;font-size:23px;font-weight:650}.pale{fill:#eff5e8;font-size:16px}.foot{font-size:19px;fill:#394e41}.foot2{font-size:16px;fill:#526353}.sup{fill:#395443;font-size:16px;font-weight:600}</style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c9580" />
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.7" markerHeight="4.7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ad8138" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1620" height="970" rx="0" fill="#faf8f0" stroke="none" stroke-width="1.4" />
+  <rect x="0" y="0" width="1620" height="11" rx="0" fill="#2f5345" stroke="none" stroke-width="1.4" />
+  <text x="50" y="83" text-anchor="start" class="title">Honey 六向技能树</text>
+  <text x="50" y="127" text-anchor="start" class="sub">备好庭院的第一罐蜜之后，你想沿哪两条路走到开席？</text>
+  <rect x="1214" y="47" width="358" height="43" rx="22" fill="#e4ebdd" stroke="none" stroke-width="1.4" />
+  <text x="1393" y="75" text-anchor="middle" class="section">0.33.2 已有起点  /  封罐后为候选</text>
+  <polyline points="50,157 1570,157" fill="none" stroke="#c9cebf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="46" y="206" text-anchor="start" class="section">试玩版起点</text>
+  <text x="211" y="206" text-anchor="start" class="section">方向与起步条件</text>
+  <text x="443" y="206" text-anchor="middle" class="section">中期起步</text>
+  <text x="618" y="206" text-anchor="middle" class="section">中期专长</text>
+  <text x="1013" y="206" text-anchor="middle" class="section">后期起步</text>
+  <text x="1197" y="206" text-anchor="middle" class="section">后期末端</text>
+  <polyline points="372,222 695,222" fill="none" stroke="#a8b998" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="932,222 1274,222" fill="none" stroke="#b8bb94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="173,283 173,728" fill="none" stroke="#89a28a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="727,283 727,728" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="906,283 906,728" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1308,283 1308,728" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <g>
+    <title>采蜜方向，需要已学轻巧采蜜。花粉引路、串花、点灯、回头花印、落英花瀑。</title>
+    <polyline points="173,283 195,283" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="283" r="3" fill="#87a089" />
+    <rect x="201" y="257" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="282" text-anchor="start" class="label">采蜜</text>
+    <text x="216" y="302" text-anchor="start" class="caption">需轻巧采蜜</text>
+    <polyline points="346,283 368,283" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="253" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="281" text-anchor="middle" class="label">花粉引路</text>
+    <text x="444.5" y="302" text-anchor="middle" class="caption">标出下一株花</text>
+    <polyline points="517,283 538,283" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="253" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="281" text-anchor="middle" class="label">串花</text>
+    <text x="619.5" y="302" text-anchor="middle" class="caption">连采后顺收邻花</text>
+    <polyline points="698,283 725,283" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="283" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="283" r="3.3" fill="#ad8138" />
+    <polyline points="907,283 929,283" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="253" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="281" text-anchor="middle" class="label">回头花印</text>
+    <text x="1013.0" y="302" text-anchor="middle" class="caption">标下返路花位</text>
+    <polyline points="1092,283 1114,283" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="253" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="281" text-anchor="middle" class="label">落英花瀑</text>
+    <text x="1197.5" y="302" text-anchor="middle" class="caption">沿飞向接续收蜜</text>
+    <polyline points="1277,283 1307,283" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="283" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <title>取材方向，需要已学利落振翅。闪身还击、分岔风、点灯、转身追击、巧取翅材。</title>
+    <polyline points="173,372 195,372" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="372" r="3" fill="#87a089" />
+    <rect x="201" y="346" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="371" text-anchor="start" class="label">取材</text>
+    <text x="216" y="391" text-anchor="start" class="caption">需利落振翅</text>
+    <polyline points="346,372 368,372" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="342" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="370" text-anchor="middle" class="label">闪身还击</text>
+    <text x="444.5" y="391" text-anchor="middle" class="caption">侧闪后回身还击</text>
+    <polyline points="517,372 538,372" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="342" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="370" text-anchor="middle" class="label">分岔风</text>
+    <text x="619.5" y="391" text-anchor="middle" class="caption">对准两只守卫</text>
+    <polyline points="698,372 725,372" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="372" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="372" r="3.3" fill="#ad8138" />
+    <polyline points="907,372 929,372" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="342" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="370" text-anchor="middle" class="label">转身追击</text>
+    <text x="1013.0" y="391" text-anchor="middle" class="caption">转向追击下一只</text>
+    <polyline points="1092,372 1114,372" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="342" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="370" text-anchor="middle" class="label">巧取翅材</text>
+    <text x="1197.5" y="391" text-anchor="middle" class="caption">抓住空档多得材料</text>
+    <polyline points="1277,372 1307,372" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="372" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <title>载量方向，需要已学舒展蜜囊。侧褶蜜囊、岸边寄篮、点灯、飞递小篮、双篮接驳。</title>
+    <polyline points="173,461 195,461" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="461" r="3" fill="#87a089" />
+    <rect x="201" y="435" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="460" text-anchor="start" class="label">载量</text>
+    <text x="216" y="480" text-anchor="start" class="caption">需舒展蜜囊</text>
+    <polyline points="346,461 368,461" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="431" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="459" text-anchor="middle" class="label">侧褶蜜囊</text>
+    <text x="444.5" y="480" text-anchor="middle" class="caption">扩大随身囊位</text>
+    <polyline points="517,461 538,461" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="431" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="459" text-anchor="middle" class="label">岸边寄篮</text>
+    <text x="619.5" y="480" text-anchor="middle" class="caption">在岸台卸下蜜</text>
+    <polyline points="698,461 725,461" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="461" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="461" r="3.3" fill="#ad8138" />
+    <polyline points="907,461 929,461" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="431" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="459" text-anchor="middle" class="label">飞递小篮</text>
+    <text x="1013.0" y="480" text-anchor="middle" class="caption">先送寄存蜜回巢</text>
+    <polyline points="1092,461 1114,461" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="431" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="459" text-anchor="middle" class="label">双篮接驳</text>
+    <text x="1197.5" y="480" text-anchor="middle" class="caption">分两处卸篮</text>
+    <polyline points="1277,461 1307,461" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="461" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <title>续航方向，需要已学轻盈双翼。贴风滑行、芦廊穿环、点灯、叶台歇脚、回巢长风。</title>
+    <polyline points="173,550 195,550" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="550" r="3" fill="#87a089" />
+    <rect x="201" y="524" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="549" text-anchor="start" class="label">续航</text>
+    <text x="216" y="569" text-anchor="start" class="caption">需轻盈双翼</text>
+    <polyline points="346,550 368,550" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="520" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="548" text-anchor="middle" class="label">贴风滑行</text>
+    <text x="444.5" y="569" text-anchor="middle" class="caption">顺风飞得更省力</text>
+    <polyline points="517,550 538,550" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="520" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="548" text-anchor="middle" class="label">芦廊穿环</text>
+    <text x="619.5" y="569" text-anchor="middle" class="caption">连穿两环借风</text>
+    <polyline points="698,550 725,550" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="550" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="550" r="3.3" fill="#ad8138" />
+    <polyline points="907,550 929,550" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="520" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="548" text-anchor="middle" class="label">叶台歇脚</text>
+    <text x="1013.0" y="569" text-anchor="middle" class="caption">在露叶上回力</text>
+    <polyline points="1092,550 1114,550" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="520" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="548" text-anchor="middle" class="label">回巢长风</text>
+    <text x="1197.5" y="569" text-anchor="middle" class="caption">沿风标借势归家</text>
+    <polyline points="1277,550 1307,550" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="550" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <title>花源方向，需要已学花地萌发。留粉候花、轮开花圃、点灯、听花信、两湾花潮。</title>
+    <polyline points="173,639 195,639" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="639" r="3" fill="#87a089" />
+    <rect x="201" y="613" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="638" text-anchor="start" class="label">花源</text>
+    <text x="216" y="658" text-anchor="start" class="caption">需花地萌发</text>
+    <polyline points="346,639 368,639" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="609" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="637" text-anchor="middle" class="label">留粉候花</text>
+    <text x="444.5" y="658" text-anchor="middle" class="caption">让空花提早回蜜</text>
+    <polyline points="517,639 538,639" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="609" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="637" text-anchor="middle" class="label">轮开花圃</text>
+    <text x="619.5" y="658" text-anchor="middle" class="caption">留粉带动邻花</text>
+    <polyline points="698,639 725,639" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="639" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="639" r="3.3" fill="#ad8138" />
+    <polyline points="907,639 929,639" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="609" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="637" text-anchor="middle" class="label">听花信</text>
+    <text x="1013.0" y="658" text-anchor="middle" class="caption">找即将补蜜的花</text>
+    <polyline points="1092,639 1114,639" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="609" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="637" text-anchor="middle" class="label">两湾花潮</text>
+    <text x="1197.5" y="658" text-anchor="middle" class="caption">沿路催开下一湾</text>
+    <polyline points="1277,639 1307,639" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="639" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <title>经营方向，需要已学好口碑。巢口点单、双色拼蜜、点灯、两张桌牌、花宴试菜。</title>
+    <polyline points="173,728 195,728" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <circle cx="173" cy="728" r="3" fill="#87a089" />
+    <rect x="201" y="702" width="144" height="52" rx="7" fill="#f2f4e8" stroke="none" stroke-width="1.4" />
+    <text x="216" y="727" text-anchor="start" class="label">经营</text>
+    <text x="216" y="747" text-anchor="start" class="caption">需好口碑</text>
+    <polyline points="346,728 368,728" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="373" y="698" width="143" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="444.5" y="726" text-anchor="middle" class="label">巢口点单</text>
+    <text x="444.5" y="747" text-anchor="middle" class="caption">出门先选订单</text>
+    <polyline points="517,728 538,728" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="543" y="698" width="153" height="60" rx="12" fill="#e7eddf" stroke="#afc2a8" stroke-width="1.4" />
+    <text x="619.5" y="726" text-anchor="middle" class="label">双色拼蜜</text>
+    <text x="619.5" y="747" text-anchor="middle" class="caption">交两色蜜配成一对</text>
+    <polyline points="698,728 725,728" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="727" cy="728" r="3.3" fill="#ad8138" />
+    <circle cx="906" cy="728" r="3.3" fill="#ad8138" />
+    <polyline points="907,728 929,728" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+    <rect x="935" y="698" width="156" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1013.0" y="726" text-anchor="middle" class="label">两张桌牌</text>
+    <text x="1013.0" y="747" text-anchor="middle" class="caption">给第二桌备蜜</text>
+    <polyline points="1092,728 1114,728" fill="none" stroke="#879f88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" />
+    <rect x="1120" y="698" width="155" height="60" rx="12" fill="#eeeee0" stroke="#bdc3a8" stroke-width="1.4" />
+    <text x="1197.5" y="726" text-anchor="middle" class="label">花宴试菜</text>
+    <text x="1197.5" y="747" text-anchor="middle" class="caption">两色齐交上菜</text>
+    <polyline points="1277,728 1307,728" fill="none" stroke="#ad8138" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1308" cy="728" r="3.3" fill="#ad8138" />
+  </g>
+  <g>
+    <rect x="40" y="457.5" width="119" height="96" rx="16" fill="#315744" stroke="none" stroke-width="1.4" />
+    <text x="99.5" y="501.5" text-anchor="middle" class="root">首次备粮</text>
+    <text x="99.5" y="528.5" text-anchor="middle" class="pale">0.33.2 已有</text>
+  </g>
+  <polyline points="159,505.5 173,505.5" fill="none" stroke="#7c9580" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="728,505.5 742,505.5" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+  <rect x="749" y="398.5" width="134" height="214" rx="18" fill="#f4deab" stroke="#d5ae67" stroke-width="1.4" />
+  <text x="816" y="441.5" text-anchor="middle" class="gate">任选两向</text>
+  <text x="816" y="469.5" text-anchor="middle" class="gold">中期专长首档</text>
+  <polyline points="771,494.5 861,494.5" fill="none" stroke="#ceac73" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="816" y="532.5" text-anchor="middle" class="gold">回庭院</text>
+  <text x="816" y="559.5" text-anchor="middle" class="gate">亲手点灯</text>
+  <polyline points="883,505.5 904,505.5" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+  <polyline points="1310,505.5 1329,505.5" fill="none" stroke="#ad8138" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrGold)" />
+  <rect x="1335" y="396.5" width="235" height="218" rx="18" fill="#f4deab" stroke="#d5ae67" stroke-width="1.4" />
+  <text x="1452.5" y="439.5" text-anchor="middle" class="gate">任选两向</text>
+  <text x="1452.5" y="467.5" text-anchor="middle" class="gold">后期末端首档</text>
+  <polyline points="1368,490.5 1537,490.5" fill="none" stroke="#ceac73" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1452.5" y="528.5" text-anchor="middle" class="gold">在书台付费备桌</text>
+  <text x="1452.5" y="562.5" text-anchor="middle" class="gate">到庭院敲铃开席</text>
+  <polyline points="50,785 1570,785" fill="none" stroke="#c9cebf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="50" y="829" text-anchor="start" class="section">怎样买</text>
+  <text x="158" y="829" text-anchor="start" class="foot">每格首档沿箭头开下一格，第二档可回头深化。点灯后，各方向继续沿自己的中期专长往下练。</text>
+  <text x="50" y="873" text-anchor="start" class="section">一次走法</text>
+  <text x="158" y="873" text-anchor="start" class="foot">学串花和岸边寄篮 → 点灯 → 沿这两支练到落英花瀑和双篮接驳 → 备桌、开席。</text>
+  <text x="50" y="922" text-anchor="start" class="foot2">图中画出六向主要路径。取材支的「闪身还击」「转身追击」「巧取翅材」为本稿拟名。</text>
+</svg>

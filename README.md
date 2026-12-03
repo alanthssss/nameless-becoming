@@ -292,6 +292,7 @@ npm run test
 
 ### Steam Demo 深化资料（SD-v1）
 
+- [Honey 技能树文字初稿 · 按《龟龟潜海记》逐枝对照](docs/design/honey-shelldiver-skill-tree-v1.md) · [六向成长路线图](docs/design/honey-skill-progression-v1.svg) · [两作对照与首次备粮条件图](docs/design/honey-shelldiver-skill-tree-v1.svg)
 - [Honey 完整游戏成长 v2](docs/design/honey-growth-tree-v2.md) · [全树购买样机](docs/design/honey-growth-atlas-v2.html) · [池岸花湾动作对比](docs/design/honey-flower-bay-v2.html)
 - [Honey 成长手册 v1 设计稿 · 树形、14 档价格与三条封罐路线](docs/design/honey-growth-tree-v1.md)，附[六边形总图](docs/design/honey-growth-tree-hex.svg)和[材料与成长对照](docs/design/honey-material-growth-map.md)。
 - [《龟龟潜海记》技能树与 Honey 0.32 对照](docs/research/shelldiver-skill-tree-study.md)（正式版位置图与购买证据、GX 逐级价表、池岸同预算路线实验）。
