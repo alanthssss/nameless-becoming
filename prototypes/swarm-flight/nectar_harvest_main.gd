@@ -433,8 +433,12 @@ func buy_upgrade(id: String) -> void:
 			if int(definition.get(kind,0)) > 0:
 				paid += " · %d %s" % [int(definition[kind]),model.material_name(kind)]
 		if id == "reserve":
-			mode = "complete"
-			ui.show_mode(mode)
+			if model.completed:
+				mode = "complete"
+				ui.show_mode(mode)
+			else:
+				close_tree()
+				effect = "到蜜铺右边的储蜜罐按上蜡封"
 		ui.refresh()
 		message("%s · %s\n花费 %s" % [definition.name,effect,paid],4.5)
 

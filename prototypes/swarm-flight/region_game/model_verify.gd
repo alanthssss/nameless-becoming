@@ -67,7 +67,24 @@ func _initialize() -> void:
 	for id in ["twin","market","reserve"]:
 		check(m.buy(id),"purchase "+id)
 		check(clone.restore_payload(m.to_payload()),"save "+id)
-	check(m.completed and m.owned.size() == 14,"all available growth and completion")
+	check(not m.completed and m.owned.size() == 14 and not m.seal_jar(),"purchase prepares a jar without sealing from across the courtyard")
+	check(m.events.all(func(e): return e.kind != "complete"),"no completion on payment")
+	check(clone.transition_to("pond") and not clone.seal_jar(),"pending jar allows another trip but can only be sealed at home")
+	var pending: Dictionary = m.to_payload()
+	var legacy := pending.duplicate(true)
+	legacy.version = 2
+	check(not clone.restore_payload(legacy),"old schema cannot invent an unsealed paid jar")
+	legacy.profile.completed = true
+	check(clone.restore_payload(legacy) and clone.completed and not clone.seal_jar(),"old completed games keep their ending")
+	check(clone.restore_payload(pending) and not clone.completed and "蜡封" in clone.goal_text(),"cold load remembers paid jar and its destination")
+	clone.p = clone.HUB_RESERVE
+	var balance: int = clone.coins
+	check(clone.seal_jar() and clone.completed and clone.coins == balance,"approach and press to seal for free")
+	check(not clone.seal_jar() and clone.events.filter(func(e): return e.kind == "complete").size()==1,"sealed jar cannot reward a second interaction")
+	check(m.restore_payload(clone.to_payload()) and m.completed,"sealed jar survives cold load")
+	var forged := Model.new().to_payload()
+	forged.profile.completed = true
+	check(not clone.restore_payload(forged) and clone.completed,"reject a sealed jar purchased by nobody without changing the live save")
 	check(not m.buy("reserve"),"no duplicate spend")
 	print("Regional model: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

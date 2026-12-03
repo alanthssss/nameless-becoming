@@ -310,7 +310,7 @@ class RegionalPackageTests(unittest.TestCase):
             for artifact in record['artifacts']:
                 if artifact['role'] in {'save_before','save_after'}:
                     path=f.root/artifact['path']
-                    path.write_text(json.dumps({'synthetic_fixture':True,'id':'nectar-regions','version':2}))
+                    path.write_text(json.dumps({'synthetic_fixture':True,'id':'nectar-regions','version':3}))
                     artifact['sha256']=tool.digest(path)
             (f.root/row['path']).write_text(json.dumps(record))
             row['sha256']=tool.digest(f.root/row['path'])

@@ -37,8 +37,85 @@ func check_material_economy() -> void:
 	check(m.buy("wings2") and coins-m.coins==25 and m.max_energy()==70 and m.materials=={"fiber":0,"resin":0},"real feather pays second wings price")
 	check(not m.buy("wings2"),"cannot spend twice")
 
+# Exercise real steering, gathering and gate interaction on the generated trip.
+func fly_to(field, target: Vector2) -> void:
+	for frame in 160:
+		if field.p.distance_to(target) <= 8.0: break
+		field.step(.05,field.p.direction_to(target),false)
+	for frame in 5: field.step(.05,Vector2.ZERO,false)
+	check(field.p.distance_to(target) < 25.0 and field.phase=="active","landmark reachable with ordinary flight")
+
+func first_gather(field) -> Array:
+	for frame in 80:
+		field.step(.05,Vector2.ZERO,true)
+		if field.cargo > 0: break
+	return field.events.filter(func(e): return e.kind == "nectar_picked").map(func(e): return e.id)
+
+func check_landmark_routes() -> void:
+	var first = Field.new()
+	first.configure("pond",0,1)
+	var expected_pair := [first.flowers[0].p, first.flowers[3].p]
+	var middle: Vector2 = first.flowers[0].p.lerp(first.flowers[3].p,.5)
+	var jar := Rect2(282.64,379.31,194.51,240.10)
+	check(middle.distance_to(jar.end) < 135 and middle.y > jar.end.y,"blue pair grows below the painted jar")
+	first.stats.owned.assign(["reach"])
+	var clear_distance: float = first.ENTRY_RADIUS + first.stats.harvest_radius() + first.SPEED*.05
+	for at: Vector2 in expected_pair:
+		check(first.p.distance_to(at)>clear_distance,"blue landmarks leave a full returning step clear of upgraded gather reach")
+	var violet = Field.new()
+	violet.configure("violet",0,1)
+	var near_purple: Vector2 = violet.flowers[0].p
+	var entry: Vector2 = violet.p
+	check(entry.distance_to(near_purple) > clear_distance and entry.distance_to(near_purple) < 320,"purple first flower just beyond the return gate")
+	for seed_value in [1,2,4,8,14,32]:
+		for rank in 3:
+			first.configure("pond",0,seed_value)
+			first.set_supply_rank(rank)
+			check([first.flowers[0].p,first.flowers[3].p]==expected_pair and first.flowers[0].stock==1 and first.flowers[3].stock==1,"recognizable pair across seeds and abundance")
+			if seed_value != 1 or rank != 0: first.stats.owned.assign(["gather1","twin"])
+			fly_to(first,middle)
+			var picked := first_gather(first)
+			picked.sort()
+			if "twin" in first.stats.owned: check(picked==[0,3] and first.cargo==2,"one hold fills both jar flowers before filling a second ring separately")
+			else: check(picked.size()==1 and picked[0] in [0,3] and first.cargo==1,"ordinary bee fills one ring at the same spot")
+			violet.configure("violet",0,seed_value)
+			violet.set_supply_rank(rank)
+			check(violet.flowers[0].p==near_purple and violet.flower_guard(0)==null,"unguarded purple entry survives abundance upgrades")
+			fly_to(violet,near_purple)
+			check(first_gather(violet)==[0] and violet.cargo==1,"first open flower yields one purple nectar")
+			fly_to(violet,entry)
+			violet.step(.05,Vector2.ZERO,true)
+			check(violet.phase=="returned" and violet.cargo==1 and not violet.events.any(func(e): return e.kind=="guard_contact"),"first purple nectar comes home without an attack or rescue")
+			check(violet.guards.any(func(g): return violet.materials[g.slot].enabled and g.bird and g.anchor.distance_to(near_purple)>g.notice()),"deeper guarded flowers remain on the slope")
+	var next = Field.new()
+	next.configure("pond",0,33)
+	check(next.flowers[24].p!=first.flowers[24].p,"distant blue flowers still vary by trip")
+	next.configure("violet",0,33)
+	check(next.flowers[24].p!=violet.flowers[24].p,"distant purple flowers still vary by trip")
+
+func check_old_trip_layouts() -> void:
+	for region in ["pond","violet"]:
+		var old = Field.new()
+		old._configure_trip(region,1,8,false)
+		old.set_supply_rank(2)
+		old._after_nectar_picked(old.flowers[0])
+		var saved: Dictionary = old.snapshot()
+		check(not saved.has("landmark_sites"),"legacy field has no landmark marker")
+		var resumed = Field.new()
+		check(resumed.restore(saved) and resumed.snapshot()==saved and resumed.guards[2].anchor==old.guards[2].anchor,"old in-flight flowers, guard and refill resume exactly")
+		var invalid := saved.duplicate(true)
+		invalid.landmark_sites = "true"
+		check(not resumed.restore(invalid) and resumed.snapshot()==saved,"invalid landmark marker rejected")
+		var altered := saved.duplicate(true)
+		altered.landmark_sites = true
+		check(not resumed.restore(altered) and resumed.snapshot()==saved,"wrong layout marker rejected without changing ongoing trip")
+		resumed.configure(region,1,9)
+		check(resumed.snapshot().get("landmark_sites",false) and resumed.flowers[0].p!=old.flowers[0].p,"next departure enables landmarks")
+
 func _initialize() -> void:
 	check_material_economy()
+	check_landmark_routes()
+	check_old_trip_layouts()
 	for region in ["pond","violet"]:
 		for seed_value in range(1,9):
 			for rank in 3:

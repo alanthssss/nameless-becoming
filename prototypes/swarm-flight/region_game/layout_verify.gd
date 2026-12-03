@@ -100,7 +100,7 @@ func verify(region: String) -> void:
 
 func _verify_west(region: String) -> void:
 	var field = Field.new()
-	field.configure(region,0,2)
+	field._configure_trip(region,0,2,false)
 	if region=="violet":
 		# This real seed puts a flower on a native polygon-test ray through a vertex.
 		var eastern_flower: Vector2 = field.flowers[30].p
@@ -162,7 +162,7 @@ func _verify_pond_jar() -> void:
 	# Recorded from the 0.32 package on trip 8. Site 0 is active from the start;
 	# site 2 becomes active at full growth. Check both against an in-flight save.
 	var current = Field.new()
-	current.configure("pond",1,8)
+	current._configure_trip("pond",1,8,false)
 	current.set_supply_rank(2)
 	current._after_nectar_picked(current.flowers[0])
 	var expected: Dictionary = current.snapshot()
@@ -196,7 +196,7 @@ func _verify_pond_fiber() -> void:
 		check(clear,"all 36 potential flowers clear all six fiber hosts with a visible gap on trip "+str(seed_value))
 
 	var current = Field.new()
-	current.configure("pond",0,14)
+	current._configure_trip("pond",0,14,false)
 	current._after_nectar_picked(current.flowers[6])
 	var expected: Dictionary = current.snapshot()
 	var old := expected.duplicate(true)

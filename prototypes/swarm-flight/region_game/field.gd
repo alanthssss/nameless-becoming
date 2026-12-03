@@ -17,6 +17,11 @@ const JAR_RECT := Rect2(RegionalLayout.PLATE.position + Vector2(93,161)/Vector2(
 # Largest flower in bloom, including rocking petals above and roots and leaves below.
 const FLOWER_FOOTPRINT := Rect2(-38,-42,76,99)
 const POND_SPACE_VERSION := 5
+const JAR_FLOWERS := [0, 3]
+const VIOLET_ENTRY_FLOWER := 0
+const NEIGHBOR_GAP := 112.0
+# The gate and an upgraded gather radius must not overlap on the last flight step.
+const RETURN_CLEARANCE := 295.0
 const PLANT_CLEARANCE := 24.0
 # The ripe or shaken tuft spreads past the husk only above its socket.
 const FIBER_TUFT := Rect2(-32,-26,64,22)
@@ -28,11 +33,19 @@ var guards: Array[Guard] = []
 var guard_hurt_left := 0.0
 var _guard_protection := 0.0
 var supply_rank := 0
+var landmark_sites := true
 var _beat_shown := false
 var harvest_needs_release := false
 
 func configure(area: String, level: int, seed_value: int = 1) -> void:
+	_configure_trip(area,level,seed_value,true)
+
+func _configure_for_snapshot(data: Dictionary) -> void:
+	_configure_trip(data.region,data.growth,data.trip_seed,data.get("landmark_sites",false))
+
+func _configure_trip(area: String, level: int, seed_value: int, with_landmarks: bool) -> void:
 	super.configure(area,level,seed_value)
+	landmark_sites = with_landmarks
 	guard_hurt_left = 0
 	_guard_protection = 0
 	_beat_shown = false
@@ -52,8 +65,27 @@ func configure(area: String, level: int, seed_value: int = 1) -> void:
 		# Reproduce the 0.32.1 sites first. Only move flowers that still crowd a host.
 		_clear_pond_flowers(flowers,layout,[JAR_RECT])
 		_clear_pond_flowers(flowers,layout,_pond_obstacles(layout),32)
+	if landmark_sites: _place_landmark_flowers()
 	supply_rank = 0
 	set_supply_rank(0)
+
+func _place_landmark_flowers() -> void:
+	var reserved: Array = JAR_FLOWERS if region == "pond" else [VIOLET_ENTRY_FLOWER]
+	var obstacles: Array[Rect2] = []
+	if region == "pond":
+		# Two blue flowers at the foot of the painted jar share a hover position.
+		flowers[JAR_FLOWERS[0]].p = JAR_RECT.end + Vector2(26,61)
+		flowers[JAR_FLOWERS[1]].p = JAR_RECT.end + Vector2(152,96)
+		obstacles = _pond_obstacles(layout)
+	else:
+		# Leave the return gate before gathering. Birds still guard the deeper slope.
+		flowers[VIOLET_ENTRY_FLOWER].p = layout.nodes[0].p + Vector2(294,50)
+	for flower in flowers:
+		if flower.id in reserved: continue
+		for id in reserved:
+			if flower.p.distance_to(flowers[id].p) < NEIGHBOR_GAP:
+				flower.p = _nearby_open_ground(flower,flowers,layout,obstacles,32,RETURN_CLEARANCE)
+				break
 
 # Reproduce the original seeded layout before moving only sites that cover the painted pot.
 static func _seeded_flower_sites(coast: Dictionary,seed_value: int) -> Array[Vector2]:
@@ -101,7 +133,7 @@ static func _clear_pond_flowers(sites: Array,coast: Dictionary,obstacles: Array[
 		if _overlaps_obstacle(flower.p,obstacles):
 			flower.p = _nearby_open_ground(flower,sites,coast,obstacles,directions)
 
-static func _nearby_open_ground(flower: Dictionary,sites: Array,coast: Dictionary,obstacles: Array[Rect2],directions: int) -> Vector2:
+static func _nearby_open_ground(flower: Dictionary,sites: Array,coast: Dictionary,obstacles: Array[Rect2],directions: int,entry_clearance := 150.0) -> Vector2:
 	var best: Vector2 = coast.nodes[1].p
 	var best_gap := -1.0
 	# Expand beyond the local search only if every nearby candidate was obstructed.
@@ -111,7 +143,7 @@ static func _nearby_open_ground(flower: Dictionary,sites: Array,coast: Dictionar
 		for spoke in directions:
 			var offset := Vector2.DOWN.rotated(spoke*TAU/directions)*(ring*32.0)
 			var at: Vector2 = flower.p + offset
-			if _overlaps_obstacle(at,obstacles) or at.distance_to(coast.nodes[0].p)<150.0: continue
+			if _overlaps_obstacle(at,obstacles) or at.distance_to(coast.nodes[0].p)<entry_clearance: continue
 			var gap := INF
 			for other in sites:
 				if other != flower: gap = minf(gap,at.distance_squared_to(other.p))
@@ -133,7 +165,9 @@ func set_supply_rank(rank: int) -> void:
 		f.erase("nectar_wait")
 		f.enabled = active_flower(int(f.id),supply_rank)
 		if f.enabled:
-			_initial_phase(f,float([0,5,12,18][int(f.id)%4]),false)
+			var offset := float([0,5,12,18][int(f.id)%4])
+			if landmark_sites and region == "pond" and f.id == JAR_FLOWERS[1]: offset = 5.0
+			_initial_phase(f,offset,false)
 		else:
 			f.phase = "empty"
 			f.phase_time = 0.0
@@ -319,6 +353,7 @@ func snapshot() -> Dictionary:
 	var result := super.snapshot()
 	result.population_version = 2
 	result.space_version = POND_SPACE_VERSION if region == "pond" else 4
+	if landmark_sites: result.landmark_sites = true
 	result.supply_rank = supply_rank
 	result.encounters = guards.map(func(g: Guard): return g.snapshot())
 	result.hurt_left = guard_hurt_left
@@ -327,6 +362,7 @@ func snapshot() -> Dictionary:
 
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if not data is Dictionary or data.get("population_version") not in [1,2] or data.get("supply_rank") not in [0,1,2]: return false
+	if data.has("landmark_sites") and (not data.landmark_sites is bool or not data.landmark_sites): return false
 	if not data.get("flowers") is Array or not data.get("materials") is Array: return false
 	for i in data.flowers.size():
 		var f = data.flowers[i]
@@ -395,7 +431,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		if not data.get("encounters") is Array or data.encounters.size()!=Guard.FLOWERS.size() or data.flowers.size()!=36: return false
 		if not _valid_protection(data): return false
 		var expected = get_script().new()
-		expected.configure(data.region,0,data.trip_seed)
+		expected._configure_trip(data.region,0,data.trip_seed,data.get("landmark_sites",false))
 		for i in Guard.FLOWERS.size():
 			var g: Guard = expected.guards[i]
 			if not g.restore(data.encounters[i]): return false

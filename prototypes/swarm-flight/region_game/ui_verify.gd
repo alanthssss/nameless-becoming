@@ -250,6 +250,11 @@ func all_text(node: Node) -> String:
 	for child in node.get_children(): result += all_text(child)
 	return result
 func check_twin_pickup() -> void:
+	# The return-boundary fixture ends with the bee nearly exhausted. Start this
+	# HUD check on its own trip so both harvests have sufficient stamina.
+	game.restart_game()
+	check(game.model.transition_to("pond"), "set up twin pickup trip")
+	game._load_world()
 	var field = game.model.field
 	field.stats.owned.append("twin")
 	field.p = field.layout.nodes[1].p
@@ -378,6 +383,58 @@ func check_shop_shelves() -> void:
 		game.ui.refresh()
 		check(not game.ui.hub_action.visible, "shop prompt ends outside counter and shelves "+str(point))
 
+func check_first_jar() -> void:
+	var model = game.new_model()
+	model.coins = 200
+	model.materials = {"fiber":20,"resin":20}
+	for id in ["gather1","bag1","wings1","meadow","gather2","reach","twin"]:
+		check(model.buy(id), "prepare jar fixture: "+id)
+	model.visited_meadow = true
+	model.rose_sold = 6
+	model.sold_total = 6
+	model.p = model.HUB_TREE
+	model.events.clear()
+	game.model = model
+	game._load_world()
+	game.start_game()
+	game.open_tree()
+	game.ui.board.select_rank("reserve")
+	game.ui._set_note(true)
+	game.ui._detail()
+	var coins: int = model.coins
+	await tap(KEY_ENTER)
+	check(game.mode=="play" and not model.completed and model.coins==coins-60 and "reserve" in model.owned,"confirm payment returns player to courtyard with a prepared jar")
+	game.open_tree()
+	game.ui.board.select_rank("reserve")
+	game.ui._detail()
+	check(game.ui.detail_level.text=="待封罐" and "蜜铺右边" in game.ui.detail_effect.text,"paid book points to the real jar")
+	game.close_tree()
+	var paid: Dictionary = game.read_progress(game.saved_path).payload
+	var resumed = game.new_model()
+	check(resumed.restore_payload(paid) and not resumed.completed and resumed.coins==coins-60,"resume between payment and pressing wax")
+	game.model = resumed
+	game._load_world()
+	resumed.p = resumed.HUB_RESERVE
+	game.ui.refresh()
+	check(game.ui.hub_action.is_visible_in_tree() and game.ui.hub_action.text=="按上蜡封","the jar itself offers the bound action")
+	var path: String = game.saved_path
+	game.saved_path = path.path_join("unwritable")
+	await tap(KEY_E)
+	check(game.mode=="play" and not resumed.completed and resumed.coins==coins-60,"failed seal save retains the paid jar for a retry")
+	game.saved_path = path
+	game.reduced_motion = false
+	press_key(KEY_E,true)
+	press_key(KEY_E,false)
+	check(game.mode=="station_entry" and resumed.completed,"seal commits before the pressing animation")
+	game.test_mode = false
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	game.test_mode = true
+	check(game.mode=="complete" and resumed.completed and resumed.coins==coins-60 and game.ui.complete.is_visible_in_tree(),"interacting at the jar shows the ending exactly after sealing")
+	var cold = game.new_model()
+	check(cold.restore_payload(game.read_progress(path).payload) and cold.completed and not cold.seal_jar(),"cold save keeps the seal and cannot pay twice")
+	await tap(KEY_ENTER)
+	check(game.mode=="play" and game.model.completed,"completion returns to free flight")
+
 func check_pond_backup() -> void:
 	var previous = game.new_model()
 	previous.trip_index = 13
@@ -385,6 +442,7 @@ func check_pond_backup() -> void:
 	var data: Dictionary = previous.to_payload()
 	var state: Dictionary = bytes_to_var(Marshalls.base64_to_raw(data.field))
 	state.space_version = 3
+	state.erase("landmark_sites")
 	var coast = previous.MeadowLayout.build("pond",false)
 	var sites = previous.Field._seeded_flower_sites(coast,14)
 	for i in sites.size(): state.flowers[i].p = sites[i]*previous.MeadowLayout.GROUND_SCALE
@@ -618,6 +676,7 @@ func run() -> void:
 	game.request_transition("hub")
 	game._advance_transition(10.0)
 	check(game.model.at_home() and game.model.last_region == "pond","next pond return restores teal ink")
+	await check_first_jar()
 	gate_inputs()
 	check_twin_pickup()
 	game.queue_free()

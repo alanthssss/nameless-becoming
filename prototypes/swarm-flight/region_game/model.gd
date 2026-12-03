@@ -5,6 +5,7 @@ extends "res://nectar_harvest_model.gd"
 const Profile = preload("res://nectar_harvest_model.gd")
 const Field = preload("res://region_game/field.gd")
 const MeadowLayout = preload("res://region_game/layout.gd")
+const HUB_RESERVE := Vector2(520,539)
 const PROFILE_KEYS := ["coins","cargo","materials","owned","completed","trip_index","sold_total","rose_sold","visited_meadow"]
 var _courtyard_paper := PackedVector2Array([Vector2(694,350),Vector2(925,350),Vector2(892,479),Vector2(632,469)])
 var field
@@ -16,6 +17,9 @@ var return_requested := false
 var entry_pressed := false
 var harvest_needs_release: bool:
 	get: return field != null and field.harvest_needs_release
+
+func _init() -> void:
+	super(true)
 
 func upgrade_defs() -> Array:
 	var definitions: Array = super.upgrade_defs().filter(func(d): return d.id != "shortcut")
@@ -35,12 +39,20 @@ func locked_reason(id: String) -> String:
 	return super.locked_reason(id).replace("双簇采蜜或叶间近道：任选其一","先学会双簇采蜜")
 
 func goal_text() -> String:
+	if "reserve" in owned and not completed: return "蜜罐已备好 · 到蜜铺右边给第一罐按上蜡封"
 	return super.goal_text().replace("双簇采蜜或叶间近道 · 任选一项成长","学会双簇采蜜，为蜂巢准备储粮")
+
+func seal_jar() -> bool:
+	if interaction() != "seal": return false
+	completed = true
+	emit("complete",HUB_RESERVE)
+	return true
 
 func rain_exposed() -> bool: return false
 
 func interaction() -> String:
 	if at_home():
+		if "reserve" in owned and not completed and p.distance_to(HUB_RESERVE) <= 64.0: return "seal"
 		# Counter, sloped paper, and suspended lamp in the 1280 × 800 courtyard.
 		if Rect2(150,315,297,188).has_point(p) or p.distance_to(Vector2(300,505)) <= 88.0: return "shop"
 		if Geometry2D.is_point_in_polygon(p,_courtyard_paper) or p.distance_to(Vector2(775,480)) <= 92.0: return "tree"
@@ -211,7 +223,7 @@ func _translate_event(e: Dictionary) -> void:
 		emit(kind,at,int(e.id))
 
 func _profile() -> RefCounted:
-	var result = Profile.new()
+	var result = Profile.new(true)
 	for key in PROFILE_KEYS:
 		if get(key) is Array or get(key) is Dictionary: result.set(key,get(key).duplicate(true))
 		else: result.set(key,get(key))
@@ -233,12 +245,12 @@ func to_payload() -> Dictionary:
 		state.trace = []
 		state.events = []
 		snapshot = Marshalls.raw_to_base64(var_to_bytes(state))
-	return {"id":"nectar-regions","version":2,"profile":_profile().to_payload(),"field":snapshot,"resource_growth":owned.filter(func(id): return id in ["supply1","supply2"])}
+	return {"id":"nectar-regions","version":3,"profile":_profile().to_payload(),"field":snapshot,"resource_growth":owned.filter(func(id): return id in ["supply1","supply2"])}
 
 func restore_payload(data) -> bool:
 	if not data is Dictionary or not keys_match(data,["id","version","profile","field","resource_growth"]): return false
-	if data.id != "nectar-regions" or data.version != 2 or not data.field is String or data.field.length() > 180000: return false
-	var next_profile = Profile.new()
+	if data.id != "nectar-regions" or not whole(data.version,2,3) or not data.field is String or data.field.length() > 180000: return false
+	var next_profile = Profile.new(data.version == 3)
 	if not next_profile.restore_payload(data.profile) or not next_profile.at_home() or "shortcut" in next_profile.owned: return false
 	if not data.resource_growth is Array or data.resource_growth.size() > 2: return false
 	var extra: Array[String] = []
