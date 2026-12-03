@@ -314,11 +314,31 @@
           224,
           300
         ],
-        "sha256": "84fe95e9ac45a94574dc6e24304630b85068b99be577b7b1977d149feb87a957",
+        "sha256": "9c9f585ea78bb2f387faafa0ff11313a10b26183b28963ffde7ca2c7931a04d1",
+        "leather_badge_source": "docs/art/honey-leather-20261203/return-sign.png",
+        "leather_badge_source_sha256": "41920f50abb919083d4a41d628d412683b904cddf6de1ff11c58e4d24fb7ca12",
+        "leather_badge_registration": "Only the pressed hive badge is composited onto the original 224 x 300 sprite. The alpha channel is identical to the original sprite.",
         "source_in_repository": "docs/art/collection-fields/collection-home-sign.png",
         "source_sha256": "7f7c00751162d9162ffd428aac968ec19723fc7face7bb4a59316f46e9932de8"
       }
     }
+  },
+  "leather_menu_details_0333": {
+    "cabinet": "Built-in ImageGen edit of the current save drawer. The flower-stamped inset is embedded in the files symbol in docs/production/evidence/field-notes-447/shared-menu.svg; both cabinet sizes are rendered from that symbol.",
+    "field_lens": "Unstitched leather sleeve, drawn once on the brass handle in menu-study/plates.mjs for the pond and meadow pages.",
+    "outputs": {
+      "honey-pages/files.webp": "da00158eba4f3b20be2dfc0dc782ad0986be17744e5774a4e361d4ecff546bc8",
+      "honey-pages/slots.webp": "984f909d4eb915f6cbd8c19917544cc97f99d32fc3fb1e83b701fa7d2694ee15",
+      "honey-pages/guide.webp": "fae2da4fadb371d420aa014919d135215f3f8f31429f871c627e3d267d91b740",
+      "honey-pages/guide-violet.webp": "c7c404af46d47bbe353547c53ec66bdc9826fdeae698a365ea5ceebe82693863"
+    }
+  },
+  "growth_desk_liner": {
+    "source_in_repository": "docs/art/honey-leather-20261203/growth-desk.png",
+    "source_sha256": "7038c791fc294d03218878d20d75ce4b3565ca4300e6cbf3f4cf071c076aa34a",
+    "output": "honey-flight-sheet-liner.webp",
+    "sha256": "c03f28281de4b62dd228bbe78879dea06f19704a35ac7c4c07b770e85897eadc",
+    "registration": "The approved exposed corner supplies the leather grain and contact shadow. The lining fills the inset of the wooden desk at (639, 354, 288, 124) on the 1280 x 800 courtyard canvas, behind both animated flight sheets."
   },
   "courtyard_basin_visitors": {
     "issue": 429,

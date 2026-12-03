@@ -111,7 +111,7 @@ func check_courtyard_folio() -> void:
 		check(label in words,"folio shows "+label)
 	check("存档2" in words.replace(" ","").replace("　",""),"the folio identifies the active second slot")
 	check(game.ui.menu_body.text == game.model.goal_text(), "header shows the objective for the loaded profile")
-	check(game.ui.menu_footer.text == ("Demo 0.33.2" if OS.has_feature("pond_feedback") else "Demo 0.29.0"), "folio shows this build's version")
+	check(game.ui.menu_footer.text == ("Demo 0.33.3" if OS.has_feature("pond_feedback") else "Demo 0.29.0"), "folio shows this build's version")
 	await check_folio_sizes()
 	await pad(JOY_BUTTON_DPAD_RIGHT)
 	check(root.gui_get_focus_owner() == buttons[1] and "B" in visible_text(folio) and "Esc" not in visible_text(folio),"D-pad reaches the guide and switches the return hint")
