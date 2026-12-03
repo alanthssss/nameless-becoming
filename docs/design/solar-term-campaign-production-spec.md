@@ -342,7 +342,21 @@ Alan 指出蜜蜂本来就天天、时时回蜂巢，把“归巢”抬成专有
 
 <a id="production-now"></a>
 
-**2026-11-25 · Honey 的成长设计与反馈安排。** Alan 决定当前首作统一叫 Honey，本轮研究基线为 0.32。成长设计沿[首作范围](swarm-flight-gdd.md#lean-nectar-first-game)与 M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322) 继续，使用[已归档的正式版技能树研究](../research/shelldiver-skill-tree-study.md)及[池岸花湾](pond-violet-map-resource-design.md#nectar-wing-bay)对照下一趟飞法。当前按模型、规则与运行检查核实，Alan 可在方便时自行体验，本轮不安排真人试玩。Demo 上线后收集玩家自主购买、返程和重访反馈。规模与成本沿 M4/[#211](https://github.com/alanthssss/nameless-becoming/issues/211) 复核。以下为历史检查点。
+**2026-12-03 · Honey 0.33.2 振翅与采蜜。** M3 / #322 的内部试玩沿用两种守花生物和已有成长。Alan 下一趟可在同一片花地看命中、收材与采满进袋的时机，并比较利落振翅和双簇采蜜的画面。范围与累计投入沿 M4 #211 复核。[成长前后实机与回执](../production/region-greybox-receipt.md#wing-feel-0332)
+
+**2026-11-30 · Honey 0.33.0 两地守花内部试玩。** M3 / #322 的 Mac 包用小蚊和画眉接替两区植物取材。Alan 的下次试玩关注能否看懂两种出手时机、是否会为一项具体成长选择去哪个花地。Codex 已完成普通键鼠两趟与旧档接续。Windows 真机和 Steam 私有分支仍沿 0.32.7 发行准备检查点；成本沿 M4 #211。[两地规则及开发回执](../production/region-greybox-receipt.md#regional-guards-0330)
+
+**2026-11-27 · Honey 0.32.7 进入 Steam Demo 准备。** Alan 采用现有两区内容，Windows x64 为首批，简体中文界面配中英商店说明，Mac 包独立处理 Developer ID 和公证。沿 M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322)，下一检查点为在 Alan 的 Windows 电脑上完成一趟采售与冷启动，再以真实 Demo AppID 在 Steam 私有分支安装、更新和读回旧档。Codex 负责本地构建和资料，Alan 负责发行账号与实机。公开日期待后台审核。成本沿 [#211](https://github.com/alanthssss/nameless-becoming/issues/211)。[发行交接与商店材料](../release/nectar-demo-steam-macos.md#steam-readiness-032)
+
+**2026-11-26 · Honey 通用界面实装。** M3 / [#322](https://github.com/alanthssss/nameless-becoming/issues/322) 沿用池岸采蜜、回庭院换取成长的整包检查点。Alan 定稿的标题与暂停菜单、各子页和两地采集提示已进入同一份 [Mac 试玩包与开发自测回执](../production/region-greybox-receipt.md#general-menu-review-447)。Alan 可从新档走一趟，并判断操作提示、储粮与成长的整体验收。野外收获已按实玩反馈修订，双采与材料入袋的[同版试玩与复核](../production/region-greybox-receipt.md#per-source-pickup)沿本次 M3 检查点。成本复核沿 #211。
+
+**2026-11-26 · Honey 暂停页。** M3 / [#322](https://github.com/alanthssss/nameless-becoming/issues/322) 沿 [#333](https://github.com/alanthssss/nameless-becoming/issues/333) 接入 Alan 定稿的「花园手记」。在[同版 Mac 试玩](../production/region-greybox-receipt.md#pause-folio-333)中，Alan 可从庭院和花地暂停，对照书页可读性与返回出行的手感。首作的池岸成长检查点仍沿同一父项推进。
+
+**2026-11-26 · Honey 庭院实装。** M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322) 沿 [GDD §8.1](swarm-flight-gdd.md#visual-production-rules) 与[原庭院讨论 #427](https://github.com/alanthssss/nameless-becoming/issues/427)接入巢内庭院、花瓣杆秤和飞痕画笺。本次[Mac 试玩回执](../production/region-greybox-receipt.md#honey-inner-courtyard-427)与开发验证集中记在 [#436](https://github.com/alanthssss/nameless-becoming/issues/436)，Alan 从可玩的庭院判断造型和转场。
+
+**Honey 操作设置。** 键鼠和手柄操作沿 M3/#322 的 [#407](https://github.com/alanthssss/nameless-becoming/issues/407) / [#408](https://github.com/alanthssss/nameless-becoming/issues/408) 接入。Alan 定稿的蜂蜡键帽已用于飞行改键和菜单、成长树、花湾速查。[同版试玩与两尺寸实机](../production/region-greybox-receipt.md#honey-wax-keycaps)。原操作规则、旧档接续与集成结果见 [#413](https://github.com/alanthssss/nameless-becoming/issues/413)。
+
+**2026-11-25 · Honey 的成长设计与反馈安排。** Alan 决定当前首作统一叫 Honey，本轮研究基线为 0.32。成长设计沿[首作范围](swarm-flight-gdd.md#lean-nectar-first-game)与 M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322) 继续，使用[已归档的正式版技能树研究](../research/shelldiver-skill-tree-study.md)及[池岸花湾](pond-violet-map-resource-design.md#nectar-wing-bay)对照下一趟飞法。当前按模型、规则与运行检查核实，Alan 可在方便时自行体验，本轮不安排真人试玩。Demo 上线后收集玩家自主购买、返程和重访反馈。庭院、花地与采售声音首版沿同一父项完成技术打样，见[0.32.2 试听与验包](../production/region-greybox-receipt.md#honey-sound-0322)。0.32.4 的春秋选曲、蜜铺舞曲、手册竹笛和转场沿同一父项复核，见[音乐音效清单](../production/region-greybox-receipt.md#honey-audio-0324)。重复测试可以从标题或暂停选择独立档位，原有采蜜进度位于存档 1。[M3 多存档验包](../production/region-greybox-receipt.md#honey-save-slots)。成长手册按实际停留时的听感改为 48 小节竹笛曲，暂停沿用地区曲，见[0.32.7 声音复核](../production/region-greybox-receipt.md#honey-audio-0327)。规模与成本沿 M4/[#211](https://github.com/alanthssss/nameless-becoming/issues/211) 复核。以下为历史检查点。
 
 **2026-11-24 · 首作范围与下一次可玩验证。** Alan 确认以休闲单机的采集、轻对抗及成长为首作核心，四季、节气和冬季玩法留作后续作品储备。[首作决定](swarm-flight-gdd.md#lean-nectar-first-game) → M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322)。当前可玩基线为 0.32，两区采售和植物取材已有开发回执。下一次制作聚焦[同一池岸花湾的成长前后](pond-violet-map-resource-design.md#nectar-wing-bay)，由 Codex 打样；试玩先看玩家能否读懂出手的结果，再看他自己赚到升级后如何改变飞线。首作扩展与已测成本沿 M4/[#211](https://github.com/alanthssss/nameless-becoming/issues/211)复核。样段、玩家体验与产品接受分别凭证据回写。
 

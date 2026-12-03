@@ -4,6 +4,7 @@ const Layout = preload("res://region_greybox/layout.gd")
 const Harvest = preload("res://nectar_harvest_model.gd")
 const SPEED := 230.0
 const BODY := 16.0
+const ENTRY_RADIUS := 125.0
 var layout: Dictionary
 var stats: RefCounted
 var region := "pond"
@@ -171,14 +172,14 @@ func target_nearby(radius: float = 250.0) -> bool:
 
 func capacity() -> int: return stats.capacity()
 func max_energy() -> float: return stats.max_energy()
-func at_entry() -> bool: return p.distance_to(layout.nodes[0].p) <= 125.0
+func at_entry() -> bool: return p.distance_to(layout.nodes[0].p) <= ENTRY_RADIUS
 func clear_line(a: Vector2, b: Vector2) -> bool:
 	var steps := maxi(1, ceili(a.distance_to(b) / 8.0))
 	for i in steps + 1:
 		if not Layout.walkable(layout, a.lerp(b, float(i) / steps), 0.0): return false
 	return true
 
-func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false, pulse: bool = false, aim := Vector2.ZERO) -> void:
+func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false, pulse: bool = false, aim := Vector2.ZERO, entry_pressed := false) -> void:
 	if phase != "active" or not is_finite(delta) or delta <= 0 or not motion.is_finite(): return
 	var dt := minf(delta, 0.05)
 	motion = motion.limit_length(1.0)
@@ -208,7 +209,10 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 	p = Layout.move(layout, p, requested, BODY)
 	if p.distance_to(old + requested) > 0.1: collision_seconds += dt
 	distance += old.distance_to(p)
-	if p.distance_to(layout.nodes[0].p) > 220: departed = true
+	_after_movement(old,dt)
+	# Use the actual interaction boundary. The pre-step position also covers an
+	# older save just outside the gate that re-enters on its first resumed tick.
+	if old.distance_to(layout.nodes[0].p) > ENTRY_RADIUS: departed = true
 	var node: int = Layout.node_at(layout, p)
 	if node >= 0 and (visits.is_empty() or visits[-1] != node): visits.append(node)
 	energy -= dt * (1.0 if v.length() > 20 else 0.6)
@@ -216,11 +220,12 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 		_empty_flight += dt
 		longest_empty_flight = maxf(longest_empty_flight, _empty_flight)
 	else: _empty_flight = 0.0
+	# Movement has landed. A requested return on this tick wins the tie with exhaustion.
+	if (collect or entry_pressed) and departed and at_entry():
+		finish("returned")
+		return
 	if energy <= 0:
 		finish("exhausted")
-		return
-	if collect and departed and at_entry():
-		finish("returned")
 		return
 	var harvest_before := harvest_seconds
 	var material_before := material_count
@@ -231,7 +236,7 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 		_locked.clear()
 		if last_action == "采蜜中": last_action = "选择下一处目标，或沿来路返回"
 	for item in materials:
-		if item.dropped and not item.taken and p.distance_to(item.p) < 42:
+		if _can_pickup_drop(item):
 			material_count += 1
 			_event("material_picked", int(item.id))
 			_enter_phase(item,"empty",true)
@@ -247,10 +252,19 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 		trace.append({"t": snappedf(elapsed, 0.01), "x": snappedf(p.x, 0.1), "y": snappedf(p.y, 0.1), "energy": snappedf(energy, 0.01), "cargo": cargo, "materials": material_count, "target_nearby":target_nearby()})
 		_next_sample += 0.25
 
+func _after_movement(_previous: Vector2, _dt: float) -> void:
+	pass
+
+func _can_pickup_drop(item: Dictionary) -> bool:
+	return item.dropped and not item.taken and p.distance_to(item.p) < 42
+
 func _flower_in_reach(index: int) -> bool:
 	if index < 0 or index >= flowers.size(): return false
 	var f := flowers[index]
 	return int(f.stock) > 0 and p.distance_to(f.p) <= stats.harvest_radius() and clear_line(p, f.p)
+
+func _harvest_targets() -> Array[int]:
+	return _locked
 
 func _harvest(dt: float) -> void:
 	if cargo >= capacity():
@@ -276,10 +290,12 @@ func _harvest(dt: float) -> void:
 				last_action = "花正在生长，沿路还有花源"
 				break
 		return
+	var working := _harvest_targets()
+	if working.is_empty(): return
 	harvest_seconds += dt
 	energy -= 1.3 * dt
 	last_action = "采蜜中"
-	for index in _locked:
+	for index in working:
 		var f := flowers[index]
 		f.progress = minf(1.0, float(f.progress) + stats.harvest_rate() * dt)
 		if float(f.progress) >= 0.99999:
@@ -354,18 +370,19 @@ func snapshot() -> Dictionary:
 	for key in SNAPSHOT_KEYS: data[key] = get(key)
 	return data.duplicate(true)
 
-func restore(data: Variant) -> bool:
+func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if not data is Dictionary or data.get("version") != 3: return false
 	for key in SNAPSHOT_KEYS:
 		if not data.has(key): return false
-	if data.region not in ["pond","violet"] or data.growth not in [0,1] or data.phase != "active": return false
+	var arrived: bool = allow_gate_arrival and data.phase == "returned"
+	if data.region not in ["pond","violet"] or data.growth not in [0,1] or (data.phase != "active" and not arrived): return false
 	if not data.trip_seed is int or data.trip_seed < 1: return false
 	var candidate: RefCounted = get_script().new()
 	candidate.configure(data.region, data.growth, data.trip_seed)
 	if not data.p is Vector2 or not data.p.is_finite() or not Layout.walkable(candidate.layout, data.p): return false
 	for key in ["energy","elapsed","distance","longest_empty_flight","_empty_flight","longest_actionless_flight","_actionless_flight","harvest_seconds","collision_seconds","pulse_left","pulse_flash","charge","burst_left","_next_sample"]:
 		if not (data[key] is float or data[key] is int) or not is_finite(float(data[key])) or float(data[key]) < 0: return false
-	if data.energy > candidate.max_energy() or data.energy <= 0: return false
+	if data.energy > candidate.max_energy() or (data.energy == 0 and not arrived): return false
 	if not data.cargo is int or data.cargo < 0 or data.cargo > candidate.capacity(): return false
 	if not data.material_count is int or data.material_count < 0: return false
 	if not data.flowers is Array or data.flowers.size() != 36 or not data.materials is Array or data.materials.size() != 6: return false
@@ -385,7 +402,7 @@ func restore(data: Variant) -> bool:
 			if not item.has(key): return false
 		if item.id != i or item.node != candidate.materials[i].node or item.band != candidate.materials[i].band: return false
 		if item.anchor != candidate.materials[i].anchor or not item.p is Vector2 or not item.p.is_finite(): return false
-		if item.p.distance_to(item.anchor) > 30 or not item.hits is int or item.hits < 0 or item.hits > 4: return false
+		if not _valid_material_position(item,data) or not item.hits is int or item.hits < 0 or item.hits > 4: return false
 		if not item.dropped is bool or not item.taken is bool or not _number(item.stun) or item.stun < 0: return false
 		if not _valid_phase(item,true): return false
 		if item.dropped and (item.phase != "fading" or item.taken): return false
@@ -400,11 +417,15 @@ func restore(data: Variant) -> bool:
 	for id in data._locked:
 		if not id is int or id < 0 or id >= 36: return false
 	if not data.charging is bool or not data.departed is bool or not data.last_action is String: return false
+	if arrived and (not data.departed or data.v != Vector2.ZERO or data.p.distance_to(candidate.layout.nodes[0].p) > ENTRY_RADIUS): return false
 	configure(data.region, data.growth, data.trip_seed)
 	for key in SNAPSHOT_KEYS:
 		if get(key) is Array: get(key).assign(data[key].duplicate(true))
 		else: set(key, data[key])
 	return true
+
+func _valid_material_position(item: Dictionary, _data: Dictionary) -> bool:
+	return item.p.distance_to(item.anchor) <= 30.0
 
 static func _number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))

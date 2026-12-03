@@ -6,20 +6,29 @@ const Profile = preload("res://nectar_harvest_model.gd")
 const Field = preload("res://region_game/field.gd")
 const MeadowLayout = preload("res://region_game/layout.gd")
 const PROFILE_KEYS := ["coins","cargo","materials","owned","completed","trip_index","sold_total","rose_sold","visited_meadow"]
+var _courtyard_paper := PackedVector2Array([Vector2(694,350),Vector2(925,350),Vector2(892,479),Vector2(632,469)])
 var field
 var camera_offset := Vector2.ZERO
 var last_trip := {}
+# Decorative ink for this courtyard visit, restored independently of the v2 economy save.
+var last_region := "pond"
 var return_requested := false
+var entry_pressed := false
+var harvest_needs_release: bool:
+	get: return field != null and field.harvest_needs_release
 
 func upgrade_defs() -> Array:
 	var definitions: Array = super.upgrade_defs().filter(func(d): return d.id != "shortcut")
 	for upgrade in definitions:
-		if upgrade.id == "beat": upgrade.description = "较紧的种穗和树皮只需一次振翅"
-	definitions.append({"id":"supply1","name":"花地萌发","description":"花源 16 → 24 · 材料 3 → 4\n补蜜 20 → 14 秒","cost":8,"fiber":1,"branch":2,"row":1,"requires":["gather1"]})
-	definitions.append({"id":"supply2","name":"花地繁盛","description":"花源 24 → 36 · 材料 4 → 6\n补蜜 14 → 10 秒","cost":18,"fiber":3,"resin":1,"branch":2,"row":2,"requires":["supply1","meadow"]})
+		if upgrade.id == "beat": upgrade.description = "每次振翅伤害 1 → 2；画眉回身时额外削去一格"
+	definitions.append({"id":"supply1","name":"花地萌发","description":"花源 16 → 24 · 守花点 3 → 4\n补蜜 20 → 14 秒","cost":8,"fiber":1,"branch":2,"row":1,"requires":["gather1"]})
+	definitions.append({"id":"supply2","name":"花地繁盛","description":"花源 24 → 36 · 守花点 4 → 6\n补蜜 14 → 10 秒","cost":18,"fiber":3,"resin":1,"branch":2,"row":2,"requires":["supply1","meadow"]})
 	return definitions
 
 func resource_rank() -> int: return 2 if "supply2" in owned else 1 if "supply1" in owned else 0
+
+func material_name(kind: String) -> String:
+	return "蚊翅鳞" if kind=="fiber" else "画眉羽"
 
 func locked_reason(id: String) -> String:
 	if id == "shortcut": return "这片花路没有近道"
@@ -31,7 +40,13 @@ func goal_text() -> String:
 func rain_exposed() -> bool: return false
 
 func interaction() -> String:
-	if at_home(): return super.interaction()
+	if at_home():
+		# Counter, sloped paper, and suspended lamp in the 1280 × 800 courtyard.
+		if Rect2(150,315,297,188).has_point(p) or p.distance_to(Vector2(300,505)) <= 88.0: return "shop"
+		if Geometry2D.is_point_in_polygon(p,_courtyard_paper) or p.distance_to(Vector2(775,480)) <= 92.0: return "tree"
+		var lamp := Geometry2D.get_closest_point_to_segment(p,Vector2(1011,352),HUB_DEPART)
+		if p.distance_to(lamp) <= 83.0: return "depart"
+		return ""
 	return "home" if field != null and field.at_entry() else ""
 
 func update_camera() -> void:
@@ -45,7 +60,9 @@ func screen_to_field(point: Vector2) -> Vector2:
 
 func clear_controls() -> void:
 	super.clear_controls()
+	entry_pressed = false
 	if field != null:
+		field.harvest_needs_release = false
 		field.charge = 0.0
 		field.charging = false
 		field._locked.clear()
@@ -86,6 +103,7 @@ func transition_to(destination: String,via: String = "gate") -> bool:
 	return true
 
 func _return_home() -> void:
+	return_requested = false
 	field = null
 	area = "hub"
 	phase = "home"
@@ -117,18 +135,22 @@ func _sync_field() -> void:
 		item.type = "rose" if area == "meadow" else "blue"
 		flowers.append(item)
 	creatures.clear()
-	for item in field.materials:
-		creatures.append({"id":str(item.id),"pos":item.p,"region":1 if area == "meadow" else 0,"state":"rest" if Field.available(item) and not item.dropped else "gone"})
+	for guard in field.guards:
+		if field.materials[guard.slot].enabled:
+			creatures.append({"id":str(guard.slot),"pos":guard.position(),"region":1 if area=="meadow" else 0,"state":guard.state})
 	harvesting_ids.clear()
 	if field.last_action == "采蜜中":
-		for id in field._locked: harvesting_ids.append(str(id))
+		for id in field._locked:
+			if not field.guard_blocks(id): harvesting_ids.append(str(id))
 
 func step(delta: float,move: Vector2,collect: bool,space_held: bool,pulse_held: bool = false,aim: Vector2 = Vector2.ZERO) -> void:
 	if at_home():
 		super.step(delta,move,collect,space_held,pulse_held,aim)
 		update_camera()
 		return
-	if not is_finite(delta) or delta <= 0: return
+	if field.phase != "active" or not is_finite(delta) or delta <= 0: return
+	var pressed_this_frame := entry_pressed
+	entry_pressed = false
 	var remaining := minf(delta,0.1)
 	while remaining > 0.00001 and field != null:
 		var dt := minf(remaining,0.05)
@@ -137,7 +159,7 @@ func step(delta: float,move: Vector2,collect: bool,space_held: bool,pulse_held: 
 		var before_material: int = field.material_count
 		var before_event: int = field.events.size()
 		var before_burst: float = field.burst_left
-		field.step(dt,move,collect,space_held,pulse_held,aim)
+		field.step(dt,move,collect,space_held,pulse_held,aim,pressed_this_frame)
 		cargo["blue" if area == "pond" else "rose"] += field.cargo-before_cargo
 		materials["fiber" if area == "pond" else "resin"] += field.material_count-before_material
 		_sync_field()
@@ -154,8 +176,8 @@ func step(delta: float,move: Vector2,collect: bool,space_held: bool,pulse_held: 
 			flowers = flower_layout(trip_index)
 			creatures = Encounters.layout(trip_index)
 		elif field.phase == "returned":
-			field.phase = "active"
 			return_requested = true
+			break
 	update_camera()
 
 func _translate_event(e: Dictionary) -> void:
@@ -174,11 +196,17 @@ func _translate_event(e: Dictionary) -> void:
 	elif kind == "pulse_empty":
 		emit("pulse_empty",p)
 		events[-1].direction = e.direction
-	elif kind == "material_hit":
+		events[-1].to = at
+		events[-1].power = e.power
+	elif kind in ["material_hit","guard_hit"]:
 		emit("pulse",p,1)
 		events[-1].direction = face
 		events[-1].to = at
-		events[-1].source_id = e.id
+		if kind == "material_hit": events[-1].source_id = e.id
+		else:
+			events[-1].guard_hit = true
+			for key in ["power","damage","counter","guard_slot"]:
+				events[-1][key] = e[key]
 	elif kind not in ["returned","exhausted"]:
 		emit(kind,at,int(e.id))
 
@@ -224,12 +252,16 @@ func restore_payload(data) -> bool:
 	if not data.field.is_empty():
 		var decoded = bytes_to_var(Marshalls.base64_to_raw(data.field))
 		next_field = Field.new()
-		if not next_field.restore(decoded) or next_field.supply_rank != expected_rank: return false
+		if not next_field.restore(decoded,true) or next_field.supply_rank != expected_rank: return false
 		if next_field.region == "violet" and ("meadow" not in next_profile.owned or not next_profile.visited_meadow): return false
 		if next_profile.trip_index < 1 or next_field.trip_seed != next_profile.trip_index: return false
 		if next_field.cargo != next_profile.cargo_total() or next_field.energy > next_profile.max_energy(): return false
 		if next_field.v.length() > 500.01 or absf(next_field.face.length()-1.0) > 0.001: return false
 		if next_field.charge > 0.32 or next_field.burst_left > 0.32 or (not next_field.charging and next_field.charge != 0): return false
+		# Field.restore settles still-detached old rewards. Reconcile only that
+		# delta with the profile, which already includes all earlier pickups.
+		var material_kind := "fiber" if next_field.region == "pond" else "resin"
+		next_profile.materials[material_kind] += next_field.material_count-decoded.material_count
 		next_field.stats.owned.assign(next_profile.owned+extra)
 	for key in PROFILE_KEYS:
 		if get(key) is Array: get(key).assign(next_profile.get(key))
@@ -251,7 +283,8 @@ func restore_payload(data) -> bool:
 		area = "pond" if field.region == "pond" else "meadow"
 		phase = "field"
 		_sync_field()
-	return_requested = false
+	return_requested = field != null and field.phase == "returned"
+	entry_pressed = false
 	events.clear()
 	_full_announced = cargo_total() >= capacity()
 	update_camera()

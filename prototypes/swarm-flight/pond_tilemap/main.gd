@@ -1,7 +1,7 @@
 extends Node2D
 ## An isolated, discardable art/route experiment. No save or economy writes.
 const Model = preload("res://region_game/model.gd")
-const Field = preload("res://region_game/field.gd")
+const Field = preload("res://pond_tilemap/reed_field.gd")
 const View = preload("res://pond_tilemap/view.gd")
 const TerrainScene = preload("res://pond_tilemap/terrain.tscn")
 const Terrain = preload("res://pond_tilemap/terrain.gd")
@@ -37,6 +37,7 @@ func restart() -> void:
 	model.phase = "field"
 	model.field = Field.new()
 	model.field.configure("pond",0,23)
+	model.field.guards.clear()
 	model.field.layout = layout
 	model.field.p = Terrain.START
 	model.field.stats.owned.clear()

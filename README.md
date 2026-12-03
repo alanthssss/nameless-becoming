@@ -36,6 +36,7 @@
 
 后续游戏工作评审入口：[Alan 雨水试玩经验 R01–R13](docs/design/commercial-product-requirements.md#rain-playtest-review)，覆盖可读性、真实任务机会、资源语义、互助回应及验证入口；按适用项复核，不将修改完成等同玩家认可。
 
+- [Honey 通用界面 Mac 试玩与实机回执](docs/production/region-greybox-receipt.md#general-menu-review-447) · [定稿图册](docs/production/evidence/field-notes-447/menu-study/Honey-通用界面审阅.pdf)。标题和暂停共用菜单，野外操作签随当前按键、采集目标和回庭方向变化。
 - [池岸与紫花地制作回执](docs/production/region-greybox-receipt.md)：无天气采集地图、资源生命周期、0.29两区循环，以及11月11日庭院虚实／陈列辅色／可点击提示／HUD画风修订的原生证据。
 
 ## 本轮整体试玩：雨水 · 把路走熟
@@ -210,7 +211,7 @@ npm run build
 npm run test
 ```
 
-自动 CI 统一由 **Quality gates** 接收 PR 与 `main` push，并根据 `scripts/classify_ci_changes.sh` 选择 Web、旧 Godot、导出或三个独立原型；普通说明文档只做轻量检查，被测试读取的 README／美术材料运行快速 Node 合同检查。CI 入口／分类器／总门禁改动、未知路径、缺失历史、手动完整运行和 merge queue 请求会扩大验证；不会把 CI 自身改动直接跳过。总门禁只接受已选任务成功和明确未选任务跳过。PR 新版本可取消旧检查，主线不同提交各自完成，防止后续文档提交取消尚未完成的代码验证。详细事件、输入映射、编辑 PR 的重跑取舍及证据见[CI 触发合同](docs/CI_PERFORMANCE_2026-11-01.md#trigger-contract)。
+自动 CI 统一由 **Quality gates** 接收 PR 与 `main` push，并根据 `scripts/classify_ci_changes.sh` 选择 Web、旧 Godot、导出或三个独立原型；普通说明文档只做轻量检查，被测试读取的 README／美术材料运行快速 Node 合同检查。CI 入口／分类器／总门禁改动、未知路径、缺失历史、手动完整运行和 merge queue 请求会扩大验证；不会把 CI 自身改动直接跳过。总门禁只接受已选任务成功和明确未选任务跳过。PR 新版本可取消旧检查，主线不同提交各自完成，防止后续文档提交取消尚未完成的代码验证。讨论图、验收截图与简谱走轻量检查；区域脚本及仅由区域使用的原稿、纹理与音乐走区域回归。具体触发条件和审查重点见[按改动选择检查](docs/CI_PERFORMANCE_2026-11-01.md#review-scope)。多个 PR 同步主线时，可按[测试输入与上次成功凭证](docs/CI_PERFORMANCE_2026-11-01.md#main-sync-reuse)复用独立原型、Web、主 Godot 和干净 Web 导出的验证结果。
 
 桌面候选包可在 GitHub 的 **Actions → Desktop client builds → Run workflow** 手动生成。`release_tag` 必须与 `package.json` 版本一致；流水线校验 Godot 编辑器与模板、运行测试、导出 macOS／Windows 并附带 SHA-256。默认只生成保留期有限的 artifacts，只有明确选择 `publish_prerelease` 才创建预发布版本。
 
@@ -236,8 +237,9 @@ npm run test
 
 按用途读取，避免把历史方案误当当前决定：
 
+- [从《无名：成蜂》到 Honey：文学设定与可玩内容](docs/design/story-and-playable-content.md)整理了梦中成蜂、四季邻居与师徒交棒，也列出了 Honey 0.32.7 的两区玩法和旧原型中仍能玩到的桥段。
 - [采蜜小店抽象成长树MVP定稿与扩展方向](docs/design/nectar-growth-tree-mvp.md)：NH-GT-v1，9个付费显示节点/12次升级、前置与阶段收束、界面/旧档兼容及分步扩展；设计定稿待实施，0.19候选保持原规则。
-- [Swarm Flight CI 耗时分析与并行验证](docs/CI_PERFORMANCE_2026-11-01.md)：真实步骤耗时、保留全部回归的三组并行方案与远端验证入口。
+- [Swarm Flight CI 耗时分析与并行验证](docs/CI_PERFORMANCE_2026-11-01.md)：实际步骤耗时、按改动选择测试组的规则与远端验证入口。
 - [完整GDD元素总目录](docs/design/swarm-flight-element-catalog.md)：全作需求来源、元素族、必要状态与GitHub覆盖；族级起点不等于资产完成。
 - [《雨来之前》开发范式：稳定元素，再组合完整体验](docs/design/swarm-flight-production-paradigm.md)：**后续制作执行入口**；P0–P5阶段、G0–G5门禁、元素规范、十分钟工作段与交接，实际进度只见原Now。
 
@@ -301,7 +303,7 @@ npm run test
 - [Shelldiver 11月5日增量报告](docs/research/shelldiver-increment-2026-11-05.md)（第三趟购买、跨趟库存、400/500/700/800/1000米局部地图、经营便利和终局；新增61张图证，设计采用待Alan评议）。
 - [Shelldiver Windows 实机验证方案](docs/research/shelldiver-windows-verification.md)（待执行：先完成视频研究，再做设备能力探测、存档保护与控制实验）。
 - [采蜜 Demo 环境支撑与地貌审计](docs/research/nectar-environment-grounding-review.md)（0.24 结构证据与三地改法；尚未实施，待视频研究归纳后落实改善）。
-- [macOS Demo 发行准备与商店材料](docs/release/nectar-demo-steam-macos.md)（暂无AppID；签名、公证与Steam审核待完成）。
+- [Honey Steam Demo 发行准备与中英商店材料](docs/release/nectar-demo-steam-macos.md)（Windows x64 首发，macOS 签名与公证独立跟进）。
 - [美术评审手册可编辑源](docs/art/nectar-demo-art-review.json)与[构建脚本](tools/build_nectar_art_manual.py)。这是0.22历史手册，含本轮已调整的四点庭院；0.23变化见下方回执，尚未获专业评审。
 
 - [0.27地图与手绘界面回执](docs/production/nectar-demo-027-map-style-receipt.md)

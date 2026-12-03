@@ -22,11 +22,12 @@ func _draw() -> void:
 		_ground_shadow(_resource_root(flower),Vector2(18,5),.13)
 		actors.append({"kind":"flower","y":_flower_depth(flower),"data":flower})
 	for item in model.field.materials:
-		_ground_shadow(_material_root(item),Vector2(23,7),.17)
-		actors.append({"kind":"material","y":_material_depth(item),"data":item})
+		var root_at: Vector2 = item.anchor+MeadowLayout.FIBER_SPAN*(Vector2(.65,.99)-MeadowLayout.FIBER_SOCKET)*MeadowLayout.material_scale(item.band)
+		_ground_shadow(root_at,Vector2(23,7),.17)
+		actors.append({"kind":"material","y":root_at.y,"data":item})
 		if item.dropped: actors.append({"kind":"material_drop","y":item.p.y+6,"data":item})
 	actors.append({"kind":"entry","y":model.field.layout.nodes[0].p.y+SIGN_FOOT.y,"p":model.field.layout.nodes[0].p})
-	_ground_shadow(model.p+BEE_FOOT,Vector2(16,5),.16)
+	_bee_shadow(model.p+BEE_FOOT,Vector2(16,5))
 	actors.append({"kind":"player","y":model.p.y+BEE_FOOT.y})
 	actors.sort_custom(func(a,b): return float(a.y)<float(b.y))
 	for actor in actors:
@@ -87,3 +88,36 @@ func _draw_shore_plant(plant: Dictionary) -> void:
 		for leaf in 3:
 			var tip := root+Vector2(float(leaf-1)*29,-22-float(leaf%2)*19)*scale
 			ArtSprites.small_leaf(self,root,tip,13*scale)
+
+func _draw_living_material(item: Dictionary) -> void:
+	var span := MeadowLayout.FIBER_SPAN*MeadowLayout.material_scale(item.band)
+	draw_texture_rect(preload("res://art/collection-fiber-source.webp"),Rect2(item.anchor-span*MeadowLayout.FIBER_SOCKET,span),false)
+	if not item.dropped and item.phase!="empty":
+		var size_factor := .3+.7*FieldLife.phase_ratio(item) if item.phase=="bud" else 1.0
+		_seed_down(item.anchor,size_factor*span.y/108.0,.82,item.phase=="fading")
+
+func _draw_material_drop(item: Dictionary) -> void:
+	_seed_down(item.p,.95,1.22,false)
+
+func _draw_resource_feedback() -> void:
+	var item: Dictionary = model.field.materials[0]
+	if model.p.distance_to(item.p)<model.field.stats.pulse_radius():
+		_field_note(item.p+Vector2(0,-65),"飞近接绒" if item.dropped else "朝种穗振翅" if FieldLife.available(item) else "等待种穗长成",true)
+	else: super._draw_resource_feedback()
+
+func _show_pickup(event: Dictionary) -> void:
+	super._show_pickup(event)
+	if event.kind=="material": harvest_texts[-1].text = "纤维 +1"
+
+func _seed_down(at: Vector2, size: float, spread: float, weathered: bool) -> void:
+	var fiber_color := Color("d6c79f") if weathered else Color("f4e7bb")
+	var highlight := Color("e1d2ac") if weathered else Color("fff4d6")
+	for i in 7:
+		var t := float(i-3)/3.0
+		var root := at + Vector2(t*3.0,3.0+absf(t))*size
+		var tip := root + Vector2(t*16.0*spread,-(12.0-absf(t)*5.0)+sin(float(i)*2.2)*2.0)*size
+		_curve(root,root.lerp(tip,.25)+Vector2(t*2.0,0),root.lerp(tip,.72),tip,Color("bc9a62"),maxf(1.0,1.8*size))
+		var tuft := 3.5+float(i%3)
+		for j in 3:
+			var end := tip + Vector2((float(j)-1.0)*3.8+t*3.0,-tuft+absf(float(j)-1)*1.6)*size
+			draw_line(tip,end,highlight if j==1 else fiber_color,maxf(1.0,1.5*size),true)

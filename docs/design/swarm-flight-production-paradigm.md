@@ -4,6 +4,8 @@
 
 **2026-11-24 首作范围。** Alan 确定首作以休闲采集、轻对抗和成长为核心。按[首作 GDD](swarm-flight-gdd.md#lean-nectar-first-game)选择本轮需要的元素和验证。下列四季、24 关映射、M1/M2 全战役覆盖及 G5 合同属于此前飞行战役，留存用于旧版回归和后作评估。
 
+**试玩包平台（Alan，2026-12-03）。** 《采蜜》日常试玩只打 Mac 包。只有 Alan 明确要求 Windows 版时，才手动运行 Windows 打包和验证。Windows 试玩和 Steam 发行检查点也沿用这个约定。[Windows 与 Steam 发行检查点](solar-term-campaign-production-spec.md#production-now)
+
 按Alan于2026-10-28要求，GitHub milestone／issue管理目标、依赖和结果；**当前阶段、选中的issue和唯一下一动作只维护在[制作规格§0.11 Now](solar-term-campaign-production-spec.md#production-now)**，具体版本与门禁证据留在原批次回执。本文只索引路线，不复制一套动态待办。历史实现不因本规范建立而自动通过任何门禁。
 
 **旧飞行战役的交付名称（2026-11-01）。** 当时整段称为“池岸归途”：从池边出发，选路穿雨、帮助邻居，最后回到蜂巢。汇报以实际可玩的旅程和完整24关发布缺口为单位，不再用内部关卡编号作概念。代码、旧包与历史记录中的编号仅供定位，不改变其映射。
