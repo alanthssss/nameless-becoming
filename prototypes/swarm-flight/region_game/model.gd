@@ -196,12 +196,17 @@ func _translate_event(e: Dictionary) -> void:
 	elif kind == "pulse_empty":
 		emit("pulse_empty",p)
 		events[-1].direction = e.direction
+		events[-1].to = at
+		events[-1].power = e.power
 	elif kind in ["material_hit","guard_hit"]:
 		emit("pulse",p,1)
 		events[-1].direction = face
 		events[-1].to = at
 		if kind == "material_hit": events[-1].source_id = e.id
-		else: events[-1].guard_hit = true
+		else:
+			events[-1].guard_hit = true
+			for key in ["power","damage","counter","guard_slot"]:
+				events[-1][key] = e[key]
 	elif kind not in ["returned","exhausted"]:
 		emit(kind,at,int(e.id))
 

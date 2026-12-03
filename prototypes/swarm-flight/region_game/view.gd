@@ -70,10 +70,7 @@ var _painted_area := ""
 var _crowns: Array[Dictionary] = []
 var _surfaces: Array[Sprite2D] = []
 var _life_motes: Array[Dictionary] = []
-var _struck_at := Vector2.ZERO
 var _full_glow := 0.0
-var _guard_recoil := 0.0
-var _struck_direction := Vector2.RIGHT
 var prompt_surface := StyleBoxFlat.new()
 var prompt_screen := Rect2()
 var _field_note_bounds: Array[Rect2] = []
@@ -101,7 +98,6 @@ func _process(delta: float) -> void:
 		basin_visitor.pose(clock, reduced_motion)
 	if not presentation_active: return
 	_full_glow = maxf(0.0,_full_glow-delta)
-	_guard_recoil = maxf(0.0,_guard_recoil-delta)
 	for mote in _life_motes: mote.age += delta
 	_life_motes = _life_motes.filter(func(m: Dictionary) -> bool: return float(m.age) < float(m.duration))
 
@@ -114,10 +110,14 @@ func nectar_event(event: Dictionary) -> void:
 		_show_pickup(event)
 		return
 	if kind == "full": _full_glow = .85
-	if kind == "pulse" and event.get("guard_hit",false):
-		_guard_recoil = .22
-		_struck_at = event.to
-		_struck_direction = event.direction
+	if kind in ["pulse","pulse_empty"]:
+		super.nectar_event(event)
+		var stroke := pulse_rings[-1]
+		stroke.power = maxi(1,int(event.get("power",1)))
+		stroke.damage = maxi(0,int(event.get("damage",0)))
+		stroke.counter = event.get("counter",false)
+		stroke.guard_slot = event.get("guard_slot",-1)
+		return
 	var item: Dictionary = {}
 	var id := int(event.get("id", event.get("amount", -1)))
 	var material := kind.begins_with("material_")
@@ -130,7 +130,7 @@ func nectar_event(event: Dictionary) -> void:
 			"fall":kind.ends_with("_fading") or kind.ends_with("_empty"),
 			"color":Color("c39a67") if kind.ends_with("_empty") else Color("e3c87c") if kind.ends_with("_fading") else Color("dcebb5")})
 	# The controller converts collection/pulse events to the existing feedback contract.
-	if kind in ["pulse", "pulse_empty", "buy", "unlock", "complete"]:
+	if kind in ["buy", "unlock", "complete"]:
 		super.nectar_event(event)
 
 func _show_pickup(event: Dictionary) -> void:
@@ -317,10 +317,18 @@ func _draw_guard(guard) -> void:
 	var facing: float = guard.facing()
 	var beat := 0.0 if reduced_motion else sin(clock*(8 if guard.bird else 22))
 	var height := 1.0+beat*.035
-	var recoil := _guard_recoil/.22 if at.distance_to(_struck_at)<70 else 0.0
 	var pitch := .12 if guard.state=="warn" else 0.0
-	if not reduced_motion: pitch += sin(recoil*PI)*.25
-	var tint := Color.WHITE.lerp(Color("ffd392"),recoil)
+	var tint := Color.WHITE
+	for stroke in pulse_rings:
+		if stroke.guard_slot != guard.slot or stroke.age >= .26: continue
+		var recoil := 1.0-smoothstep(.08,.26,float(stroke.age))
+		tint = tint.lerp(Color("ffe0aa") if stroke.counter else Color("ffddb6"),recoil*.8)
+		if not reduced_motion:
+			var kick := sin(PI*clampf(stroke.age/.26,0,1))
+			var away := Vector2(stroke.p).direction_to(stroke.to)
+			if away.is_zero_approx(): away = stroke.direction
+			at += away*kick*(7+mini(stroke.damage,3)*3)
+			pitch += kick*.18*signf(away.x)*facing
 	if guard.state=="flee": tint.a = 1.0-smoothstep(.65,1.0,guard.ratio())
 	draw_set_transform(_world_offset+at+Vector2(0,beat*1.6),pitch*facing,Vector2(facing,height))
 	CreatureArt.draw_guard(self,area_key,guard.state,tint)
@@ -506,9 +514,11 @@ func _field_bee_pose() -> Dictionary:
 	var facing: Vector2 = field.face
 	var at: Vector2 = field.p
 	var body_scale := .82
+	var gathering := false
 	for id in field._locked:
 		var flower: Dictionary = field.flowers[int(id)]
 		if not _flower_contact(flower): continue
+		gathering = true
 		var towards: Vector2 = at.direction_to(flower.p)
 		if not towards.is_zero_approx(): facing = towards
 		at += facing*minf(8.0,at.distance_to(flower.p))
@@ -516,12 +526,18 @@ func _field_bee_pose() -> Dictionary:
 		break
 	if not reduced_motion and harvest_recoil > 0: at.y -= sin(harvest_recoil/.24*PI)*4
 	var push := 0.0
-	if float(field.pulse_flash) > 0:
-		facing = wing_direction
-		push = sin(clampf(float(field.pulse_flash)/.18,0,1)*PI)
-		if not reduced_motion:
-			at -= facing*push*3
-			body_scale += push*.035
+	if not gathering and not pulse_rings.is_empty() and pulse_rings[-1].age < .23:
+		var stroke := pulse_rings[-1]
+		facing = stroke.direction
+		if reduced_motion:
+			push = .7
+		else:
+			var age: float = stroke.age
+			var brace := sin(PI*clampf(age/.080,0,1))
+			var extend := sin(PI*clampf((age-.045)/.185,0,1))
+			at += facing*(extend*8-brace*6)
+			body_scale *= 1.0-brace*.11+extend*.07
+			push = extend
 	return {"p":at,"face":facing,"size":body_scale,"push":push}
 
 func _draw_working_bee() -> void:
@@ -544,8 +560,6 @@ func _draw_resource_feedback() -> void:
 	if field.guard_hurt_left > 0:
 		_field_note(model.p+Vector2(0,-98),"被撞开 · 体力 −3",false)
 		return
-	# The swing and its impact get an unobstructed beat before prompts return.
-	if not pulse_rings.is_empty() and pulse_rings[-1].age < .18: return
 	var focus := {}
 	var best := INF
 	var active_count := 0
@@ -568,12 +582,15 @@ func _draw_resource_feedback() -> void:
 			best = distance
 			focus = flower
 	if active_count>0: return
+	# Only idle prompts wait for a recent swing. New flower contact shows immediately.
+	if not pulse_rings.is_empty() and pulse_rings[-1].age < .18: return
 	var target = field.pulse_target(aim_direction)
-	if not focus.is_empty() and (model.harvest_needs_release or target == null or field.flower_guard(focus.id) != target):
-		_draw_nectar_status(focus,true)
-	elif target != null:
+	var can_gather: bool = not focus.is_empty() and int(focus.stock)>0 and field.cargo<field.capacity() and not field.guard_blocks(focus.id)
+	if target != null and (not can_gather or (field.flower_guard(focus.id)==target and not model.harvest_needs_release)):
 		var label: String = "画眉回身 · 振翅" if target.bird and target.state=="recover" else "振翅击"+target.name_text()
 		_field_note(target.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
+	elif not focus.is_empty():
+		_draw_nectar_status(focus,true)
 
 func _action_hint(action: String) -> String:
 	var driver := get_parent()
@@ -634,27 +651,8 @@ func _draw_region_effects() -> void:
 		for i in 5:
 			var ray := Vector2.from_angle(i*TAU/5+.3)
 			draw_line(center+ray*22,center+ray*(25+t*6),Color("ffc196",t),2.5,true)
-	for ring in pulse_rings:
-		var t: float = ring.age/.4
-		var axis: Vector2 = ring.direction
-		var side := axis.orthogonal()
-		var front: Vector2 = ring.p.lerp(ring.to,minf(t/.45,1))
-		var opacity := (1.0-t)*(.45 if ring.empty else .90)
-		for lane in [-1,0,1]:
-			var spread := float(lane)
-			var tip := front+side*spread*8
-			var tail := front-axis*23+side*spread*15
-			var middle := front-axis*12+side*spread*12
-			var stroke := PackedVector2Array([tail,middle+side*1.6,tip,middle-side*1.2])
-			draw_colored_polygon(stroke,Color("fff1c8",opacity))
-	if _guard_recoil > 0:
-		var strength := _guard_recoil/.22
-		var reach := 14.0 if "beat" in model.owned else 9.0
-		for turn in [-.72,0.0,.72]:
-			var ray := _struck_direction.rotated(turn)
-			var foot := _struck_at+ray*(10+(1-strength)*reach)
-			var shard := PackedVector2Array([foot-ray.orthogonal()*2,foot+ray*(5+strength*reach),foot+ray.orthogonal()*2])
-			draw_colored_polygon(shard,Color("ffd898",strength))
+	for stroke in pulse_rings:
+		_draw_wing_stroke(stroke)
 	var pose := _field_bee_pose()
 	var pocket := _bag_position(pose.p,pose.face,pose.size)
 	for mote in nectar_motes:
@@ -681,6 +679,54 @@ func _draw_region_effects() -> void:
 			var tone: Color = mote.color
 			tone.a = (1-t)*.65
 			_ellipse(at,Vector2(2.7,1.4),tone)
+
+# The curved rim is widest at its crest and closes to a fine tip at each end.
+func _draw_wing_stroke(stroke: Dictionary) -> void:
+	var origin: Vector2 = stroke.p
+	var target: Vector2 = stroke.to
+	var axis := origin.direction_to(target)
+	if axis.is_zero_approx(): axis = stroke.direction
+	var side := axis.orthogonal()
+	var power := clampi(stroke.power,1,3)
+	var age: float = stroke.age
+	var travel := .48 if reduced_motion else smoothstep(.018,.165,age)
+	var fade := 1.0-smoothstep(.17,.38,age)
+	var start := origin + axis*minf(20,origin.distance_to(target))
+	var crest := start.lerp(target,travel)
+	var arc_size := (21.0+travel*10+power*4)*(.85 if stroke.empty else 1.0)
+	var depth := arc_size*.53
+	var width := 4.5+power*2
+	var rim := PackedVector2Array()
+	for i in 13:
+		var u := (i-6)/6.0
+		rim.append(crest + side*(u*arc_size) - axis*(u*u*depth))
+	var paint := rim.duplicate()
+	for i in range(11,0,-1):
+		var u := (i-6)/6.0
+		paint.append(rim[i]-axis*(1.0-u*u)*width)
+	var ink := Color("775b43",fade*(.65 if stroke.empty else .93))
+	draw_colored_polygon(paint,Color("e8cb91",fade*(.75 if stroke.empty else .96)))
+	draw_polyline(rim,ink,2.5,true)
+	var highlight := PackedVector2Array()
+	for i in range(2,10): highlight.append(rim[i]-axis*2)
+	draw_polyline(highlight,Color("fff4d2",fade),2.6 if power==1 else 4.0,true)
+	if power>1:
+		var inner := PackedVector2Array()
+		for i in range(4,12): inner.append(rim[i]-axis*(width+4))
+		draw_polyline(inner,Color("dca967",fade*.9),2.8,true)
+
+	if stroke.damage <= 0 or age > .32: return
+	var bloom := 1.0 if reduced_motion else smoothstep(.025,.17,age)
+	var opacity := (1.0-smoothstep(.17,.32,age))*bloom
+	var count := 3+mini(stroke.damage,3)
+	for i in count:
+		var ray := axis.rotated(lerpf(-1.35,1.35,float(i)/(count-1)))
+		var along := (15+4*(i%2))*bloom
+		var foot := target + ray*along
+		var tip := foot + ray*(5+3*(i%2)+power)
+		draw_line(foot,tip,Color("805b3b",opacity),4.6,true)
+		draw_line(foot,tip,Color("ffda8c" if stroke.counter else "f9e4ad",opacity),2.8,true)
+		draw_circle(tip+ray*4,2.2,Color("ffeab7",opacity),true,-1,true)
 
 func pickup_label_layout() -> Array[Rect2]:
 	var result: Array[Rect2] = []

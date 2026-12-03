@@ -97,9 +97,14 @@ func advance(field, previous: Vector2, landed: Vector2, dt: float, immune_at_sta
 func hit(field, aim: Vector2, power: int) -> void:
 	if hp <= 0: return
 	var at := position()
-	var damage := power + (1 if bird and state=="recover" else 0)
-	hp = maxi(0,hp-damage)
-	field.guard_event("guard_hit",self,at)
+	var counter := bird and state=="recover"
+	var damage := mini(hp, power + (1 if counter else 0))
+	hp -= damage
+	var event: Dictionary = field.guard_event("guard_hit",self,at)
+	event.power = power
+	event.damage = damage
+	event.counter = counter
+	event.guard_slot = slot
 	if hp>0:
 		if state=="perch": warn(field)
 		field.last_action = "振翅击中"+name_text()

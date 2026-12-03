@@ -50,7 +50,11 @@ func update_sound_context() -> void:
 func sound_for_event(event: Dictionary) -> String:
 	match event.kind:
 		"depart": return "depart_wind"
-		"pulse", "pulse_empty": return "pulse"
+		"pulse_empty": return "pulse_empty"
+		"pulse":
+			if not event.get("guard_hit",false): return "pulse_empty"
+			var stroke := "pulse_strong" if int(event.get("power",1)) > 1 else "pulse"
+			return stroke + "_counter" if event.get("counter",false) else stroke
 		"guard_contact": return "hurt"
 		"material": return event.type
 		"rescue": return "recover"

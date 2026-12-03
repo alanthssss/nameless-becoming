@@ -166,9 +166,10 @@ func guard_contact(guard: Guard) -> void:
 	guard_event("guard_contact",guard,guard.position())
 	last_action = "被"+guard.name_text()+"撞开，体力 −3"
 
-func guard_event(kind: String, guard: Guard, at: Vector2) -> void:
+func guard_event(kind: String, guard: Guard, at: Vector2) -> Dictionary:
 	_event(kind,guard.flower)
 	events[-1].world_target = at
+	return events[-1]
 
 func _after_movement(previous: Vector2, dt: float) -> void:
 	var immune := _guard_protection
@@ -268,11 +269,14 @@ func pulse_target(aim: Vector2) -> Guard:
 func _pulse(aim: Vector2) -> void:
 	if pulse_left>0 or energy<=2: return
 	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
+	var power := 2 if "beat" in stats.owned else 1
 	var selected := pulse_target(aim)
 	if selected==null:
 		if not _beat_shown:
 			_event("pulse_empty",-1)
 			events[-1].direction = direction
+			events[-1].power = power
+			events[-1].world_target = _empty_pulse_end(direction)
 			_beat_shown = true
 		return
 	_beat_shown = true
@@ -280,7 +284,17 @@ func _pulse(aim: Vector2) -> void:
 	energy -= 2
 	pulse_left = 0.55
 	pulse_flash = 0.18
-	selected.hit(self,direction,2 if "beat" in stats.owned else 1)
+	selected.hit(self,direction,power)
+
+func _empty_pulse_end(direction: Vector2) -> Vector2:
+	var extent: float = stats.pulse_radius()
+	var steps := ceili(extent / 8.0)
+	var end := p
+	for i in range(1, steps + 1):
+		var point := p + direction * (extent * i / steps)
+		if not Layout.walkable(layout, point, 0.0): break
+		end = point
+	return end
 
 func take_material(slot: int, at: Vector2) -> void:
 	var item := materials[slot]

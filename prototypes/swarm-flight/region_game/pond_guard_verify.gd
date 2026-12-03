@@ -31,6 +31,7 @@ func _initialize() -> void:
 	guard_contact()
 	close_pass()
 	for region in ["pond","violet"]: material_trip(region)
+	wind_reach()
 	other_routes()
 	exclusive_inputs()
 	legacy_pending_reward()
@@ -103,6 +104,8 @@ func material_trip(region: String) -> void:
 	check(guard.hp==hp,"backward attack misses")
 	field.step(DT,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
 	check(guard.hp==hp-1,"ordinary hit removes one segment")
+	var first: Dictionary = field.events.filter(func(e): return e.kind=="guard_hit").back()
+	check(first.guard_slot==guard.slot and first.power==1 and first.damage==1 and not first.counter,"ordinary impact identifies exact victim and damage")
 	field.step(DT,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
 	check(guard.hp==hp-1,"no damage during cooldown")
 	var clone = Field.new()
@@ -114,6 +117,8 @@ func material_trip(region: String) -> void:
 		field.p = guard.position()+Vector2(0,55)
 		field.step(DT,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
 		check(guard.hp==1,"catch a recovering bird for two segments")
+		var counter: Dictionary = field.events.filter(func(e): return e.kind=="guard_hit").back()
+		check(counter.counter and counter.power==1 and counter.damage==2,"recovery bonus is distinct from wing power")
 	field.cargo = field.capacity()
 	while guard.hp>0:
 		while field.pulse_left>.00001: advance(field,1)
@@ -133,6 +138,32 @@ func material_trip(region: String) -> void:
 	new_trip.p = other.position()+Vector2(-80,0)
 	new_trip.step(DT,Vector2.ZERO,false,false,true,new_trip.p.direction_to(other.position()))
 	check(other.hp==hp-2,"purchased beat changes combat in this region")
+	var attack: Dictionary = new_trip.events.filter(func(e): return e.kind=="guard_hit").back()
+	check(attack.power==2 and attack.damage==2,"strong wing produces one sourced two-pip impact")
+	other.hp=1
+	other.hit(new_trip,Vector2.RIGHT,2)
+	attack = new_trip.events.filter(func(e): return e.kind=="guard_hit").back()
+	check(attack.power==2 and attack.damage==1,"strong finishing stroke only reports the remaining pip")
+
+
+func wind_reach() -> void:
+	var f = fresh()
+	f.p = f.layout.nodes[1].p
+	var aim := Vector2.RIGHT
+	for skill in ["base","reach"]:
+		if skill=="reach": f.stats.owned.append(skill)
+		f.step(DT,Vector2.ZERO,false)
+		f.step(DT,Vector2.ZERO,false,false,true,aim)
+		var misses: Array = f.events.filter(func(e): return e.kind=="pulse_empty")
+		check(not misses.is_empty(),"one air stroke is observable")
+		if misses.is_empty(): return
+		var span: float = f.p.distance_to(misses.back().world_target)
+		check(is_equal_approx(span,f.stats.pulse_radius()),"open wind reaches its actual radius "+skill)
+	var edge: Vector2 = f.layout.nodes[0].p
+	while f.Layout.walkable(f.layout,edge+Vector2.LEFT*4,0): edge.x-=4
+	f.p = edge
+	var end: Vector2 = f._empty_pulse_end(Vector2.LEFT)
+	check(f.clear_line(edge,end) and edge.distance_to(end)<8,"wind stops at the shore boundary")
 
 func other_routes() -> void:
 	for region in ["pond","violet"]:

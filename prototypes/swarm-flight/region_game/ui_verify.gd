@@ -306,7 +306,10 @@ func check_guard_reward(kind: String) -> void:
 		game.model.step(.05,Vector2.ZERO,false,false,true,field.p.direction_to(g.position()))
 	check(game.model.materials[kind]==before+1 and source.taken and not source.dropped,"last hit awards the material before the next UI frame")
 	await frames(2)
-	check(cues.has("pulse") and cues.count(kind)==1,"one strike and one regional material sound")
+	var strike_cue := "pulse_strong" if "beat" in field.stats.owned else "pulse"
+	check((cues.has(strike_cue) or cues.has(strike_cue+"_counter")) and cues.count(kind)==1,"strike strength and one distinct regional award sound")
+	var ring: Dictionary = game.world.pulse_rings.back()
+	check(ring.guard_slot==g.slot and ring.damage>0 and ring.power==(2 if "beat" in field.stats.owned else 1),"rendered strike carries the contact and purchased wing power")
 	var name_: String=game.ui.notes.PICKUP_NAMES[kind]
 	check(game.world.harvest_texts.back().text==name_+" +1" and game.ui.field_hud.pickup_bursts.back().units==[kind],"world and wallet show the same reward")
 	field.p=field.layout.nodes[0].p
