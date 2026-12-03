@@ -160,15 +160,21 @@ func run() -> void:
 	field.cargo=field.capacity()-2
 	game.model.cargo.blue=field.cargo
 	for i in [0,3]:
-		field.flowers[i].p=field.p+Vector2(-16 if i==0 else 16,2)
+		field.flowers[i].p=field.p+Vector2(-58 if i==0 else 58,2)
 		field.flowers[i].phase="ripe"
 		field.flowers[i].phase_time=0.0
 		field.flowers[i].stock=1
-		field.flowers[i].progress=.99
+		field.flowers[i].progress=.35
 	game.model._sync_field()
 	key(KEY_E,true)
-	await frames(5)
+	await frames(10)
+	capture("twin-contact")
+	for tick in 100:
+		if field.cargo==field.capacity(): break
+		await process_frame
 	key(KEY_E,false)
+	await frames(4)
+	capture("twin-harvest")
 	if not check(game.model.cargo_total()==game.model.capacity() and game.world.nectar_motes.size()==2,"two simultaneous picks fill two slots and render two drops"): return
 	if not check(game.world._full_glow>0,"full bag signals the return direction"): return
 	var mat: Dictionary=field.materials[0]
@@ -181,12 +187,11 @@ func run() -> void:
 		key(KEY_Q,true)
 		await frames(2)
 		key(KEY_Q,false)
-		await frames(34)
 		if guard.hp==0: break
-	if not check(mat.dropped and game.model.materials.fiber==fiber_before,"wing scales fall before credit while nectar bag is full"): return
-	if not await fly(mat.p): return
-	await frames(4)
-	if not check(game.model.materials.fiber==fiber_before+1,"fiber pickup still works at full nectar capacity"): return
+		await frames(34)
+	if not check(mat.taken and not mat.dropped and game.model.materials.fiber==fiber_before+1,"defeat credits a scale immediately at full nectar capacity"): return
+	await frames(5)
+	capture("guard-reward")
 	var full_count:=0
 	for event in game.event_log:
 		if event.kind=="full": full_count+=1

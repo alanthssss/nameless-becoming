@@ -17,11 +17,7 @@ func earn_material(model) -> void:
 	while guard.hp>0:
 		field.p=guard.position()+Vector2(-75,0)
 		model.step(.05,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
-	check(model.materials[kind]==before and field.materials[2].dropped,"win releases physical reward")
-	for i in 8: model.step(.05,Vector2.ZERO,false,false)
-	field.p=field.materials[2].p
-	model.step(.05,Vector2.ZERO,false,false)
-	check(model.materials[kind]==before+1,"regional pickup credits once")
+	check(model.materials[kind]==before+1 and field.materials[2].taken and not field.materials[2].dropped,"final hit credits regional inventory at attack distance")
 	field.p=field.layout.nodes[0].p
 	check(model.transition_to("hub"),"return with the reward")
 
