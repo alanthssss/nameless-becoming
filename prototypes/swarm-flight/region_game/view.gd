@@ -73,6 +73,7 @@ var _life_motes: Array[Dictionary] = []
 var _struck_at := Vector2.ZERO
 var _full_glow := 0.0
 var _guard_recoil := 0.0
+var _struck_direction := Vector2.RIGHT
 var prompt_surface := StyleBoxFlat.new()
 var prompt_screen := Rect2()
 var _field_note_bounds: Array[Rect2] = []
@@ -116,6 +117,7 @@ func nectar_event(event: Dictionary) -> void:
 	if kind == "pulse" and event.get("guard_hit",false):
 		_guard_recoil = .22
 		_struck_at = event.to
+		_struck_direction = event.direction
 	var item: Dictionary = {}
 	var id := int(event.get("id", event.get("amount", -1)))
 	var material := kind.begins_with("material_")
@@ -273,9 +275,6 @@ func _draw() -> void:
 			var foot := _resource_root(flower)
 			_ground_shadow(foot+Vector2(4,1),Vector2(20,5),.23)
 			actors.append({"kind":"flower","y":_flower_depth(flower),"data":flower})
-	for item in model.field.materials:
-		if not bool(item.get("enabled",true)): continue
-		if item.dropped and _visible(item.p): actors.append({"kind":"material_drop","y":item.p.y+6,"data":item})
 	var entry: Vector2 = model.field.layout.nodes[0].p
 	actors.append({"kind":"entry","y":entry.y+SIGN_FOOT.y,"p":entry})
 	var field = model.field
@@ -294,7 +293,6 @@ func _draw() -> void:
 	for actor in actors:
 		match actor.kind:
 			"flower": _draw_living_flower(actor.data)
-			"material_drop": _draw_material_drop(actor.data)
 			"entry": _draw_entry(actor.p)
 			"guard": _draw_guard(actor.data)
 			"player":
@@ -412,7 +410,9 @@ func _resource_root(flower: Dictionary) -> Vector2:
 	return flower.p+Vector2(float(id%3-1)*4,29+float((id*7)%6)*3.8+(5.0 if area_key=="meadow" else 0.0))
 
 func _flower_contact(flower: Dictionary) -> bool:
-	return collecting and model.field.guard_hurt_left <= 0 and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id))
+	return (collecting and not model.harvest_needs_release and model.field.pulse_flash <= 0
+		and model.field.guard_hurt_left <= 0 and model.field.cargo < model.field.capacity()
+		and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id)))
 
 func _flower_depth(flower: Dictionary) -> float:
 	var ground := _resource_root(flower).y
@@ -495,14 +495,6 @@ func _draw_living_flower(flower: Dictionary) -> void:
 		var fall := fposmod(clock*.65+float(flower.id)*.21,1.0)
 		_ellipse(at+Vector2(18+sin(fall*PI)*9,fall*43),Vector2(3,1.5),Color(.74,.59,.37,(1-fall)*.65))
 
-func _draw_material_drop(item: Dictionary) -> void:
-	var at: Vector2 = item.p
-	if not reduced_motion: at.y -= 3.0*sin(float(item.phase_time)*4)
-	_ground_shadow(item.p+Vector2(0,9),Vector2(13,4),.18)
-	CreatureArt.draw_material(self,"fiber" if area_key=="pond" else "resin",at,34)
-	if FieldLife.phase_ratio(item)>.68:
-		draw_arc(at,18,-PI*.5,-PI*.5+TAU*(1.0-FieldLife.phase_ratio(item)),28,Color("e3c383"),2,true)
-
 func _draw_entry(at: Vector2) -> void:
 	var foot := at+SIGN_FOOT
 	var span := FIELD_SIGN.get_size()*(81.0/FIELD_SIGN.get_height())
@@ -552,11 +544,8 @@ func _draw_resource_feedback() -> void:
 	if field.guard_hurt_left > 0:
 		_field_note(model.p+Vector2(0,-98),"被撞开 · 体力 −3",false)
 		return
-	for item in field.materials:
-		if item.dropped and model.p.distance_to(item.p)<=field.stats.pulse_radius():
-			var title := "飞近接蚊翅鳞" if area_key=="pond" else "飞近接画眉羽"
-			_field_note(item.p+Vector2(0,-36),title+" · 将散" if FieldLife.phase_ratio(item)>.70 else title,true)
-			return
+	# The swing and its impact get an unobstructed beat before prompts return.
+	if not pulse_rings.is_empty() and pulse_rings[-1].age < .18: return
 	var focus := {}
 	var best := INF
 	var active_count := 0
@@ -579,13 +568,12 @@ func _draw_resource_feedback() -> void:
 			best = distance
 			focus = flower
 	if active_count>0: return
-	for guard in field.guards:
-		if field.in_pulse_range(guard):
-			var label: String = "画眉回身 · 振翅" if guard.bird and guard.state=="recover" else "瞄准"+guard.name_text()+"振翅"
-			_field_note(guard.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
-			return
-	if not focus.is_empty():
+	var target = field.pulse_target(aim_direction)
+	if not focus.is_empty() and (model.harvest_needs_release or target == null or field.flower_guard(focus.id) != target):
 		_draw_nectar_status(focus,true)
+	elif target != null:
+		var label: String = "画眉回身 · 振翅" if target.bird and target.state=="recover" else "振翅击"+target.name_text()
+		_field_note(target.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
 
 func _action_hint(action: String) -> String:
 	var driver := get_parent()
@@ -598,6 +586,8 @@ func _nectar_caption(flower: Dictionary) -> String:
 	if flower.phase == "bud": return "花苞渐开"
 	if flower.has("nectar_wait"): return "补蜜中" if flower.phase=="ripe" else "将谢 · 补蜜中"
 	if model.field.cargo >= model.field.capacity(): return "蜜囊已满"
+	if model.harvest_needs_release: return "松开再按住 %s" % _action_hint("interact")
+	if model.field.guard_blocks(flower.id): return "守花者掠过中"
 	return ("按住 %s  采蜜" if flower.phase == "ripe" else "花将谢 · 按住 %s  采蜜") % _action_hint("interact")
 
 func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
@@ -612,7 +602,7 @@ func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
 	var radius := 16.0
 	var icon := anchor
 	if not cap.is_empty():
-		var can_work: bool = int(flower.stock) > 0 and model.field.cargo < model.field.capacity()
+		var can_work: bool = int(flower.stock) > 0 and model.field.cargo < model.field.capacity() and not model.field.guard_blocks(flower.id)
 		var action := "interact" if cap.contains("按住") else ""
 		var tag := _field_note(anchor, cap, can_work, 42, false, action)
 		icon = Vector2(tag.position.x + 21, tag.get_center().y)
@@ -632,7 +622,10 @@ func _draw_nectar_status(flower: Dictionary, show_caption: bool) -> void:
 	drop.append(drop[0])
 	draw_polyline(drop,cream,1.5,true)
 	if _flower_contact(flower):
-		draw_arc(icon,radius+2.5,-PI/2,-PI/2+TAU*maxf(.01,float(flower.progress)),40,cream,3,true)
+		var centre := _flower_visual_point(flower)
+		var end := -PI*.5 + TAU*maxf(.01,float(flower.progress))
+		draw_arc(centre,17,0,TAU,40,Color("64543d"),2.5,true)
+		draw_arc(centre,17,-PI*.5,end,40,Color("ffe4a7"),3.5,true)
 
 func _draw_region_effects() -> void:
 	if model.field.guard_hurt_left > 0:
@@ -643,11 +636,25 @@ func _draw_region_effects() -> void:
 			draw_line(center+ray*22,center+ray*(25+t*6),Color("ffc196",t),2.5,true)
 	for ring in pulse_rings:
 		var t: float = ring.age/.4
-		var axis: Vector2 = (ring.to-ring.p).normalized()
+		var axis: Vector2 = ring.direction
+		var side := axis.orthogonal()
 		var front: Vector2 = ring.p.lerp(ring.to,minf(t/.45,1))
+		var opacity := (1.0-t)*(.45 if ring.empty else .90)
 		for lane in [-1,0,1]:
-			var side: Vector2 = axis.orthogonal()*float(lane)*10
-			draw_line(front-axis*24+side,front+side*.65,Color(1,.95,.74,(1-t)*(.25 if ring.empty else .75)),2,true)
+			var spread := float(lane)
+			var tip := front+side*spread*8
+			var tail := front-axis*23+side*spread*15
+			var middle := front-axis*12+side*spread*12
+			var stroke := PackedVector2Array([tail,middle+side*1.6,tip,middle-side*1.2])
+			draw_colored_polygon(stroke,Color("fff1c8",opacity))
+	if _guard_recoil > 0:
+		var strength := _guard_recoil/.22
+		var reach := 14.0 if "beat" in model.owned else 9.0
+		for turn in [-.72,0.0,.72]:
+			var ray := _struck_direction.rotated(turn)
+			var foot := _struck_at+ray*(10+(1-strength)*reach)
+			var shard := PackedVector2Array([foot-ray.orthogonal()*2,foot+ray*(5+strength*reach),foot+ray.orthogonal()*2])
+			draw_colored_polygon(shard,Color("ffd898",strength))
 	var pose := _field_bee_pose()
 	var pocket := _bag_position(pose.p,pose.face,pose.size)
 	for mote in nectar_motes:
@@ -766,9 +773,6 @@ func _field_note(at: Vector2, words: String, active: bool, mark_width := 0, scre
 			if model.p.distance_to(guard.position())<=guard.notice()+55:
 				var span := Vector2(106,88) if guard.bird else Vector2(68,65)
 				avoid = avoid.merge(Rect2(guard.position()-span*.55,span))
-		for item in model.field.materials:
-			if item.dropped and model.p.distance_to(item.p)<=model.field.stats.pulse_radius():
-				avoid = avoid.merge(Rect2(item.p-Vector2(20,20),Vector2(40,40)))
 		if box.grow(12).intersects(avoid):
 			box.position.y = maxf(bounds.position.y+5,avoid.position.y-15-extent.y)
 	if screen_space and box.intersects(prompt_screen.grow(7)):

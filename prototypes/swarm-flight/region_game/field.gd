@@ -29,12 +29,14 @@ var guard_hurt_left := 0.0
 var _guard_protection := 0.0
 var supply_rank := 0
 var _beat_shown := false
+var harvest_needs_release := false
 
 func configure(area: String, level: int, seed_value: int = 1) -> void:
 	super.configure(area,level,seed_value)
 	guard_hurt_left = 0
 	_guard_protection = 0
 	_beat_shown = false
+	harvest_needs_release = false
 	layout = RegionalLayout.build(region,false)
 	var original := _seeded_flower_sites(layout,trip_seed)
 	for i in flowers.size():
@@ -250,8 +252,7 @@ func _event(kind: String, id: int) -> void:
 func in_pulse_range(guard: Guard) -> bool:
 	return materials[guard.slot].enabled and guard.hp>0 and p.distance_to(guard.position())<=stats.pulse_radius() and clear_line(p,guard.position())
 
-func _pulse(aim: Vector2) -> void:
-	if pulse_left>0 or energy<=2: return
+func pulse_target(aim: Vector2) -> Guard:
 	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
 	var selected: Guard
 	var shortest := INF
@@ -262,6 +263,12 @@ func _pulse(aim: Vector2) -> void:
 		if distance_sq>shortest or (distance_sq>0.001 and direction.dot(offset.normalized())<0.5): continue
 		selected = guard
 		shortest = distance_sq
+	return selected
+
+func _pulse(aim: Vector2) -> void:
+	if pulse_left>0 or energy<=2: return
+	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
+	var selected := pulse_target(aim)
 	if selected==null:
 		if not _beat_shown:
 			_event("pulse_empty",-1)
@@ -275,21 +282,24 @@ func _pulse(aim: Vector2) -> void:
 	pulse_flash = 0.18
 	selected.hit(self,direction,2 if "beat" in stats.owned else 1)
 
-func release_material(guard: Guard, at: Vector2, aim: Vector2) -> void:
-	var item := materials[guard.slot]
-	item.dropped = true
-	item.phase = "fading"
-	item.phase_time = 0.0
-	item.phase_duration = DROP_SECONDS
-	item.drop_origin = at
-	item.drop_end = Layout.move(layout,at,aim*DROP_DRIFT,5)
-	item.p = at
-	_event("material_dropped",guard.slot)
-	last_action = "画眉飞离，飞近接羽" if guard.bird else "小蚊飞离，飞近接鳞"
+func take_material(slot: int, at: Vector2) -> void:
+	var item := materials[slot]
+	if item.taken: return
+	_clear_material(item)
+	item.taken = true
+	material_count += 1
+	_event("material_picked",slot)
+	events[-1].world_target = at
+	last_action = "画眉羽 +1" if region == "violet" else "蚊翅鳞 +1"
 
 func step(delta: float, motion: Vector2, collect: bool, space_held := false, pulse := false, aim := Vector2.ZERO, entry_pressed := false) -> void:
 	if not pulse: _beat_shown = false
-	super.step(delta,motion,collect,space_held,pulse,aim,entry_pressed)
+	# An attack cancels held gathering on a hit, miss or cooldown. The old
+	# guard-free TileMap study uses its pulse on reeds and keeps its own rules.
+	if not collect or entry_pressed: harvest_needs_release = false
+	if pulse and collect and not guards.is_empty(): harvest_needs_release = true
+	var gather := collect and not harvest_needs_release
+	super.step(delta,motion,gather,space_held,pulse,aim,entry_pressed or collect)
 
 func snapshot() -> Dictionary:
 	var result := super.snapshot()
@@ -387,6 +397,9 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		_guard_protection = data.protection
 	else:
 		_migrate_encounters(data.get("guard",{}))
+	# Older trips could be saved between the finishing hit and physical pickup.
+	for item in materials:
+		if item.dropped: take_material(item.id,item.p)
 	return true
 
 func _migrate_encounters(old: Dictionary) -> void:
@@ -399,7 +412,7 @@ func _migrate_encounters(old: Dictionary) -> void:
 		elif g.slot==GUARD_MATERIAL_ID and old.get("state","") in ["flee","away","return"]:
 			g.hp = 0
 			g.state = "away"
-		# A previously detached reward can still be collected exactly once.
+		# A detached or collected old plant reward consumes the same guard slot.
 		if (item.dropped or item.taken) and g.hp>0:
 			g.hp = 0
 			g.state = "away"

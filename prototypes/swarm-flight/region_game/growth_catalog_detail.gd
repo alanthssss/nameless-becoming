@@ -70,6 +70,9 @@ static func update(ui,id: String) -> bool:
 	if not ui.board.has_method("inspect_data") or ui.board.selected != id: return false
 	var data: Dictionary = ui.board.inspect_data()
 	sync_rank_controls(ui)
+	# These old, unpurchasable previews depended on chasing a world drop.
+	var obsolete_pickup: bool = data.planned and id in ["reed_flick","resin_pull","catch_net","split_seam"]
+	ui.detail_effect.visible = not obsolete_pickup
 	if data.state == "next":
 		ui.detail_effect.add_theme_font_size_override("font_size",19)
 		return false
@@ -77,8 +80,8 @@ static func update(ui,id: String) -> bool:
 	ui.detail_title.text = data.name
 	ui.detail_level.text = "%d / %d" % [ui.board.rank_of(id),data.rank_count]
 	ui.detail_preview.hide()
-	ui.detail_effect.text = data.effect_text
-	ui.detail_effect.tooltip_text = data.feedback
+	ui.detail_effect.text = "" if obsolete_pickup else data.effect_text
+	ui.detail_effect.tooltip_text = "" if obsolete_pickup else data.feedback
 	ui.detail_cost_row.show()
 	for key in ui.detail_costs:
 		var unit: String = "coins" if key == "coin" else key

@@ -32,6 +32,8 @@ func _initialize() -> void:
 	close_pass()
 	for region in ["pond","violet"]: material_trip(region)
 	other_routes()
+	exclusive_inputs()
+	legacy_pending_reward()
 	regional_save()
 	print("Pond guard: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
@@ -112,23 +114,18 @@ func material_trip(region: String) -> void:
 		field.p = guard.position()+Vector2(0,55)
 		field.step(DT,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
 		check(guard.hp==1,"catch a recovering bird for two segments")
+	field.cargo = field.capacity()
 	while guard.hp>0:
 		while field.pulse_left>.00001: advance(field,1)
 		field.p = guard.position()+Vector2(-88,0)
 		field.step(DT,Vector2.ZERO,false,false,true,field.p.direction_to(guard.position()))
-	check(source.dropped and field.material_count==0,"visible reward precedes wallet credit")
-	check(clone.restore(field.snapshot()) and clone.materials[2].p==source.p,"resume drifting reward")
-	advance(clone,8)
-	clone.cargo = clone.capacity()
-	clone.p = clone.materials[2].p
-	advance(clone,1)
-	check(clone.material_count==1 and not clone.materials[2].dropped,"full nectar bag accepts the separate reward")
-	var after = Field.new()
-	check(after.restore(clone.snapshot()) and after.guards[2].hp==0,"defeat and pickup persist")
-	advance(after,30)
-	check(after.material_count==1,"no repeat credit")
-	advance(field,245)
-	check(not source.dropped and field.material_count==0,"missed reward expires")
+	check(field.material_count==1 and source.taken and not source.dropped,"final blow at range credits one regional reward even with full nectar bag")
+	var rewards: Array = field.events.filter(func(e): return e.kind=="material_picked")
+	check(rewards.size()==1 and rewards[0].world_target.is_equal_approx(guard.anchor+guard.flee_from),"one material effect starts at defeated guard")
+	check(not field.events.any(func(e): return e.kind=="material_dropped"),"no pickup object spawned")
+	check(clone.restore(field.snapshot()) and clone.material_count==1 and clone.guards[2].hp==0,"immediate reward survives cold restore")
+	advance(clone,30)
+	check(clone.material_count==1,"no repeat credit after reload")
 	var new_trip=fresh(region)
 	check(new_trip.guards[2].hp==hp,"next visit replenishes encounter")
 	new_trip.stats.owned.append("beat")
@@ -145,12 +142,62 @@ func other_routes() -> void:
 		for i in 50: field.step(DT,Vector2.ZERO,true,false,true)
 		check(field.material_count==0 and not source.dropped,"former plant cannot award material "+region)
 		field.p = field.flowers[0].p
+		advance(field,1,false)
 		advance(field,42,true)
 		check(field.cargo>0 and field.guards[2].hp==field.guards[2].max_hp(),"near flowers can be harvested in peace")
 		var guard=field.guards[2]
 		field.p=guard.position()+Vector2(-90,0)
 		field.step(DT,Vector2.ZERO,false,true,true,field.p.direction_to(guard.position()))
 		check(field.charging and guard.hp==guard.max_hp(),"charge excludes attack")
+
+func exclusive_inputs() -> void:
+	var model = Model.new()
+	check(model.transition_to("pond"),"enter field for ordinary inputs")
+	var f = model.field
+	var flower: Dictionary = f.flowers[0]
+	f.p = flower.p
+	model.step(DT,Vector2.ZERO,true,false)
+	var progress: float = flower.progress
+	check(progress>0 and progress<1 and f.cargo==0,"harvest alone starts a flower without early credit")
+	for tick in 30:
+		model.step(DT,Vector2.ZERO,true,false,true,Vector2.LEFT)
+	check(is_equal_approx(flower.progress,progress) and model.harvesting_ids.is_empty(),"overlapping inputs cannot harvest through an empty swing or cooldown")
+	model.step(DT,Vector2.ZERO,true,false)
+	check(is_equal_approx(flower.progress,progress),"releasing only attack does not restart harvesting")
+	model.step(DT,Vector2.ZERO,false,false)
+	for tick in 40:
+		model.step(DT,Vector2.ZERO,true,false)
+	check(f.cargo==1 and model.cargo.blue==1 and flower.stock==0,"fresh harvest press finishes flower and credits exactly one nectar")
+	var guard = f.guards[2]
+	f.p = guard.position()+Vector2(-70,0)
+	var before: float = f.harvest_seconds
+	for tick in 14:
+		model.step(DT,Vector2.ZERO,true,false,true,f.p.direction_to(guard.position()))
+	check(guard.hp<guard.max_hp() and is_equal_approx(before,f.harvest_seconds),"successful hit and cooldown frames never advance a flower")
+
+func legacy_pending_reward() -> void:
+	var model = Model.new()
+	model.transition_to("pond")
+	var saved: Dictionary = model.to_payload()
+	var state: Dictionary = bytes_to_var(Marshalls.base64_to_raw(saved.field))
+	var guard: Dictionary = state.encounters[2]
+	guard.hp = 0
+	guard.state = "flee"
+	guard.flee_from = Vector2(-38,-28)
+	var item: Dictionary = state.materials[2]
+	item.phase = "fading"
+	item.phase_duration = Field.DROP_SECONDS
+	item.dropped = true
+	item.drop_origin = state.flowers[ID].p+guard.flee_from
+	item.drop_end = item.drop_origin+Vector2(12,0)
+	item.p = item.drop_origin
+	state.population_version = 2
+	saved.field = Marshalls.raw_to_base64(var_to_bytes(state))
+	var loaded = Model.new()
+	check(loaded.restore_payload(saved),"load previous-version airborne scale")
+	check(loaded.materials.fiber==1 and loaded.field.material_count==1 and loaded.field.materials[2].taken,"pending scale credited to wallet and trip")
+	var again = Model.new()
+	check(again.restore_payload(loaded.to_payload()) and again.materials.fiber==1 and again.field.material_count==1,"re-saving settled reward cannot pay twice")
 
 func regional_save() -> void:
 	var model=Model.new()

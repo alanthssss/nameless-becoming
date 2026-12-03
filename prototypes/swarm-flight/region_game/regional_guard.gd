@@ -95,6 +95,7 @@ func advance(field, previous: Vector2, landed: Vector2, dt: float, immune_at_sta
 		state = {"warn":"sweep","sweep":"recover","recover":"perch","flee":"away"}[state]
 
 func hit(field, aim: Vector2, power: int) -> void:
+	if hp <= 0: return
 	var at := position()
 	var damage := power + (1 if bird and state=="recover" else 0)
 	hp = maxi(0,hp-damage)
@@ -108,7 +109,7 @@ func hit(field, aim: Vector2, power: int) -> void:
 	flee_from = at-anchor
 	flee_side = -1 if aim.x<0 else 1
 	field.guard_event("guard_defeated",self,at)
-	field.release_material(self,at,aim)
+	field.take_material(slot,at)
 
 func snapshot() -> Dictionary:
 	return {"state":state,"hp":hp,"time":time,"target":target,"contacted":contacted,"flee_from":flee_from,"flee_side":flee_side}
