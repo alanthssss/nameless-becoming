@@ -295,7 +295,7 @@ func check_twin_pickup() -> void:
 		for j in i:
 			check(not layout[i].intersects(layout[j]), "gain labels at the same corner do not overlap")
 
-func check_guard_pickup(kind: String) -> void:
+func check_guard_reward(kind: String) -> void:
 	var field=game.model.field
 	var g=field.guards[2]
 	var source: Dictionary=field.materials[2]
@@ -304,13 +304,12 @@ func check_guard_pickup(kind: String) -> void:
 	while g.hp>0:
 		field.p=g.position()+Vector2(-85,0)
 		game.model.step(.05,Vector2.ZERO,false,false,true,field.p.direction_to(g.position()))
+	check(game.model.materials[kind]==before+1 and source.taken and not source.dropped,"last hit awards the material before the next UI frame")
 	await frames(2)
-	check(cues.has("pulse") and cues.has("fiber_release"),"fight and release have audible feedback")
-	check(source.dropped and game.model.materials[kind]==before,"physical drop before wallet feedback")
-	for i in 8: game.model.step(.05,Vector2.ZERO,false,false)
-	field.p=source.p
-	await frames(3)
-	check(cues.count(kind)==1 and game.model.materials[kind]==before+1,"one material pickup and sound")
+	var strike_cue := "pulse_strong" if "beat" in field.stats.owned else "pulse"
+	check((cues.has(strike_cue) or cues.has(strike_cue+"_counter")) and cues.count(kind)==1,"strike strength and one distinct regional award sound")
+	var ring: Dictionary = game.world.pulse_rings.back()
+	check(ring.guard_slot==g.slot and ring.damage>0 and ring.power==(2 if "beat" in field.stats.owned else 1),"rendered strike carries the contact and purchased wing power")
 	var name_: String=game.ui.notes.PICKUP_NAMES[kind]
 	check(game.world.harvest_texts.back().text==name_+" +1" and game.ui.field_hud.pickup_bursts.back().units==[kind],"world and wallet show the same reward")
 	field.p=field.layout.nodes[0].p
@@ -462,7 +461,7 @@ func run() -> void:
 	check(game.sound._music[1].stream == game.sound.AUTUMN and game.sound.AUTUMN.loop and game.sound._music[1].playing and not game.sound._flute.playing,"pond starts the looping autumn recording without a flute cue")
 	check(cues.count("depart_wind") == 1 and game.model.trip_index == 1,"one committed departure gives one rush of air")
 	check(game.world.area_key == "pond","world follows region")
-	await check_guard_pickup("fiber")
+	await check_guard_reward("fiber")
 	check(game.persist(),"active field persisted")
 	var before: Dictionary = game.model.to_payload()
 	game.pause_game()
@@ -589,7 +588,7 @@ func run() -> void:
 	await frames(12) # Let a rapid book-to-map transition finish its closing fade.
 	check(game.sound._area == "meadow" and not game.sound._flute.playing and game.sound._music[1].playing, "meadow plays the autumn score with its leaf bed")
 	cues.clear()
-	await check_guard_pickup("resin")
+	await check_guard_reward("resin")
 	check(game.model.field.supply_rank == 1,"purchased abundance reaches the field")
 	game.pause_game()
 	check(game.persist(),"purple midtrip save")

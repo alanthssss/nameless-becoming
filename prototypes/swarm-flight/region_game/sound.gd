@@ -7,7 +7,9 @@ const JOURNAL_MUSIC := preload("res://region_game/music/growth_journal_dizi.ogg"
 const BOOK_DELAY := 0.65
 
 const FOLEY_DURATIONS := {
-	"harvest":0.20, "pulse":0.22, "fiber_release":0.19, "resin_open":0.26,
+	"harvest":0.20, "fiber_release":0.19, "resin_open":0.26,
+	"pulse_empty":0.17, "pulse":0.15, "pulse_strong":0.19,
+	"pulse_counter":0.15, "pulse_strong_counter":0.19,
 	"fiber":0.15, "resin":0.21, "full":0.30, "denied":0.17,
 	"book_open":0.22, "book_close":0.19, "depart_wind":0.38,
 	"shop_open":0.17, "shop_close":0.12,
@@ -155,6 +157,8 @@ func _garden_foley(kind: String, duration: float) -> AudioStreamWAV:
 	var noise := RandomNumberGenerator.new()
 	noise.seed = kind.hash()
 	var soft := 0.0
+	var strong := kind in ["pulse_strong","pulse_strong_counter"]
+	var counter := kind in ["pulse_counter","pulse_strong_counter"]
 	for i in buffer.size():
 		var t := float(i) / RATE
 		var u := t / duration
@@ -164,8 +168,20 @@ func _garden_foley(kind: String, duration: float) -> AudioStreamWAV:
 		match kind:
 			"harvest": # Rounded drop with a brief rising attack.
 				tone = sin(TAU * (850.0 * t - 10.0 * (1.0 - exp(-36.0 * t)))) * exp(-18.0 * t) * 0.30
-			"pulse":
-				tone = (soft * 0.75 + sin(TAU * (145.0 * t + 240.0 * t*t)) * 0.16) * sin(PI * u)
+			"pulse_empty":
+				tone = (soft * 0.38 + sin(TAU * (145.0 * t + 240.0 * t*t)) * 0.06) * sin(PI * u)
+			"pulse", "pulse_strong", "pulse_counter", "pulse_strong_counter":
+				# One wing stroke: air crosses the wing, then its membrane snaps.
+				tone = soft * 0.50 * sin(PI * minf(t / 0.060,1.0))
+				if t >= 0.018:
+					var hit := t - 0.018
+					var body_hz := 215.0 if strong else 315.0
+					var body := sin(TAU * (body_hz * hit + 1.4 * (1.0 - exp(-55.0 * hit))))
+					tone += body * (0.41 if strong else 0.32) * exp(-(32.0 if strong else 55.0) * hit)
+					tone += (white - soft) * 0.45 * exp(-115.0 * hit)
+					if counter:
+						# A soft feather ruffle follows contact during the bird's turn.
+						tone += (white - soft) * 0.20 * sin(PI * clampf((hit - 0.024) / 0.038,0.0,1.0))
 			"fiber_release":
 				tone = (white - soft) * 0.30 * (0.6 + 0.4 * cos(TAU * 23 * t)) * exp(-12.0 * t)
 			"fiber":

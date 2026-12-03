@@ -50,8 +50,11 @@ func update_sound_context() -> void:
 func sound_for_event(event: Dictionary) -> String:
 	match event.kind:
 		"depart": return "depart_wind"
-		"pulse", "pulse_empty": return "pulse"
-		"material_dropped": return "fiber_release"
+		"pulse_empty": return "pulse_empty"
+		"pulse":
+			if not event.get("guard_hit",false): return "pulse_empty"
+			var stroke := "pulse_strong" if int(event.get("power",1)) > 1 else "pulse"
+			return stroke + "_counter" if event.get("counter",false) else stroke
 		"guard_contact": return "hurt"
 		"material": return event.type
 		"rescue": return "recover"
@@ -296,7 +299,7 @@ func pulse_direction() -> Vector2:
 
 func has_material_hint() -> bool:
 	if model.field == null: return false
-	return model.field.guards.any(func(g): return model.field.in_pulse_range(g))
+	return model.field.pulse_target(pulse_direction()) != null
 
 func control_hint(action: String) -> String:
 	return bindings.hint(action,input_device)

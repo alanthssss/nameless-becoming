@@ -14,6 +14,8 @@ var last_trip := {}
 var last_region := "pond"
 var return_requested := false
 var entry_pressed := false
+var harvest_needs_release: bool:
+	get: return field != null and field.harvest_needs_release
 
 func upgrade_defs() -> Array:
 	var definitions: Array = super.upgrade_defs().filter(func(d): return d.id != "shortcut")
@@ -60,6 +62,7 @@ func clear_controls() -> void:
 	super.clear_controls()
 	entry_pressed = false
 	if field != null:
+		field.harvest_needs_release = false
 		field.charge = 0.0
 		field.charging = false
 		field._locked.clear()
@@ -193,12 +196,17 @@ func _translate_event(e: Dictionary) -> void:
 	elif kind == "pulse_empty":
 		emit("pulse_empty",p)
 		events[-1].direction = e.direction
+		events[-1].to = at
+		events[-1].power = e.power
 	elif kind in ["material_hit","guard_hit"]:
 		emit("pulse",p,1)
 		events[-1].direction = face
 		events[-1].to = at
 		if kind == "material_hit": events[-1].source_id = e.id
-		else: events[-1].guard_hit = true
+		else:
+			events[-1].guard_hit = true
+			for key in ["power","damage","counter","guard_slot"]:
+				events[-1][key] = e[key]
 	elif kind not in ["returned","exhausted"]:
 		emit(kind,at,int(e.id))
 
@@ -250,6 +258,10 @@ func restore_payload(data) -> bool:
 		if next_field.cargo != next_profile.cargo_total() or next_field.energy > next_profile.max_energy(): return false
 		if next_field.v.length() > 500.01 or absf(next_field.face.length()-1.0) > 0.001: return false
 		if next_field.charge > 0.32 or next_field.burst_left > 0.32 or (not next_field.charging and next_field.charge != 0): return false
+		# Field.restore settles still-detached old rewards. Reconcile only that
+		# delta with the profile, which already includes all earlier pickups.
+		var material_kind := "fiber" if next_field.region == "pond" else "resin"
+		next_profile.materials[material_kind] += next_field.material_count-decoded.material_count
 		next_field.stats.owned.assign(next_profile.owned+extra)
 	for key in PROFILE_KEYS:
 		if get(key) is Array: get(key).assign(next_profile.get(key))

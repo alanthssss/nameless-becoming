@@ -342,6 +342,10 @@ Alan 指出蜜蜂本来就天天、时时回蜂巢，把“归巢”抬成专有
 
 <a id="production-now"></a>
 
+**2026-12-03 · Honey 0.33.3 皮革试样。** M3 / #322 的 Mac 内部试玩加入四处皮革细节。Alan 下次在庭院掀起成长台图纸、飞到返巢牌旁，再从存档页和花路手册比较压花与素皮的可见程度。沿用振翅与采蜜的试玩目标，成本沿 M4 #211 复核。[实机检查与试玩包](../production/region-greybox-receipt.md#leather-0333)
+
+**2026-12-03 · Honey 0.33.2 振翅与采蜜。** M3 / #322 的内部试玩沿用两种守花生物和已有成长。Alan 下一趟可在同一片花地看命中、收材与采满进袋的时机，并比较利落振翅和双簇采蜜的画面。范围与累计投入沿 M4 #211 复核。[成长前后实机与回执](../production/region-greybox-receipt.md#wing-feel-0332)
+
 **2026-11-30 · Honey 0.33.0 两地守花内部试玩。** M3 / #322 的 Mac 包用小蚊和画眉接替两区植物取材。Alan 的下次试玩关注能否看懂两种出手时机、是否会为一项具体成长选择去哪个花地。Codex 已完成普通键鼠两趟与旧档接续。Windows 真机和 Steam 私有分支仍沿 0.32.7 发行准备检查点；成本沿 M4 #211。[两地规则及开发回执](../production/region-greybox-receipt.md#regional-guards-0330)
 
 **2026-11-27 · Honey 0.32.7 进入 Steam Demo 准备。** Alan 采用现有两区内容，Windows x64 为首批，简体中文界面配中英商店说明，Mac 包独立处理 Developer ID 和公证。沿 M3/[#322](https://github.com/alanthssss/nameless-becoming/issues/322)，下一检查点为在 Alan 的 Windows 电脑上完成一趟采售与冷启动，再以真实 Demo AppID 在 Steam 私有分支安装、更新和读回旧档。Codex 负责本地构建和资料，Alan 负责发行账号与实机。公开日期待后台审核。成本沿 [#211](https://github.com/alanthssss/nameless-becoming/issues/211)。[发行交接与商店材料](../release/nectar-demo-steam-macos.md#steam-readiness-032)

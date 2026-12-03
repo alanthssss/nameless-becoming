@@ -50,7 +50,7 @@ func _build_menu() -> void:
 	menu_slots = page.button("选择存档",Rect2(257,270,170,115),driver.open_slots,19,"files",66)
 	menu_restart = page.button("新的一轮",Rect2(53,386,170,115),ask_restart,19,"reel",66)
 	menu_quit = page.button("",Rect2(257,386,170,115),driver.quit_game,19,"gate",66)
-	menu_footer = page.label("Demo "+("0.33.0" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
+	menu_footer = page.label("Demo "+("0.33.3" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
 	menu_key = page.label("",Rect2(270,514,150,28),16,HORIZONTAL_ALIGNMENT_RIGHT)
 	if driver.slots_enabled: _build_slots()
 	var medal := _plate("complete")
@@ -140,8 +140,8 @@ func _refresh_regions() -> void:
 	meadow_button.disabled = locked
 	map_locked.visible = home and locked
 	home_button.visible = not home
-	pond_info.text = "蓝花蜜　·　每份 1 金币\n击退守花小蚊，飞近接蚊翅鳞。"
-	meadow_info.text = "紫花蜜　·　每份 3 金币\n"+("在成长手册解锁这条花路。" if locked else "等画眉掠过花心，回身时振翅取羽。") if home else "花蜜与材料随身带回。"
+	pond_info.text = "蓝花蜜　·　每份 1 金币\n振翅击退小蚊，蚊翅鳞入袋。"
+	meadow_info.text = "紫花蜜　·　每份 3 金币\n"+("在成长手册解锁这条花路。" if locked else "回身时振翅，击退画眉得羽。") if home else "花蜜与材料随身带回。"
 
 func _build_journal() -> void:
 	var page := _plate("guide")

@@ -62,13 +62,13 @@ func transition_focus() -> Vector2:
 
 func _reword(node: Node) -> void:
 	if node is Label:
-		node.text = node.text.replace("每花 1 份 · 生物不会攻击。","花心带蜜光时，每朵可采一份。").replace("每花 1 份 · 可收集树脂。","画眉回身时振翅，跟上飘落的羽毛。")
-		node.text = node.text.replace("振翅驱离小飞虫，拾取纤维。","侧飞躲过小蚊，振翅击退后接鳞。")
+		node.text = node.text.replace("每花 1 份 · 生物不会攻击。","花心带蜜光时，每朵可采一份。").replace("每花 1 份 · 可收集树脂。","回身时振翅，击退画眉得羽。")
+		node.text = node.text.replace("振翅驱离小飞虫，拾取纤维。","侧飞躲过小蚊，振翅击退得鳞。")
 		node.text = node.text.replace("从灯球返回","从入口木牌返回")
 		node.text = node.text.replace("花蜜在野外 18 秒后恢复","花蜜采走后会慢慢补回，花朵继续自己的花期")
 		node.text = node.text.replace("细雨增加消耗，叶棚下可避雨。","画眉掠过花心后会收翅回身。")
 		node.text = node.text.replace(" · F 使用近道","")
-		node.text = node.text.replace("0.27.0","0.33.0" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
+		node.text = node.text.replace("0.27.0","0.33.3" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
 		node.text = node.text.replace("纤维","蚊翅鳞").replace("树脂","画眉羽")
 	for child in node.get_children(): _reword(child)
 
@@ -253,8 +253,8 @@ func controls_input(event: InputEvent) -> bool:
 func _refresh_journal_hints() -> void:
 	var collect: String = driver.control_hint("interact")
 	var pulse: String = driver.control_hint("pulse")
-	journal_controls.text = ("靠近紫花，按住 %s。" if journal_meadow else "花心发亮时，按住 %s。") % collect
-	journal_material_hint.text = ("画眉掠过花心，回身时 %s 振翅，飞近接羽。" if journal_meadow else "侧飞躲开直扑，%s 振翅击退小蚊，飞近接鳞。") % pulse
+	journal_controls.text = ("靠近紫花，按住 %s 采满一圈。" if journal_meadow else "靠近亮花心，按住 %s 采满一圈。") % collect
+	journal_material_hint.text = ("画眉回身时按 %s 振翅。击退后，画眉羽直接入袋。" if journal_meadow else "侧飞躲扑，按 %s 振翅。击退后，蚊翅鳞直接入袋。") % pulse
 
 func _journal_return_text() -> String:
 	return "从入口木牌返程。续航耗尽会损失一半花蜜，材料、金币与成长保留。"
