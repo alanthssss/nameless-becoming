@@ -3,6 +3,7 @@ extends RefCounted
 const GOODS: Texture2D = preload("res://art/honey-steelyard-goods.webp")
 const POND_SHEET: Texture2D = preload("res://art/honey-flight-sheet-pond.webp")
 const MEADOW_SHEET: Texture2D = preload("res://art/honey-flight-sheet-meadow.webp")
+const LEATHER_LINER: Texture2D = preload("res://art/honey-flight-sheet-liner.webp")
 const PIVOT := Vector2(280, 434)
 const PAN_ARM := -33.0
 const SHEET_FRAME := Rect2(640, 347, 280, 127)
@@ -90,6 +91,7 @@ static func steelyard(v: Node2D, t: float, entering: bool) -> void:
 		preload("res://region_game/creature_art.gd").draw_material(v,"wing_scale",at,24)
 
 static func sheet(v: Node2D, meadow: bool, t: float) -> void:
+	v.draw_texture_rect(LEATHER_LINER, Rect2(639, 354, 288, 124), false)
 	var texture := MEADOW_SHEET if meadow else POND_SHEET
 	if t <= 0:
 		v.draw_texture_rect(texture,SHEET_FRAME,false)

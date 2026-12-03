@@ -157,6 +157,11 @@ function journal(meadow,expanded){
   })
   // Field lens with a small handle; the visible cut is an actual region painting.
   b+=p('M302 360 L366 399 Q376 406 368 417 Q362 426 350 420 L288 378Z','url(#brass)','#937344',2)
+  // A plain leather sleeve covers the middle of the brass grip on both leaves.
+  b+='<defs><linearGradient id="lens-grip" x2="0" y2="1"><stop stop-color="#895638"/><stop offset=".32" stop-color="#ab7752"/><stop offset=".78" stop-color="#875b3e"/><stop offset="1" stop-color="#654532"/></linearGradient></defs>'
+  b+='<g transform="translate(295 369) rotate(32)">'+
+    p('M23 -11.5 Q46 -12 68 -11.5 Q70 -10 70 -7 V8 Q70 11 68 11.7 Q45 12.4 23 11.7 Q21 11 21 8 V-7 Q21 -10 23 -11.5Z','url(#lens-grip)','#715038',1.1)+
+    p('M25 -9 Q47 -10 66 -9','none','#bd9069',1)+'</g>'
   b+=oval(244,301,112,91,'url(#brass)','#a38355',2)+oval(244,301,104,83,'#f6e5be','#947442',1)
   b+='<clipPath id="lens-window">'+oval(244,301,99,78,'white')+'</clipPath><g clip-path="url(#lens-window)">'+img(meadow?'collection-meadow.webp':'collection-pond.webp',145,222,198,158,'xMidYMid slice',620)+'</g>'
   b+=p('M154 283 Q166 247 204 235','none','#fff1cf',1.9)
@@ -165,7 +170,7 @@ function journal(meadow,expanded){
   b+=p('M508 125 Q585 118 601 144 M504 347 Q527 368 562 368','none','#c9ad7c',1)
   b+=img(meadow?'collection-violet-bloom.webp':'collection-blue-bloom.webp',492,128,114,110,'xMidYMid meet',250)
   b+=thread('M585 207 Q611 211 619 190','#b49a63',1.1)+rivet(616,192,2.4)
-  b+=head(x,173,meadow?'紫花蜜':'蓝花蜜',26)+t(x,203,meadow?'靠近紫花，按住 E。':'花心发亮时，按住 E。',17)+t(x,229,meadow?'每份 3 金币':'每份 1 金币',17,'#795b31')
+  b+=head(x,173,meadow?'紫花蜜':'蓝花蜜',26)+t(x,203,meadow?'靠近紫花，按住 E。':'花心发亮时，按住 E。',17)+t(x,250,meadow?'每份 3 金币':'每份 1 金币',17,'#795b31')
   b+=img(meadow?'collection-resin-source.webp':'collection-fiber-source.webp',494,251,111,116,'xMidYMid meet',250)
   b+=p('M525 318 l26 8 -3 8 -26 -9Z','#d4bc87','#bfa270',.7)
   b+=thread('M576 327 Q607 336 619 317','#b49a63',1.1)+rivet(617,319,2.4)
