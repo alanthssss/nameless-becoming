@@ -25,6 +25,7 @@ var slots_return := "title"
 var ink_profile_id := 0
 const SHOP_ENTRY_SECONDS := 1.12
 const TREE_ENTRY_SECONDS := 0.95
+const SEAL_SECONDS := 0.75
 
 
 func new_model(): return RegionalModel.new()
@@ -205,14 +206,17 @@ func quit_game() -> void:
 func read_progress(path: String) -> Dictionary:
 	var model_copy = new_model()
 	var payload := Save.read_payload(path,model_copy)
-	if model_copy.field != null and model_copy.field.region == "pond" and not payload.is_empty():
+	var backup_tag := ".v2-" if payload.get("version",0) == 2 else ""
+	if model_copy.field != null and model_copy.field.region == "pond":
 		var previous: Dictionary = bytes_to_var(Marshalls.base64_to_raw(payload.field))
 		if previous.get("space_version",1) < RegionalModel.Field.POND_SPACE_VERSION:
-			var raw := FileAccess.get_file_as_bytes(path)
-			var source := raw.get_string_from_utf8()
-			var backup := path+".pond-"+source.sha256_text()+".bak"
-			if JSON.parse_string(source) != payload or not Migration.backup_original(backup,raw).is_empty():
-				return {"ok":false,"payload":{},"blocked":true}
+			backup_tag = ".pond-"
+	if not backup_tag.is_empty():
+		var raw := FileAccess.get_file_as_bytes(path)
+		var source := raw.get_string_from_utf8()
+		var backup := path+backup_tag+source.sha256_text()+".bak"
+		if JSON.parse_string(source) != payload or not Migration.backup_original(backup,raw).is_empty():
+			return {"ok":false,"payload":{},"blocked":true}
 	return {"ok":not payload.is_empty(),"payload":payload,"blocked":FileAccess.file_exists(path) and payload.is_empty()}
 
 func _load_world() -> void:
@@ -245,7 +249,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if mode == "station_entry":
 		world.presentation_active = true
-		var duration := SHOP_ENTRY_SECONDS if world.station_entry == "shop" else TREE_ENTRY_SECONDS
+		var duration: float = {"shop":SHOP_ENTRY_SECONDS,"tree":TREE_ENTRY_SECONDS,"seal":SEAL_SECONDS}[world.station_entry]
 		world.station_progress = minf(1.0,world.station_progress + minf(delta,0.1) / duration)
 		if world.station_progress >= 1.0: _finish_station_entry()
 	if mode == "play" and model.return_requested:
@@ -254,9 +258,18 @@ func _process(delta: float) -> void:
 
 func use_station() -> bool:
 	var target: String = model.interaction()
-	if target not in ["shop","tree"] or reduced_motion:
-		return super.use_station()
 	if mode != "play": return false
+	if target == "seal":
+		var candidate = new_model()
+		if not candidate.restore_payload(model.to_payload()) or not candidate.seal_jar(): return false
+		if not commit_candidate(candidate): return true
+		if reduced_motion:
+			release_controls()
+			mode = "complete"
+			ui.show_mode(mode)
+			return true
+	elif target not in ["shop","tree"] or reduced_motion:
+		return super.use_station()
 	release_controls()
 	model.v = Vector2.ZERO
 	world.station_entry = target
@@ -270,11 +283,18 @@ func _finish_station_entry() -> void:
 	world.station_entry = ""
 	world.station_progress = 0.0
 	mode = "play"
-	if target == "shop": open_shop()
-	else: open_tree()
+	match target:
+		"shop": open_shop()
+		"tree": open_tree()
+		"seal":
+			mode = "complete"
+			ui.show_mode(mode)
 	update_sound_context()
 
 func _cancel_station_entry() -> void:
+	if world.station_entry == "seal":
+		_finish_station_entry()
+		return
 	world.station_entry = ""
 	world.station_progress = 0.0
 	mode = "play"
@@ -284,7 +304,7 @@ func _cancel_station_entry() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not test_mode and mode == "station_entry":
 		_cancel_station_entry()
-		pause_game()
+		if mode == "play": pause_game()
 
 func _advance_transition(dt: float) -> void:
 	super._advance_transition(dt)

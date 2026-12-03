@@ -1,6 +1,6 @@
 # Honey 与早期游戏原型
 
-**Honey · 当前首作。** 这是一款休闲单机游戏。玩家在池岸取蜜、接绒、与占花生物争出手的空档，再花收获改变下一趟的飞法。开发期间仅 Alan 可自行体验，本轮按规则与模型核验，Demo 上线后收集玩家反馈。四季、二十四节气和冬季专属玩法留作可能的后作方向。0.32 的池岸接绒和紫花地取脂已有实机回执，新交互处于设计阶段。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前执行位置](docs/design/solar-term-campaign-production-spec.md#production-now) · [0.32 实机回执](docs/production/region-greybox-receipt.md#field-ecology-032)
+**Honey · 当前 Mac Demo 0.33.4。** 从庭院为蜂巢备第一罐蜜。在池岸采蓝蜜、振翅取鳞，回蜜铺交售，再选一项改变下一趟飞法的成长。开到紫花地后，入口能先采一朵紫花，深处的画眉能给羽毛。学到双簇可以回池岸陶罐旁一次采两朵。备粮后回庭院亲手封罐，还能继续飞。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前试玩重点](docs/design/solar-term-campaign-production-spec.md#production-now) · [首罐实机与 Mac 包](docs/production/region-greybox-receipt.md#first-jar-0334)
 
 **2026-11-23 · 采集花园 0.31.0。** 池岸与紫花地已按庭院画风重绘，可从原本的庭院灯球出发。池岸沿水光与芦穗找到材料湾，紫花地穿过树根拱口取树脂。[两版同机位实机对照](docs/production/evidence/collection-fields-031/comparison.jpg) · [Mac 试玩与验证](docs/production/region-greybox-receipt.md#painted-fields-031)。
 

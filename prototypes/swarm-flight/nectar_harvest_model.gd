@@ -54,6 +54,7 @@ var owned: Array[String] = []
 var legacy_owned: Array[String] = []
 var events: Array[Dictionary] = []
 var completed := false
+var _seal_in_courtyard: bool
 var trip_index := 0
 var sold_total := 0
 var rose_sold := 0
@@ -62,7 +63,8 @@ var harvesting_ids: Array[String] = []
 var _harvest_locked_ids: Array[String] = []
 var _full_announced := false
 
-func _init() -> void:
+func _init(seal_in_courtyard := false) -> void:
+	_seal_in_courtyard = seal_in_courtyard
 	flowers = flower_layout()
 	creatures = Encounters.layout(0)
 
@@ -165,7 +167,7 @@ func buy(id: String) -> bool:
 	energy = max_energy()
 	emit("buy",HUB_TREE,int(upgrade(id).cost))
 	if id in ["meadow","shortcut"]: emit("unlock",HUB_TREE)
-	if id == "reserve":
+	if id == "reserve" and not _seal_in_courtyard:
 		completed = true
 		emit("complete",HUB_TREE)
 	return true
@@ -456,7 +458,8 @@ func restore_payload(data) -> bool:
 		if id == "meadow" and _growth_count(next_owned) < 3: return false
 		if id == "market" and (not data.visited_meadow or data.rose_sold < 1): return false
 		if id == "reserve" and "twin" not in next_owned and "shortcut" not in next_owned: return false
-	if data.completed != ("reserve" in next_owned): return false
+	if data.completed and "reserve" not in next_owned: return false
+	if not _seal_in_courtyard and "reserve" in next_owned and not data.completed: return false
 	if data.visited_meadow and "meadow" not in next_owned: return false
 	if (int(data.cargo.rose) > 0 or data.rose_sold > 0) and not data.visited_meadow: return false
 	if "reserve" in next_owned and (not data.visited_meadow or data.rose_sold < 6): return false

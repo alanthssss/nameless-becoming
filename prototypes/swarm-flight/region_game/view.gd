@@ -3,6 +3,7 @@ extends "res://nectar_harvest_view.gd"
 ## field coast. Leaf tips, reflections and dappled light move within their
 ## original paint. Roots, shores, interaction points and buildings stay fixed.
 const CreatureArt = preload("res://region_game/creature_art.gd")
+const JAR_SEAL: Texture2D = preload("res://art/honey-menu-seal.webp")
 const CourtyardStations = preload("res://region_game/courtyard_stations.gd")
 const COURTYARD_PLATE: Texture2D = preload("res://art/honey-inner-courtyard.webp")
 const BasinVisitor = preload("res://region_game/basin_visitor.gd")
@@ -373,14 +374,7 @@ func _draw_hub() -> void:
 	var jars := mini(6,floori(float(model.sold_total)/6))
 	for i in jars:
 		CourtyardStations.goods(self,CourtyardStations.JAR,Vector2(212+i*29,354),.62)
-	if model.completed:
-		var reserve := Vector2(503,500)
-		_ground_shadow(reserve,Vector2(39,8),.20)
-		for i in 3:
-			var foot := reserve+Vector2((i-1)*24,abs(i-1)*3)
-			CourtyardStations.goods(self,CourtyardStations.JAR,foot-Vector2(0,15),.89)
-			UIArt.icon(self,"reserve",foot+Vector2(0,-13),5)
-		if model.p.distance_to(reserve)<240: _label(reserve+Vector2(0,-61),"蜂巢储备已封好",false,190)
+	_draw_reserve_jar()
 	_bee(Vector2(421,456),.53,Vector2.LEFT,1,false,1.7,"waiting")
 	_bee(Vector2(913,473),.49,Vector2.LEFT,1,false,2.9,"waiting")
 	if station_entry.is_empty():
@@ -396,9 +390,42 @@ func _draw_hub() -> void:
 			var base: Vector2 = model.HUB_DEPART+Vector2(-65+i*55,12)
 			_bee(base+(Vector2.ZERO if reduced_motion else pose.offset),.62,Vector2.RIGHT,1,false,float(i),"greet")
 
+func _draw_reserve_jar() -> void:
+	var foot: Vector2 = model.HUB_RESERVE
+	var prepared: bool = "reserve" in model.owned
+	_ground_shadow(foot,Vector2(28,6),.20)
+	if prepared:
+		UIArt.painted_icon(self,"bag",foot+Vector2(0,-30),32)
+	else:
+		# Use the same painted vessel without its cloth lid. The shaded inner
+		# rim keeps the empty mouth legible at the normal courtyard scale.
+		draw_texture_rect_region(UIArt.JAR,Rect2(foot-Vector2(32,38),Vector2(64,38)),
+			Rect2(225,690,800,334),Color(.76,.71,.60))
+		draw_set_transform(foot-Vector2(0,38),0,Vector2(1,.27))
+		draw_circle(Vector2.ZERO,28,Color("724824"),true,-1,true)
+		draw_circle(Vector2.ZERO,26,Color("cf9a53"),true,-1,true)
+		draw_circle(Vector2.ZERO,22,Color("5b412a"),true,-1,true)
+		draw_set_transform(Vector2.ZERO)
+	if model.completed:
+		var press := smoothstep(.34,.73,station_progress) if station_entry == "seal" else 1.0
+		var seal_at := foot + Vector2(7,lerpf(-56,-32,press))
+		var radius := lerpf(10,7,press)
+		draw_texture_rect(JAR_SEAL,Rect2(seal_at-Vector2.ONE*radius,Vector2.ONE*radius*2),false,Color(1,1,1,press))
+	if station_entry.is_empty() and model.p.distance_to(foot)<220 and model.interaction() != "seal":
+		var caption := "蜂巢的储蜜罐"
+		if prepared: caption = "等你封罐"
+		if model.completed: caption = "第一罐已封好"
+		_label(foot+Vector2(0,-76),caption,prepared,155)
+
 func _draw_player() -> void:
 	if station_entry.is_empty() or reduced_motion:
 		super._draw_player()
+		return
+	if station_entry == "seal":
+		var press := smoothstep(0,.48,station_progress)
+		var at: Vector2 = model.p.lerp(model.HUB_RESERVE+Vector2(17,-52),press)
+		at.y -= 10.0*sin(PI*press)
+		_bee(at,.8,Vector2.DOWN,1.0,false,0.0,"depart",0.0,model.energy_stage())
 		return
 	var at := CourtyardStations.bee_position(station_entry,station_progress,model.p)
 	var next := CourtyardStations.bee_position(station_entry,minf(1.0,station_progress+.015),model.p)

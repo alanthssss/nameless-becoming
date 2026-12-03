@@ -370,6 +370,10 @@ func snapshot() -> Dictionary:
 	for key in SNAPSHOT_KEYS: data[key] = get(key)
 	return data.duplicate(true)
 
+# Regional trips can retain their original flower layout across game updates.
+func _configure_for_snapshot(data: Dictionary) -> void:
+	configure(data.region, data.growth, data.trip_seed)
+
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if not data is Dictionary or data.get("version") != 3: return false
 	for key in SNAPSHOT_KEYS:
@@ -378,7 +382,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if data.region not in ["pond","violet"] or data.growth not in [0,1] or (data.phase != "active" and not arrived): return false
 	if not data.trip_seed is int or data.trip_seed < 1: return false
 	var candidate: RefCounted = get_script().new()
-	candidate.configure(data.region, data.growth, data.trip_seed)
+	candidate._configure_for_snapshot(data)
 	if not data.p is Vector2 or not data.p.is_finite() or not Layout.walkable(candidate.layout, data.p): return false
 	for key in ["energy","elapsed","distance","longest_empty_flight","_empty_flight","longest_actionless_flight","_actionless_flight","harvest_seconds","collision_seconds","pulse_left","pulse_flash","charge","burst_left","_next_sample"]:
 		if not (data[key] is float or data[key] is int) or not is_finite(float(data[key])) or float(data[key]) < 0: return false
@@ -418,7 +422,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		if not id is int or id < 0 or id >= 36: return false
 	if not data.charging is bool or not data.departed is bool or not data.last_action is String: return false
 	if arrived and (not data.departed or data.v != Vector2.ZERO or data.p.distance_to(candidate.layout.nodes[0].p) > ENTRY_RADIUS): return false
-	configure(data.region, data.growth, data.trip_seed)
+	_configure_for_snapshot(data)
 	for key in SNAPSHOT_KEYS:
 		if get(key) is Array: get(key).assign(data[key].duplicate(true))
 		else: set(key, data[key])

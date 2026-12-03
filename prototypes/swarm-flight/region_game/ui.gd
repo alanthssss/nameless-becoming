@@ -68,7 +68,7 @@ func _reword(node: Node) -> void:
 		node.text = node.text.replace("花蜜在野外 18 秒后恢复","花蜜采走后会慢慢补回，花朵继续自己的花期")
 		node.text = node.text.replace("细雨增加消耗，叶棚下可避雨。","画眉掠过花心后会收翅回身。")
 		node.text = node.text.replace(" · F 使用近道","")
-		node.text = node.text.replace("0.27.0","0.33.3" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
+		node.text = node.text.replace("0.27.0","0.33.4" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
 		node.text = node.text.replace("纤维","蚊翅鳞").replace("树脂","画眉羽")
 	for child in node.get_children(): _reword(child)
 
@@ -84,8 +84,6 @@ func _detail() -> void:
 	if not CatalogDetail.update(self,board.selected):
 		super._detail()
 		detail_title.text = rank.name
-		if board.selected=="reserve":
-			detail_effect.text = "封存花蜜，备作雨前口粮。"
 		if board.selected=="beat":
 			detail_effect.text = "每次命中削去 2 格；画眉回身时削去 3 格"
 			detail_effect.tooltip_text = "守花小蚊有三格，画眉有四格。"
@@ -97,6 +95,13 @@ func _detail() -> void:
 	detail_card.tooltip_text = ""
 	_update_note_wallet()
 	detail_level.text = {"owned":"已学会","planned":"后续预览","preview":"尚未学到"}.get(str(rank.state),"")
+	if board.selected == "reserve":
+		var paid: bool = "reserve" in driver.model.owned
+		buy_button.text = "备好花蜜"
+		detail_effect.text = "到蜜铺右边的储蜜罐按上蜡封。" if paid else "备好花蜜，再飞到蜜铺右边的储蜜罐按上蜡封。"
+		if driver.model.completed: detail_effect.text = "第一罐已封好，可以再去花园转转。"
+		detail_effect.tooltip_text = detail_effect.text
+		if paid: detail_level.text = "已封存" if driver.model.completed else "待封罐"
 	detail_level.visible = not detail_level.text.is_empty()
 	detail_hint.hide()
 	detail_cost_row.visible = rank.state!="owned"
@@ -216,7 +221,7 @@ func show_mode(mode: String) -> void:
 	super.show_mode(mode)
 	complete.visible = mode == "complete"
 	if complete.visible:
-		complete_cost.text = "已花费 %d 金币" % driver.model.upgrade("reserve").cost
+		complete_cost.text = "第一罐 · 已封存"
 		if from_settings: complete_settings.grab_focus()
 		else: complete_primary.grab_focus()
 	if menu.visible:
@@ -279,6 +284,14 @@ func _refresh_control_hints() -> void:
 		_update_station_key()
 
 func _refresh_hub_action() -> void:
+	if driver.mode == "play" and driver.model.interaction() == "seal":
+		hub_action_kind = "seal"
+		hub_action.visible = true
+		hub_action.text = "按上蜡封"
+		var at: Vector2 = driver.model.HUB_RESERVE + Vector2(0,-91)
+		anchored(hub_action,Rect2(at/Vector2(1280,800),Vector2.ZERO),Rect2(-96,-29,192,58))
+		_update_station_key()
+		return
 	super._refresh_hub_action()
 	if not hub_action.visible: return
 	if hub_action_kind == "tree":
