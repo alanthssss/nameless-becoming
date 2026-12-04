@@ -7,6 +7,12 @@ const Pond = preload("res://art/collection-pond.webp")
 const OpenShell = preload("res://pond_pearl/open.webp")
 const ClosedShell = preload("res://pond_pearl/closed.webp")
 const Pearl = preload("res://pond_pearl/pearl.webp")
+# Coordinates on the open sprite. The front mantle fold overlaps the seated pearl.
+const PEARL_SEAT_UV := Vector2(0.72, 0.72)
+const MANTLE_FRONT_UV := [
+	Vector2(0.56, 0.78), Vector2(0.68, 0.77), Vector2(0.77, 0.76),
+	Vector2(0.87, 0.735), Vector2(0.87, 0.94), Vector2(0.56, 0.94),
+]
 const ROLL_SECONDS := 0.55
 const PULSE_SECONDS := 0.30
 const HELP := {
@@ -27,6 +33,7 @@ var pulse_left := 0.0
 var pulse_origin := Vector2.ZERO
 var pulse_direction := Vector2.RIGHT
 var pearl_time := 0.0
+var pearl_launch_point := Vector2.ZERO
 var shell_open := 0.65
 var miss_left := 0.0
 var miss_text := ""
@@ -133,6 +140,7 @@ func _flap(aim: Vector2) -> void:
 	encounter.facing = pulse_direction
 	pulse_left = PULSE_SECONDS
 	if encounter.pulse(pulse_direction):
+		pearl_launch_point = _pearl_seat(_open_shell_rect())
 		pearl_time = 0.0
 		miss_left = 0.0
 		sound.play_event("resin")
@@ -163,14 +171,25 @@ func _draw() -> void:
 	if pulse_left > 0.0: _draw_pulse()
 	if encounter.state == "done" and pearl_time < ROLL_SECONDS:
 		var t := pearl_time / ROLL_SECONDS
-		var start := _pearl_seat()
+		var start := pearl_launch_point
 		var finish := encounter.bee + Vector2(-8, 8)
 		var control := start.lerp(finish, .42) + Vector2(0, -54)
 		var point := start.lerp(control,t).lerp(control.lerp(finish,t),t)
-		_draw_pearl(point, lerpf(17, 10, t))
+		_draw_pearl(point, lerpf(15, 10, t))
 
-func _pearl_seat() -> Vector2:
-	return encounter.shell_center + Vector2(12, 5)
+func _open_shell_rect() -> Rect2:
+	var base := encounter.shell_center + Vector2(0, 15)
+	var size := Vector2(84, lerpf(41, 68, shell_open))
+	return Rect2(base - size * Vector2(0.5, 0.85), size)
+
+func _pearl_seat(shell: Rect2) -> Vector2:
+	return shell.position + shell.size * PEARL_SEAT_UV
+
+func _draw_mantle_front(shell: Rect2, opacity: float) -> void:
+	var points := PackedVector2Array()
+	for uv: Vector2 in MANTLE_FRONT_UV:
+		points.append(shell.position + shell.size * uv)
+	draw_colored_polygon(points, Color(1, 1, 1, opacity), PackedVector2Array(MANTLE_FRONT_UV), OpenShell)
 
 func _draw_pearl(at: Vector2, diameter: float) -> void:
 	var span := Vector2.ONE * diameter
@@ -185,14 +204,15 @@ func _draw_shell() -> void:
 		draw_arc(Vector2.ZERO, 40 + t * 14, .12 * PI, .90 * PI, 28, Color(.85, .91, .78, .55 * (1.0-t)), 2.2, true)
 	draw_set_transform(Vector2.ZERO)
 	var closed_size := Vector2(83, 47)
-	var open_size := Vector2(84, lerpf(41, 68, shell_open))
+	var open_rect := _open_shell_rect()
 	var blend := smoothstep(0.18, 0.5, shell_open)
 	if blend < 1.0:
 		draw_texture_rect(ClosedShell, Rect2(base - closed_size * Vector2(.5, .85), closed_size), false)
 	if blend > 0.0:
-		draw_texture_rect(OpenShell, Rect2(base - open_size * Vector2(.5, .85), open_size), false, Color(1,1,1,blend))
+		draw_texture_rect(OpenShell, open_rect, false, Color(1, 1, 1, blend))
 		if encounter.state != "done" and shell_open >= 0.4:
-			_draw_pearl(_pearl_seat(), lerpf(9, 17, shell_open))
+			_draw_pearl(_pearl_seat(open_rect), lerpf(9, 15, shell_open))
+			_draw_mantle_front(open_rect, blend)
 
 func _draw_warning() -> void:
 	var progress := clampf(encounter.phase_time / Encounter.WARN_TIME, 0, 1)
