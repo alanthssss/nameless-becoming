@@ -1,0 +1,111 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://pond_pearl/trial.gd" id="1"]
+[ext_resource type="Script" path="res://region_game/sound.gd" id="2"]
+[ext_resource type="Texture2D" path="res://pond_pearl/pearl.webp" id="3"]
+
+[sub_resource type="SystemFont" id="Face"]
+font_names = PackedStringArray("PingFang SC", "Noto Sans CJK SC", "sans-serif")
+
+[sub_resource type="Theme" id="Theme"]
+default_font = SubResource("Face")
+default_font_size = 19
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.98, 0.929, 0.79, 0.97)
+border_color = Color(0.58, 0.47, 0.28, 0.93)
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 20
+content_margin_right = 20
+content_margin_top = 12
+content_margin_bottom = 12
+shadow_color = Color(0.12, 0.18, 0.13, 0.22)
+shadow_size = 4
+shadow_offset = Vector2(1, 3)
+
+[node name="PondPearl" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(1.38, 1.38)
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="HeadsUp" type="CanvasLayer" parent="."]
+
+[node name="Interface" type="Control" parent="HeadsUp"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = SubResource("Theme")
+
+[node name="Counter" type="PanelContainer" parent="HeadsUp/Interface"]
+offset_left = 24
+offset_top = 22
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Row" type="HBoxContainer" parent="HeadsUp/Interface/Counter"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Pearl" type="TextureRect" parent="HeadsUp/Interface/Counter/Row"]
+custom_minimum_size = Vector2(28, 28)
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Wallet" type="Label" parent="HeadsUp/Interface/Counter/Row"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.22, 0.21, 0.14, 1)
+text = "珍珠   0 / 1"
+
+[node name="Card" type="PanelContainer" parent="HeadsUp/Interface"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24
+offset_top = -124
+offset_bottom = -23
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Stack" type="VBoxContainer" parent="HeadsUp/Interface/Card"]
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Hint" type="Label" parent="HeadsUp/Interface/Card/Stack"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.14, 0.26, 0.21, 1)
+text = "沿岸飞近那只半开的河蚌"
+
+[node name="Controls" type="Label" parent="HeadsUp/Interface/Card/Stack"]
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.35, 0.30, 0.21, 1)
+text = "WASD / 方向键飞行　Q 朝面向振翅\n鼠标左键按住飞行，右键朝指针振翅"
+
+[node name="Replay" type="Button" parent="HeadsUp/Interface"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -180
+offset_right = -24
+offset_top = -79
+offset_bottom = -24
+focus_mode = 0
+theme_override_colors/font_color = Color(0.22,0.24,0.16,1)
+theme_override_colors/font_hover_color = Color(0.53,0.31,0.13,1)
+theme_override_colors/font_pressed_color = Color(0.13,0.35,0.27,1)
+theme_override_styles/normal = SubResource("Paper")
+theme_override_styles/hover = SubResource("Paper")
+theme_override_styles/pressed = SubResource("Paper")
+text = "再试一次  R"
