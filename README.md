@@ -2,7 +2,9 @@
 
 **Honey · 当前 Mac Demo 0.33.4。** 从庭院为蜂巢备第一罐蜜。在池岸采蓝蜜、振翅取鳞，回蜜铺交售，再选一项改变下一趟飞法的成长。开到紫花地后，入口能先采一朵紫花，深处的画眉能给羽毛。学到双簇可以回池岸陶罐旁一次采两朵。备粮后回庭院亲手封罐，还能继续飞。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前试玩重点](docs/design/solar-term-campaign-production-spec.md#production-now) · [首罐实机与 Mac 包](docs/production/region-greybox-receipt.md#first-jar-0334)
 
-**香蒲浅湾 · 河蚌取珠（Mac 单点试玩）。** 在访达打开 0.1.1 磁盘映像，双击「香蒲浅湾」。侧飞让过水线，趁河蚌张开，朝蚌肉边露出的珍珠振翅。[试玩包与操作](docs/production/region-greybox-receipt.md#pond-pearl-trial)
+**林缘追栗 · 花栗鼠与橡果（Mac 对照试玩）。** 从不同侧靠近会让花栗鼠走不同的路。飞到它前面振翅，赶在它回来前接住掉落的橡果。[试玩包、短片与操作](docs/production/region-greybox-receipt.md#chipmunk-run)
+
+**香蒲浅湾 · 河蚌取珠（前次单点试玩）。** 在访达打开 0.1.1 磁盘映像，双击「香蒲浅湾」。侧飞让过水线，趁河蚌张开，朝蚌肉边露出的珍珠振翅。[试玩包与操作](docs/production/region-greybox-receipt.md#pond-pearl-trial)
 
 **2026-11-23 · 采集花园 0.31.0。** 池岸与紫花地已按庭院画风重绘，可从原本的庭院灯球出发。池岸沿水光与芦穗找到材料湾，紫花地穿过树根拱口取树脂。[两版同机位实机对照](docs/production/evidence/collection-fields-031/comparison.jpg) · [Mac 试玩与验证](docs/production/region-greybox-receipt.md#painted-fields-031)。
 
