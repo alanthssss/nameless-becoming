@@ -26,14 +26,9 @@ func reach_intercept(e, upper: bool) -> bool:
 	var intercept := Vector2(732, 325) if e.branch == "upper" else Vector2(732, 524)
 	for i in 360:
 		e.step(FRAME, steer_to(e, intercept))
-		if e.flap_ready(): return true
+		if e.mouse.x > Run.FORK.x + 80 and e.flap_ready(): return true
 		if e.trip != trip or e.state != "carry": break
 	return false
-
-func collect_fruit(e) -> void:
-	for i in 360:
-		if e.state != "loose": return
-		e.step(FRAME, steer_to(e, e.acorn))
 
 func next_trip(e) -> bool:
 	var previous: int = e.trip
@@ -68,26 +63,85 @@ func verify_routes() -> void:
 		for point in points: gap = minf(gap, point.distance_to(Run.JOIN))
 		check(gap < 4.0 and points[-1].distance_to(Run.DEN) < 1.0, "both paths rejoin at the roots and enter the same den")
 
-func verify_interception_and_pickup() -> void:
+func verify_direct_interception() -> void:
+	var original := Run.new()
+	original.step(1.12, Vector2.ZERO)
+	check(original.mouse.x < Run.FORK.x and original.flap_ready() and original.flap(original.target_direction()),
+		"standing 65px ahead before the fork gives the advertised first-flap catch")
+	check(original.successes == 1 and original.mouse_action == "flee" and not original.mouse_carrying,
+		"direct interception immediately scores and the chipmunk flees empty")
+	check(not original.flap(original.target_direction()) and original.successes == 1, "a second action cannot duplicate the catch")
+
+	var passed := Run.new()
+	passed.step(0.20, Vector2.RIGHT)
+	passed.step(1.21, Vector2.ZERO)
+	check(passed.flap_ready() and not passed.flap(passed.facing),
+		"at the old 84px reproduction a deliberately wrong directional flap still misses")
+	check(passed.target_direction().dot(passed.facing) < -0.9 and passed.flap(passed.target_direction()) and passed.successes == 1,
+		"the Q target turns back toward the carrier on the very first aimed action")
+
+	var early := Run.new()
+	early.step(0.36, Vector2.LEFT)
+	check(early.branch.is_empty() and early.flap(early.target_direction()), "interception is available before any branch was chosen")
+	var visible_return := false
+	var last := early.mouse
+	var max_jump := 0.0
+	for i in 1080:
+		early.step(FRAME, Vector2.ZERO)
+		max_jump = maxf(max_jump, early.mouse.distance_to(last))
+		last = early.mouse
+		if early.mouse_action == "return" and early.mouse_visible and early.mouse_direction.x < 0: visible_return = true
+		if early.trip == 2: break
+	check(visible_return and max_jump < 6.0 and early.trip == 2 and early.branch.is_empty(),
+		"after an uncommitted early catch the animal visibly runs back and starts another trip")
+	check(early.successes == 1 and early.escapes == 0, "an early catch has exactly one outcome across the trip transition")
+
+func runner_at(offset: float, heading := Vector2.RIGHT):
+	# Exact boundary fixtures augment the ordinary-input routes above and below.
+	var e := Run.new()
+	e.mouse = Vector2(600, 400)
+	e.mouse_direction = heading
+	e.bee = e.mouse + heading * offset
+	return e
+
+func verify_reach() -> void:
+	for heading: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		for distance: float in [30.0, 100.0, 100.1, 120.0, 140.0]:
+			var e = runner_at(distance, heading)
+			check(e.flap_ready() and e.target_direction() == -heading and e.flap(-heading) and
+				e.successes == 1 and not e.mouse_carrying, "from either side, every in-range aimed hit immediately banks one acorn")
+			check(not e.flap(-heading) and e.successes == 1, "repeat flaps on the empty runner never score")
+		var far = runner_at(140.1, heading)
+		check(not far.flap_ready() and not far.flap(-heading), "just outside the full 140px range misses")
+		var touching = runner_at(-29.0, heading)
+		check(touching.flap_ready() and touching.flap(heading) and touching.successes == 1, "contact from behind also catches the acorn")
+		var rear = runner_at(-29.1, heading)
+		check(not rear.flap_ready() and not rear.flap(heading), "trailing beyond contact distance misses")
+		var flank = runner_at(0, heading)
+		flank.bee = flank.mouse + heading * 35.0 + heading.orthogonal() * 108.0
+		check(flank.flap(flank.target_direction()) and flank.successes == 1, "a side-front hit beyond 100px is a single-action score")
+	var overlap = runner_at(0.0)
+	overlap.facing = Vector2.ZERO
+	check(overlap.target_direction().is_normalized() and overlap.flap(overlap.target_direction()) and overlap.successes == 1,
+		"overlapping sprites with no remembered facing still have a valid Q target")
+
+func verify_flying_intercepts() -> void:
 	for upper: bool in [true, false]:
 		var e := Run.new()
-		check(reach_intercept(e, upper), "ordinary flight can cut ahead on either branch")
-		check(not e.flap(e.mouse.direction_to(e.bee)), "flapping in the opposite direction misses")
-		# Briefly steer toward the mouse; the keyboard flap can use exactly this facing.
-		e.step(FRAME, e.bee.direction_to(e.mouse))
+		check(reach_intercept(e, upper), "ordinary movement can cut ahead after either branch")
+		check(not e.flap(e.mouse.direction_to(e.bee)) and e.successes == 0, "aiming away from the animal misses")
 		var at := e.mouse
-		check(e.flap(e.facing) and e.state == "loose" and e.successes == 0, "one aimed flap dislodges the acorn; it is not yet collected")
-		var before := e.acorn
-		var speed := e.acorn_velocity.length()
-		e.step(0.16, Vector2.ZERO)
-		check(e.acorn.distance_to(before) > 9 and e.acorn_velocity.length() < speed, "loose fruit rolls and slows on the ground")
-		check(e.mouse.distance_to(at) > 35 and e.mouse_speed > Run.CARRY_SPEED and not e.mouse_carrying, "empty chipmunk accelerates toward the den")
-		check(not e.flap(e.facing) and e.successes == 0, "repeating the flap cannot score the fruit")
-		collect_fruit(e)
-		check(e.successes == 1 and e.escapes == 0 and e.state == "between", "closing on the fruit awards one acorn")
-		check(next_trip(e) and e.successes == 1 and e.mouse_carrying, "next live trip retains the single earned point")
+		check(e.flap(e.target_direction()) and e.state == "between" and e.successes == 1,
+			"flapping during the chase immediately banks the acorn without a collection step")
+		e.step(0.18, Vector2.ZERO)
+		check(e.mouse.distance_to(at) > 40 and e.mouse_speed > Run.CARRY_SPEED and not e.mouse_carrying,
+			"the empty chipmunk accelerates home while the bee can stay still")
+		check(next_trip(e) and e.successes == 1 and e.escapes == 0 and e.mouse_carrying,
+			"another acorn appears on its carrier without another movement or press")
+		check(reach_intercept(e, not upper) and e.flap(e.target_direction()) and e.successes == 2,
+			"normal input on the following trip earns the next acorn exactly once")
 		e.reset()
-		check(e.trip == 1 and e.successes == 0 and e.recoveries == 0 and e.escapes == 0, "restart clears the independent practice scores")
+		check(e.trip == 1 and e.successes == 0 and e.escapes == 0, "restart clears the counters")
 
 func verify_misses() -> void:
 	var e := Run.new()
@@ -96,7 +150,7 @@ func verify_misses() -> void:
 	for i in 210:
 		e.step(FRAME, steer_to(e, e.mouse - e.mouse_direction * 46.0))
 		var offset := e.bee - e.mouse
-		if e.mouse.x > Run.FORK.x + 30 and offset.length() < Run.FLAP_RANGE and offset.dot(e.mouse_direction) < -12.0:
+		if e.mouse.x > Run.FORK.x + 30 and offset.length() > Run.CONTACT_RADIUS + 3.0 and offset.length() < Run.FLAP_RANGE and offset.dot(e.mouse_direction) < -12.0:
 			behind = true
 			break
 	check(behind and not e.flap(e.bee.direction_to(e.mouse)), "a nearby bee chasing from behind misses even with the correct aim")
@@ -116,42 +170,13 @@ func verify_misses() -> void:
 	next_trip(unattended)
 	check(reach_intercept(unattended, false) and unattended.flap(unattended.bee.direction_to(unattended.mouse)),
 		"the next trip remains playable after a previous escape")
-	collect_fruit(unattended)
 	check(unattended.successes == 1, "normal input recovers from a previous failure")
-
-func verify_contested_fruit() -> void:
-	var e := Run.new()
-	check(reach_intercept(e, true) and e.flap(e.bee.direction_to(e.mouse)), "loose fruit available for the return race")
-	var saw_rest := false
-	var saw_reclaim := false
-	var saw_stash := false
-	var saw_return := false
-	for i in 1100:
-		e.step(FRAME, Vector2.ZERO)
-		saw_rest = saw_rest or (e.mouse_action == "rest" and e.state == "loose" and not e.mouse_visible)
-		saw_reclaim = saw_reclaim or (e.mouse_action == "reclaim" and e.state == "loose" and e.mouse_visible)
-		saw_stash = saw_stash or (e.mouse_action == "stash" and e.mouse_carrying and e.escapes == 1)
-		saw_return = saw_return or (e.mouse_action == "return" and not e.mouse_carrying)
-		if e.trip == 2: break
-	check(saw_rest and saw_reclaim, "the chipmunk rests briefly, then emerges to retrieve abandoned fruit")
-	check(saw_stash and saw_return and e.recoveries == 1 and e.successes == 0 and e.trip == 2,
-		"unclaimed fruit is carried home, followed by a visible empty return and a fresh trip")
-	var race := Run.new()
-	reach_intercept(race, false)
-	race.flap(race.bee.direction_to(race.mouse))
-	for i in 500:
-		race.step(FRAME, Vector2.ZERO)
-		if race.mouse_action == "reclaim": break
-	check(race.mouse_action == "reclaim", "bee can wait for the retrieval run")
-	collect_fruit(race)
-	check(race.successes == 1 and race.recoveries == 0 and race.escapes == 0, "bee reaching the fruit before the returning mouse wins")
-	check(Run._touch_time(Vector2(30, 0), Vector2.ZERO, 10) < Run._touch_time(Vector2(40, 0), Vector2.ZERO, 10),
-		"simultaneous sweeps are resolved by the earlier contact fraction")
 
 func _initialize() -> void:
 	verify_routes()
-	verify_interception_and_pickup()
+	verify_direct_interception()
+	verify_reach()
+	verify_flying_intercepts()
 	verify_misses()
-	verify_contested_fruit()
 	print("Chipmunk interception: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

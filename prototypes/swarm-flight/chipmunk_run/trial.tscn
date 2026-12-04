@@ -68,7 +68,7 @@ text = "橡果　0"
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24
-offset_top = -124
+offset_top = -106
 offset_bottom = -23
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Paper")
@@ -81,12 +81,13 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.14, 0.26, 0.21, 1)
-text = "往侧面飞，看看花栗鼠会往哪边跑"
+text = "飞到它侧前方，振翅就能收下橡果"
 
 [node name="Controls" type="Label" parent="HeadsUp/Interface/Card/Stack"]
+unique_name_in_owner = true
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.35, 0.30, 0.21, 1)
-text = "WASD / 方向键飞行　Q 朝面向振翅\n鼠标左键按住飞行，右键朝指针振翅"
+text = "WASD／方向键飞行　Q 振翅"
 
 [node name="Replay" type="Button" parent="HeadsUp/Interface"]
 unique_name_in_owner = true

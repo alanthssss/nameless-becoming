@@ -9,27 +9,28 @@ const Acorn = preload("res://chipmunk_run/acorn.webp")
 const VIEW := Rect2(0, 0, 1280, 800)
 const TUFTS := [Vector2(410, 407), Vector2(575, 323), Vector2(645, 548), Vector2(848, 416)]
 const FLAP_TIME := 0.26
-const DROP_TIME := 0.25
+const CATCH_TIME := 0.38
+const REWARD_TIME := 0.85
 
 var encounter := Encounter.new()
 var elapsed := 0.0
 var stride := 0.0
 var mouse_flying := false
 var pointer := Vector2.ZERO
+var mouse_controls := false
 var closing := false
 var pulse_time := 0.0
 var pulse_point := Vector2.ZERO
 var pulse_direction := Vector2.RIGHT
-var release_from := Vector2.ZERO
-var release_age := 1.0
-var rolling_angle := 0.0
 var reward_time := 0.0
+var catch_from := Vector2.ZERO
 var note := ""
 var note_time := 0.0
 var dust: Array[Vector3] = []
 var bends := PackedFloat32Array([0, 0, 0, 0])
 @onready var sound = $Sound
 @onready var hint: Label = %Hint
+@onready var controls: Label = %Controls
 @onready var wallet: Label = %Wallet
 
 func _ready() -> void:
@@ -43,7 +44,6 @@ func _restart() -> void:
 	mouse_flying = false
 	stride = 0.0
 	pulse_time = 0.0
-	release_age = 1.0
 	reward_time = 0.0
 	note_time = 0.0
 	dust.clear()
@@ -65,6 +65,10 @@ func _close() -> void:
 	queue_free()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		mouse_controls = false
+	elif event is InputEventMouseButton and event.pressed:
+		mouse_controls = true
 	if event is InputEventMouseMotion:
 		pointer = get_canvas_transform().affine_inverse() * event.position
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
@@ -78,12 +82,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			var target := pointer
 			# A click on the painted animal aims at its simulation anchor on the ground.
-			if encounter.mouse_visible and _mouse_paint_rect().has_point(pointer):
+			if encounter.state == "carry" and _mouse_paint_rect().has_point(pointer):
 				target = encounter.mouse
 			_flap(encounter.bee.direction_to(target))
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
+			_flap(encounter.target_direction())
+			get_viewport().set_input_as_handled()
+			return
 		match event.physical_keycode:
-			KEY_Q: _flap(encounter.facing)
 			KEY_R: _restart()
 			KEY_ESCAPE: _close()
 
@@ -97,22 +104,24 @@ func _motion() -> Vector2:
 	return steer.limit_length()
 
 func _flap(aim: Vector2) -> void:
-	if pulse_time > 0.0: return
+	# A recent empty swing must not suppress an input after the catch prompt appears.
+	if pulse_time > 0.0 and not encounter.flap_ready(): return
+	var origin := _painted_mouth()
 	pulse_direction = encounter.facing if aim.is_zero_approx() else aim.normalized()
 	pulse_point = encounter.bee + Vector2(0, -14)
 	pulse_time = FLAP_TIME
 	encounter.facing = pulse_direction
 	if encounter.flap(pulse_direction):
-		release_from = _painted_mouth()
-		release_age = 0
-		rolling_angle = 0
-		sound.play_event("fiber_release")
-		note_time = 0.0
+		catch_from = origin
+		reward_time = REWARD_TIME
+		sound.play_event("harvest")
+		_note("橡果已入包　+1", 0.9)
 	else:
 		sound.play_event("pulse_empty")
 		if encounter.state == "carry":
-			_note("飞到它侧前方，再朝它振翅", 0.8)
+			_note("再飞近一点，从侧前方拦住它", 0.8)
 	_refresh_hud()
+	queue_redraw()
 
 func _note(message: String, seconds: float) -> void:
 	note = message
@@ -120,18 +129,13 @@ func _note(message: String, seconds: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	var old_branch := encounter.branch
-	var old_score := encounter.successes
 	var old_escape := encounter.escapes
-	var old_recoveries := encounter.recoveries
 	var old_trip := encounter.trip
 	encounter.step(dt, _motion())
 	elapsed += dt
 	pulse_time = maxf(0.0, pulse_time - dt)
 	note_time = maxf(0.0, note_time - dt)
 	reward_time = maxf(0.0, reward_time - dt)
-	release_age += dt
-	if encounter.state == "loose":
-		rolling_angle += encounter.acorn_velocity.x * dt / 12.0
 	var next_stride := stride + encounter.mouse_speed * dt / 48.0
 	if encounter.mouse_visible and floori(next_stride) > floori(stride):
 		dust.append(Vector3(encounter.mouse.x, encounter.mouse.y - 1, elapsed))
@@ -150,37 +154,26 @@ func _physics_process(dt: float) -> void:
 		sound.play_event("fiber")
 	if old_escape < encounter.escapes:
 		_note("它把橡果藏进根洞了", 1.3)
-	if old_recoveries < encounter.recoveries:
-		_note("它抢回橡果了", 1.3)
-	if old_score < encounter.successes:
-		sound.play_event("harvest")
-		reward_time = 0.85
-		_note("接住了！", 0.9)
 	if old_trip != encounter.trip: note_time = 0
 	_refresh_hud()
 	queue_redraw()
 
 func _refresh_hud() -> void:
 	wallet.text = "橡果　%d" % encounter.successes
-	if note_time > 0.0:
+	controls.text = "按住左键飞行　右键振翅" if mouse_controls else "WASD／方向键飞行　Q 振翅"
+	if encounter.flap_ready():
+		hint.text = "现在点右键振翅" if mouse_controls else "现在按 Q 振翅"
+	elif note_time > 0.0:
 		hint.text = note
-	elif encounter.mouse_action == "reclaim":
-		hint.text = "它回来抢了！飞到橡果旁"
-	elif encounter.state == "loose":
-		hint.text = "橡果滚出来了，飞过去接住它"
 	elif encounter.state == "carry":
-		if encounter.flap_ready():
-			hint.text = "就在这里！朝花栗鼠振翅"
-		elif encounter.branch == "upper":
+		if encounter.branch == "upper":
 			hint.text = "它往上绕了，抄到它前面"
 		elif encounter.branch == "lower":
 			hint.text = "它往下绕了，抄到它前面"
 		else:
-			hint.text = "从侧面靠近，看它往哪边拐"
+			hint.text = "飞到它侧前方，振翅就能收下橡果"
 	elif encounter.mouse_action == "return":
 		hint.text = "它回落叶堆找下一颗了"
-	elif encounter.mouse_action == "stash":
-		hint.text = "它叼着橡果跑回去了"
 	else:
 		hint.text = "看，树根边又有动静了"
 
@@ -193,7 +186,6 @@ func _draw() -> void:
 		draw_circle(foot + Vector2(-4, -7)*t, 2.8-t, Color(0.61, 0.45, 0.16, (1-t)*0.44), true, -1, true)
 		draw_circle(foot + Vector2(3, -10)*t, 2.1-t, Color(0.85, 0.70, 0.31, (1-t)*0.48), true, -1, true)
 	if encounter.mouse_visible: _draw_runner()
-	if encounter.state == "loose": _draw_loose_acorn()
 	_draw_bee()
 	if pulse_time > 0.0:
 		var t := 1.0 - pulse_time / FLAP_TIME
@@ -201,7 +193,20 @@ func _draw() -> void:
 		draw_arc(pos, 12 + 12*t, pulse_direction.angle() - 0.85, pulse_direction.angle() + 0.85,
 			18, Color(1, 0.94, 0.70, 1-t), 3.2, true)
 	if reward_time > 0.0:
-		var age := 1.0 - reward_time / 0.85
+		var catch_age := REWARD_TIME - reward_time
+		if catch_age < CATCH_TIME:
+			var t := catch_age / CATCH_TIME
+			var target := encounter.bee + Vector2(0, -14)
+			var low_point := catch_from + Vector2(0, 17)
+			var spot: Vector2
+			if t < 0.30:
+				spot = catch_from.lerp(low_point, pow(t / 0.30, 2))
+			else:
+				var flight := smoothstep(0.30, 1.0, t)
+				spot = low_point.lerp(target, flight) + Vector2(0, -sin(PI * flight) * 9)
+			var span := Vector2(20, 24) * lerpf(1.0, 0.55, t)
+			draw_texture_rect(Acorn, Rect2(spot-span*0.5, span), false)
+		var age := 1.0 - reward_time / REWARD_TIME
 		var base := encounter.bee + Vector2(13, -34 - 23*age)
 		draw_string_outline(ThemeDB.fallback_font, base, "+1", HORIZONTAL_ALIGNMENT_LEFT, -1,
 			24, 4, Color(0.2, 0.19, 0.1, 1.0-age))
@@ -259,15 +264,6 @@ func _draw_runner() -> void:
 		draw_texture_rect(Acorn, Rect2(mouth - span*0.42, span), false, Color(1,1,1,alpha))
 		if encounter.flap_ready():
 			draw_arc(mouth, 20, -1.1, 1.1, 16, Color("fff0b5"), 2.5, true)
-
-func _draw_loose_acorn() -> void:
-	var t := clampf(release_age / DROP_TIME, 0.0, 1.0)
-	var rest := encounter.acorn + Vector2(0,-10)
-	var spot := release_from.lerp(rest, t) + Vector2(0, -sin(t*PI)*19)
-	_shadow(encounter.acorn, 12, 3, 0.30)
-	draw_set_transform(spot, rolling_angle)
-	draw_texture_rect(Acorn, Rect2(-13, -15, 26, 30), false)
-	draw_set_transform(Vector2.ZERO)
 
 func _draw_bee() -> void:
 	_shadow(encounter.bee+Vector2(0,5), 16, 3.6, 0.23)
