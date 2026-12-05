@@ -1,0 +1,521 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+<title id="title">Honey 试玩范围提案</title><desc id="desc">完整技能树中的灰点是后续设计，深绿色是现版首罐，金色空心点是拟增加的四项首档。右侧列出两条拟议路线。</desc>
+<rect width="900" height="500" rx="16" fill="#fff"/>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="28" y="43" font-size="26" fill="#272e32" font-weight="600">Honey · 试玩范围提案</text>
+<text x="29" y="68" font-size="15" fill="#68737a" font-weight="400">四园技能树中的位置</text>
+<path d="M465 90V452" stroke="#e2e7e5"/>
+<polyline points="235,269 250,254 250,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 310,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 265,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,269 280,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 212.5,276.5 212.5,314 160,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,284 235,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,284 220,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,299 235,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,314 250,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,284 205,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 265,246.5 242.5,246.5 205,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,299 220,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,314 235,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 227.5,216.5 227.5,201.5 220,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 220,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,194 220,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,164 190,134" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 250,235.25 242.5,227.75 242.5,201.5 235,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 235,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,209 250,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,209 265,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,209 205,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,209 205,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,194 235,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,209 205,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,194 265,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,164 250,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,164 280,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,164 280,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,239 220,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,224 220,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,164 205,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,164 250,149" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,149 265,134" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,149 235,149" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,149 235,134" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,134 205,134" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,134 250,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,119 235,104" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,119 220,104" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,239 325,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 280,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,239 340,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,224 370,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,239 355,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,239 310,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,209 295,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,239 310,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,239 340,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 265,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 280,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,209 295,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,194 340,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,179 325,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,209 295,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,224 355,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,224 355,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,209 280,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,194 385,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,224 370,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,224 385,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,194 385,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,194 355,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,179 370,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,314 295,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,314 295,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,299 325,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 325,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 325,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,299 295,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 340,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,299 280,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,329 280,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,344 355,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 340,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 310,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,329 340,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,284 295,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,344 340,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,314 355,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,329 355,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,299 370,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,299 310,284" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,329 370,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,359 355,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,299 370,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,344 370,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,344 370,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,329 385,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="355,374 370,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,344 385,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,344 205,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,344 250,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,389 190,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,389 205,404" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,344 265,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,389 205,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,389 220,404" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,344 235,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,359 250,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,389 190,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,344 250,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,404 235,404" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,389 220,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,374 220,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,374 190,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,374 235,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,404 250,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,389 235,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,359 265,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,404 220,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,389 250,404" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,359 205,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,374 250,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,314 130,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,314 175,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,344 115,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,344 100,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,314 160,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,299 160,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,344 115,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,344 145,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,329 100,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,299 145,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,344 175,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,329 115,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,344 160,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,344 175,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,299 145,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,344 175,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,329 100,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,329 85,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,344 190,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,299 130,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,359 160,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,314 85,299" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,314 130,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,359 115,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,374 145,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,359 100,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,284 175,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,254 145,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,254 160,269" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,224 145,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,209 130,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,224 130,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,224 160,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,269 130,269" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,269 130,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,224 145,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,269 145,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,209 145,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,269 160,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,209 115,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,209 115,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,209 160,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,209 100,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,209 100,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,239 115,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,164 115,149" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 250,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,134 205,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,209 250,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,164 220,149" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,149 250,134" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,149 235,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,134 190,149" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,134 175,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,134 220,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,119 205,104" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,134 265,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,119 235,119" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,194 370,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,194 310,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,224 310,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,254 325,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,224 385,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,224 400,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,224 325,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="400,224 415,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,209 340,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,179 325,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,239 400,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,194 295,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,209 400,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,344 325,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="295,329 310,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,344 355,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,314 355,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,344 310,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,359 340,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,299 385,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,389 385,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,359 370,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,404 205,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,404 190,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190,359 205,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,374 265,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,389 265,404" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,404 265,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,419 205,434" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,419 235,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,434 220,449" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,419 250,434" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,404 280,419" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,419 220,434" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,449 235,434" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,359 85,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,344 130,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,374 145,359" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,314 130,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="85,329 70,329" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,374 145,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,359 100,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="70,329 85,344" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="85,299 70,314" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,359 130,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="85,374 70,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="70,389 55,389" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,194 130,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,269 115,269" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,254 130,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,239 130,224" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,269 100,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,269 115,254" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,194 85,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,254 100,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,239 115,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,194 115,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160,194 145,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100,254 85,239" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,179 115,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="70,179 55,194" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="145,179 130,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,179 100,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="55,194 40,209" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="385,179 400,164" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,359 325,374" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,419 265,434" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="85,194 70,179" fill="none" stroke="#e1e6e4" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,269 250,254 250,239" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 310,239" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 265,224" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,269 280,314" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 212.5,276.5 212.5,314 160,314" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280,314 250,344" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,284 205,299" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 265,246.5 242.5,246.5 205,284" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250,239 227.5,216.5 227.5,201.5 220,194" fill="none" stroke="#ad701e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220,194 220,164" fill="none" stroke="#ad701e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310,239 325,239" fill="none" stroke="#ad701e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325,239 340,224" fill="none" stroke="#ad701e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="205,284 175,254" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="265,224 250,209" fill="none" stroke="#4d8274" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="220" cy="209" r="2.65" fill="#c5ceca"><title>掠过花尖 · R08C13</title></circle>
+<circle cx="190" cy="134" r="2.65" fill="#c5ceca"><title>回头花印 · R03C11</title></circle>
+<circle cx="205" cy="119" r="2.65" fill="#c5ceca"><title>落英花瀑 · R02C12</title></circle>
+<circle cx="235" cy="194" r="2.65" fill="#c5ceca"><title>指花 · R07C14</title></circle>
+<circle cx="235" cy="239" r="2.65" fill="#c5ceca"><title>停稳取蜜 · R10C14</title></circle>
+<circle cx="250" cy="224" r="2.65" fill="#c5ceca"><title>隔瓣双采 · R09C15</title></circle>
+<circle cx="265" cy="194" r="2.65" fill="#c5ceca"><title>换花接手 · R07C16</title></circle>
+<circle cx="205" cy="194" r="2.65" fill="#c5ceca"><title>顺手一抹 · R07C12</title></circle>
+<circle cx="205" cy="209" r="2.65" fill="#c5ceca"><title>拐弯不断 · R08C12</title></circle>
+<circle cx="235" cy="209" r="2.65" fill="#c5ceca"><title>看清花心 · R08C14</title></circle>
+<circle cx="205" cy="224" r="2.65" fill="#c5ceca"><title>沿岸取蜜 · R09C12</title></circle>
+<circle cx="265" cy="164" r="2.65" fill="#c5ceca"><title>探进树洞 · R05C16</title></circle>
+<circle cx="250" cy="164" r="2.65" fill="#c5ceca"><title>长舌探蜜 · R05C15</title></circle>
+<circle cx="280" cy="179" r="2.65" fill="#c5ceca"><title>斜探花心 · R06C17</title></circle>
+<circle cx="280" cy="164" r="2.65" fill="#c5ceca"><title>贴叶听蜜 · R05C17</title></circle>
+<circle cx="220" cy="224" r="2.65" fill="#c5ceca"><title>趁光采花 · R09C13</title></circle>
+<circle cx="220" cy="239" r="2.65" fill="#c5ceca"><title>收住光尾 · R10C13</title></circle>
+<circle cx="250" cy="194" r="2.65" fill="#c5ceca"><title>一枝两花 · R07C15</title></circle>
+<circle cx="220" cy="149" r="2.65" fill="#c5ceca"><title>串花选边 · R04C13</title></circle>
+<circle cx="205" cy="179" r="2.65" fill="#c5ceca"><title>跨枝串花 · R06C12</title></circle>
+<circle cx="250" cy="149" r="2.65" fill="#c5ceca"><title>钻篱采花 · R04C15</title></circle>
+<circle cx="265" cy="134" r="2.65" fill="#c5ceca"><title>背风稳花 · R03C16</title></circle>
+<circle cx="235" cy="149" r="2.65" fill="#c5ceca"><title>顺着空网采 · R04C14</title></circle>
+<circle cx="250" cy="134" r="2.65" fill="#c5ceca"><title>翻面接花 · R03C15</title></circle>
+<circle cx="235" cy="134" r="2.65" fill="#c5ceca"><title>两列交采 · R03C14</title></circle>
+<circle cx="235" cy="164" r="2.65" fill="#c5ceca"><title>越缝续串 · R05C14</title></circle>
+<circle cx="205" cy="134" r="2.65" fill="#c5ceca"><title>认回旧花 · R03C12</title></circle>
+<circle cx="190" cy="149" r="2.65" fill="#c5ceca"><title>绕出回头路 · R04C11</title></circle>
+<circle cx="250" cy="119" r="2.65" fill="#c5ceca"><title>一色起花 · R02C15</title></circle>
+<circle cx="235" cy="104" r="2.65" fill="#c5ceca"><title>换色再访 · R01C14</title></circle>
+<circle cx="175" cy="119" r="2.65" fill="#c5ceca"><title>认准旧花对 · R02C10</title></circle>
+<circle cx="220" cy="119" r="2.65" fill="#c5ceca"><title>回身接瀑 · R02C13</title></circle>
+<circle cx="220" cy="104" r="2.65" fill="#c5ceca"><title>弯后有花 · R01C13</title></circle>
+<circle cx="205" cy="104" r="2.65" fill="#c5ceca"><title>末花留手 · R01C12</title></circle>
+<circle cx="265" cy="119" r="2.65" fill="#c5ceca"><title>双簇换边 · R02C16</title></circle>
+<circle cx="235" cy="119" r="2.65" fill="#c5ceca"><title>回湾收尾 · R02C14</title></circle>
+<circle cx="280" cy="209" r="2.65" fill="#c5ceca"><title>辨认风向 · R08C17</title></circle>
+<circle cx="370" cy="194" r="2.65" fill="#c5ceca"><title>转身追击 · R07C23</title></circle>
+<circle cx="370" cy="179" r="2.65" fill="#c5ceca"><title>巧取翅材 · R06C23</title></circle>
+<circle cx="355" cy="194" r="2.65" fill="#c5ceca"><title>虚晃一翅 · R07C22</title></circle>
+<circle cx="310" cy="254" r="2.65" fill="#c5ceca"><title>刹停瞄准 · R11C19</title></circle>
+<circle cx="295" cy="209" r="2.65" fill="#c5ceca"><title>侧眼辨扑 · R08C18</title></circle>
+<circle cx="310" cy="224" r="2.65" fill="#c5ceca"><title>推离花心 · R09C19</title></circle>
+<circle cx="340" cy="254" r="2.65" fill="#c5ceca"><title>横穿还手 · R11C21</title></circle>
+<circle cx="265" cy="209" r="2.65" fill="#c5ceca"><title>直线瞄准 · R08C16</title></circle>
+<circle cx="280" cy="224" r="2.65" fill="#c5ceca"><title>沿岸借风 · R09C17</title></circle>
+<circle cx="295" cy="194" r="2.65" fill="#c5ceca"><title>看准回身 · R07C18</title></circle>
+<circle cx="340" cy="179" r="2.65" fill="#c5ceca"><title>逼松爪口 · R06C21</title></circle>
+<circle cx="325" cy="194" r="2.65" fill="#c5ceca"><title>绕干抢位 · R07C20</title></circle>
+<circle cx="310" cy="179" r="2.65" fill="#c5ceca"><title>趁换爪出手 · R06C19</title></circle>
+<circle cx="295" cy="224" r="2.65" fill="#c5ceca"><title>听枝辨位 · R09C18</title></circle>
+<circle cx="355" cy="239" r="2.65" fill="#c5ceca"><title>并排入风 · R10C22</title></circle>
+<circle cx="355" cy="224" r="2.65" fill="#c5ceca"><title>两侧开扇 · R09C22</title></circle>
+<circle cx="280" cy="194" r="2.65" fill="#c5ceca"><title>先瞄远端 · R07C17</title></circle>
+<circle cx="310" cy="209" r="2.65" fill="#c5ceca"><title>沿枝惊退 · R08C19</title></circle>
+<circle cx="325" cy="254" r="2.65" fill="#c5ceca"><title>反向扇羽 · R11C20</title></circle>
+<circle cx="385" cy="224" r="2.65" fill="#c5ceca"><title>拨开横丝 · R09C24</title></circle>
+<circle cx="370" cy="224" r="2.65" fill="#c5ceca"><title>顺丝传颤 · R09C23</title></circle>
+<circle cx="385" cy="209" r="2.65" fill="#c5ceca"><title>等蛛放线 · R08C24</title></circle>
+<circle cx="385" cy="239" r="2.65" fill="#c5ceca"><title>两线相交 · R10C24</title></circle>
+<circle cx="385" cy="179" r="2.65" fill="#c5ceca"><title>盯住第二只 · R06C24</title></circle>
+<circle cx="355" cy="179" r="2.65" fill="#c5ceca"><title>换一种守卫 · R06C22</title></circle>
+<circle cx="400" cy="224" r="2.65" fill="#c5ceca"><title>循颤识空档 · R09C25</title></circle>
+<circle cx="325" cy="209" r="2.65" fill="#c5ceca"><title>守住篱口 · R08C20</title></circle>
+<circle cx="415" cy="209" r="2.65" fill="#c5ceca"><title>回池看破旧招 · R08C26</title></circle>
+<circle cx="340" cy="194" r="2.65" fill="#c5ceca"><title>压线返翼 · R07C21</title></circle>
+<circle cx="370" cy="164" r="2.65" fill="#c5ceca"><title>带着记号出门 · R05C23</title></circle>
+<circle cx="400" cy="164" r="2.65" fill="#c5ceca"><title>两处接战 · R05C25</title></circle>
+<circle cx="325" cy="179" r="2.65" fill="#c5ceca"><title>整果入袋 · R06C20</title></circle>
+<circle cx="400" cy="239" r="2.65" fill="#c5ceca"><title>整束抽丝 · R10C25</title></circle>
+<circle cx="295" cy="179" r="2.65" fill="#c5ceca"><title>风里挑一对 · R06C18</title></circle>
+<circle cx="400" cy="194" r="2.65" fill="#c5ceca"><title>用旧招看新敌 · R07C25</title></circle>
+<circle cx="295" cy="299" r="2.65" fill="#c5ceca"><title>侧褶蜜囊 · R14C18</title></circle>
+<circle cx="295" cy="329" r="2.65" fill="#c5ceca"><title>蜡封小包 · R16C18</title></circle>
+<circle cx="325" cy="329" r="2.65" fill="#c5ceca"><title>岸边寄篮 · R16C20</title></circle>
+<circle cx="325" cy="344" r="2.65" fill="#c5ceca"><title>飞递小篮 · R17C20</title></circle>
+<circle cx="325" cy="359" r="2.65" fill="#c5ceca"><title>双篮接驳 · R18C20</title></circle>
+<circle cx="325" cy="314" r="2.65" fill="#c5ceca"><title>芦编篮沿 · R15C20</title></circle>
+<circle cx="295" cy="314" r="2.65" fill="#c5ceca"><title>双花小袋 · R15C18</title></circle>
+<circle cx="340" cy="344" r="2.65" fill="#c5ceca"><title>定量卸蜜 · R17C21</title></circle>
+<circle cx="280" cy="284" r="2.65" fill="#c5ceca"><title>展开托盘 · R13C17</title></circle>
+<circle cx="280" cy="329" r="2.65" fill="#c5ceca"><title>单手封口 · R16C17</title></circle>
+<circle cx="310" cy="329" r="2.65" fill="#c5ceca"><title>防水篮签 · R16C19</title></circle>
+<circle cx="355" cy="344" r="2.65" fill="#c5ceca"><title>分色样罐 · R17C22</title></circle>
+<circle cx="340" cy="329" r="2.65" fill="#c5ceca"><title>岸台回装 · R16C21</title></circle>
+<circle cx="355" cy="359" r="2.65" fill="#c5ceca"><title>橡壳硬罐 · R18C22</title></circle>
+<circle cx="310" cy="344" r="2.65" fill="#c5ceca"><title>树洞滑道 · R17C19</title></circle>
+<circle cx="340" cy="314" r="2.65" fill="#c5ceca"><title>枝下挂点 · R15C21</title></circle>
+<circle cx="295" cy="284" r="2.65" fill="#c5ceca"><title>托盘束带 · R13C18</title></circle>
+<circle cx="355" cy="314" r="2.65" fill="#c5ceca"><title>橡壳换囊 · R15C22</title></circle>
+<circle cx="310" cy="359" r="2.65" fill="#c5ceca"><title>枝叉吊篮 · R18C19</title></circle>
+<circle cx="340" cy="359" r="2.65" fill="#c5ceca"><title>预填运单 · R18C21</title></circle>
+<circle cx="340" cy="374" r="2.65" fill="#c5ceca"><title>两篮合单 · R19C21</title></circle>
+<circle cx="355" cy="299" r="2.65" fill="#c5ceca"><title>蛛丝托兜 · R14C22</title></circle>
+<circle cx="355" cy="329" r="2.65" fill="#c5ceca"><title>隔篱递篮 · R16C22</title></circle>
+<circle cx="370" cy="299" r="2.65" fill="#c5ceca"><title>篱口挂扣 · R14C23</title></circle>
+<circle cx="310" cy="284" r="2.65" fill="#c5ceca"><title>丝里隔层 · R13C19</title></circle>
+<circle cx="385" cy="314" r="2.65" fill="#c5ceca"><title>随篮封签 · R15C24</title></circle>
+<circle cx="370" cy="329" r="2.65" fill="#c5ceca"><title>篱口暂存柜 · R16C23</title></circle>
+<circle cx="355" cy="374" r="2.65" fill="#c5ceca"><title>返送小签 · R19C22</title></circle>
+<circle cx="370" cy="314" r="2.65" fill="#c5ceca"><title>篮底护框 · R15C23</title></circle>
+<circle cx="370" cy="344" r="2.65" fill="#c5ceca"><title>宴席分格盘 · R17C23</title></circle>
+<circle cx="370" cy="359" r="2.65" fill="#c5ceca"><title>双色对罐 · R18C23</title></circle>
+<circle cx="385" cy="344" r="2.65" fill="#c5ceca"><title>旧湾回收箱 · R17C24</title></circle>
+<circle cx="370" cy="389" r="2.65" fill="#c5ceca"><title>跨区转签 · R20C23</title></circle>
+<circle cx="325" cy="374" r="2.65" fill="#c5ceca"><title>串站交接 · R19C20</title></circle>
+<circle cx="385" cy="359" r="2.65" fill="#c5ceca"><title>宴前抽篮 · R18C24</title></circle>
+<circle cx="385" cy="374" r="2.65" fill="#c5ceca"><title>双驿联运 · R19C24</title></circle>
+<circle cx="370" cy="374" r="2.65" fill="#c5ceca"><title>归席封箱 · R19C23</title></circle>
+<circle cx="205" cy="389" r="2.65" fill="#c5ceca"><title>贴风滑行 · R20C12</title></circle>
+<circle cx="250" cy="359" r="2.65" fill="#c5ceca"><title>绕桩回翼 · R18C15</title></circle>
+<circle cx="190" cy="389" r="2.65" fill="#c5ceca"><title>芦廊穿环 · R20C11</title></circle>
+<circle cx="205" cy="404" r="2.65" fill="#c5ceca"><title>叶台歇脚 · R21C12</title></circle>
+<circle cx="205" cy="419" r="2.65" fill="#c5ceca"><title>回巢长风 · R22C12</title></circle>
+<circle cx="265" cy="359" r="2.65" fill="#c5ceca"><title>收翅急停 · R18C16</title></circle>
+<circle cx="205" cy="374" r="2.65" fill="#c5ceca"><title>侧风借力 · R19C12</title></circle>
+<circle cx="220" cy="404" r="2.65" fill="#c5ceca"><title>贴水巡航 · R21C13</title></circle>
+<circle cx="235" cy="329" r="2.65" fill="#c5ceca"><title>返巢余力尺 · R16C14</title></circle>
+<circle cx="250" cy="374" r="2.65" fill="#c5ceca"><title>转弯留速 · R19C15</title></circle>
+<circle cx="190" cy="374" r="2.65" fill="#c5ceca"><title>蹬叶起飞 · R19C11</title></circle>
+<circle cx="250" cy="329" r="2.65" fill="#c5ceca"><title>返程留力 · R16C15</title></circle>
+<circle cx="235" cy="404" r="2.65" fill="#c5ceca"><title>水纹看风 · R21C14</title></circle>
+<circle cx="220" cy="389" r="2.65" fill="#c5ceca"><title>林隙上升风 · R20C13</title></circle>
+<circle cx="220" cy="359" r="2.65" fill="#c5ceca"><title>树冠背风面 · R18C13</title></circle>
+<circle cx="190" cy="359" r="2.65" fill="#c5ceca"><title>弹枝起步 · R18C11</title></circle>
+<circle cx="235" cy="389" r="2.65" fill="#c5ceca"><title>贴干回旋 · R20C14</title></circle>
+<circle cx="190" cy="419" r="2.65" fill="#c5ceca"><title>蕨叶缓落 · R22C11</title></circle>
+<circle cx="250" cy="419" r="2.65" fill="#c5ceca"><title>逆风短渡 · R22C15</title></circle>
+<circle cx="235" cy="374" r="2.65" fill="#c5ceca"><title>岔风换轨 · R19C14</title></circle>
+<circle cx="205" cy="359" r="2.65" fill="#c5ceca"><title>春枝穿梢 · R18C12</title></circle>
+<circle cx="265" cy="374" r="2.65" fill="#c5ceca"><title>穿篱收翼 · R19C16</title></circle>
+<circle cx="265" cy="389" r="2.65" fill="#c5ceca"><title>丝标换向 · R20C16</title></circle>
+<circle cx="220" cy="419" r="2.65" fill="#c5ceca"><title>蛛网辨风 · R22C13</title></circle>
+<circle cx="250" cy="404" r="2.65" fill="#c5ceca"><title>篱边侧滑 · R21C15</title></circle>
+<circle cx="205" cy="344" r="2.65" fill="#c5ceca"><title>双篱风影 · R17C12</title></circle>
+<circle cx="250" cy="389" r="2.65" fill="#c5ceca"><title>篱门制动点 · R20C15</title></circle>
+<circle cx="265" cy="404" r="2.65" fill="#c5ceca"><title>出篱追风 · R21C16</title></circle>
+<circle cx="265" cy="419" r="2.65" fill="#c5ceca"><title>篱道折返 · R22C16</title></circle>
+<circle cx="205" cy="434" r="2.65" fill="#c5ceca"><title>旧路顺飞 · R23C12</title></circle>
+<circle cx="235" cy="419" r="2.65" fill="#c5ceca"><title>两地风记 · R22C14</title></circle>
+<circle cx="220" cy="449" r="2.65" fill="#c5ceca"><title>歇脚接程 · R24C13</title></circle>
+<circle cx="250" cy="434" r="2.65" fill="#c5ceca"><title>回湾顶风 · R23C15</title></circle>
+<circle cx="280" cy="419" r="2.65" fill="#c5ceca"><title>分段归风 · R22C17</title></circle>
+<circle cx="220" cy="434" r="2.65" fill="#c5ceca"><title>近路复航 · R23C13</title></circle>
+<circle cx="235" cy="434" r="2.65" fill="#c5ceca"><title>归路藏露 · R23C14</title></circle>
+<circle cx="265" cy="434" r="2.65" fill="#c5ceca"><title>宴前归航 · R23C16</title></circle>
+<circle cx="130" cy="344" r="2.65" fill="#c5ceca"><title>留粉候花 · R17C07</title></circle>
+<circle cx="175" cy="299" r="2.65" fill="#c5ceca"><title>护住嫩芽 · R14C10</title></circle>
+<circle cx="115" cy="344" r="2.65" fill="#c5ceca"><title>轮开花圃 · R17C06</title></circle>
+<circle cx="100" cy="359" r="2.65" fill="#c5ceca"><title>听花信 · R18C05</title></circle>
+<circle cx="85" cy="374" r="2.65" fill="#c5ceca"><title>两湾花潮 · R19C04</title></circle>
+<circle cx="160" cy="344" r="2.65" fill="#c5ceca"><title>湾口育苗床 · R17C09</title></circle>
+<circle cx="160" cy="299" r="2.65" fill="#c5ceca"><title>苇叶遮花 · R14C09</title></circle>
+<circle cx="115" cy="329" r="2.65" fill="#c5ceca"><title>浅沟分水 · R16C06</title></circle>
+<circle cx="145" cy="344" r="2.65" fill="#c5ceca"><title>借花传粉 · R17C08</title></circle>
+<circle cx="100" cy="329" r="2.65" fill="#c5ceca"><title>花湾水尺 · R16C05</title></circle>
+<circle cx="145" cy="314" r="2.65" fill="#c5ceca"><title>回程留花牌 · R15C08</title></circle>
+<circle cx="175" cy="359" r="2.65" fill="#c5ceca"><title>沿岸补苗线 · R18C10</title></circle>
+<circle cx="115" cy="314" r="2.65" fill="#c5ceca"><title>沟尾溢水 · R15C06</title></circle>
+<circle cx="160" cy="359" r="2.65" fill="#c5ceca"><title>渡口搁粉架 · R18C09</title></circle>
+<circle cx="175" cy="344" r="2.65" fill="#c5ceca"><title>林隙翻叶 · R17C10</title></circle>
+<circle cx="145" cy="299" r="2.65" fill="#c5ceca"><title>树冠引光 · R14C08</title></circle>
+<circle cx="175" cy="329" r="2.65" fill="#c5ceca"><title>橡果育床 · R16C10</title></circle>
+<circle cx="100" cy="314" r="2.65" fill="#c5ceca"><title>叶尖蓄露 · R15C05</title></circle>
+<circle cx="85" cy="329" r="2.65" fill="#c5ceca"><title>林荫花历 · R16C04</title></circle>
+<circle cx="130" cy="359" r="2.65" fill="#c5ceca"><title>异株选粉 · R18C07</title></circle>
+<circle cx="190" cy="329" r="2.65" fill="#c5ceca"><title>留给松鼠的一排 · R16C11</title></circle>
+<circle cx="130" cy="299" r="2.65" fill="#c5ceca"><title>山影接光 · R14C07</title></circle>
+<circle cx="160" cy="374" r="2.65" fill="#c5ceca"><title>篱面牵藤 · R19C09</title></circle>
+<circle cx="85" cy="299" r="2.65" fill="#c5ceca"><title>蛛网接露 · R14C04</title></circle>
+<circle cx="130" cy="314" r="2.65" fill="#c5ceca"><title>蛛丝缚苞 · R15C07</title></circle>
+<circle cx="115" cy="359" r="2.65" fill="#c5ceca"><title>篱门递粉 · R18C06</title></circle>
+<circle cx="145" cy="374" r="2.65" fill="#c5ceca"><title>分枝压条 · R19C08</title></circle>
+<circle cx="145" cy="359" r="2.65" fill="#c5ceca"><title>花篱挡风帘 · R18C08</title></circle>
+<circle cx="100" cy="344" r="2.65" fill="#c5ceca"><title>花隙听风铃 · R17C05</title></circle>
+<circle cx="130" cy="329" r="2.65" fill="#c5ceca"><title>隔格轮花 · R16C07</title></circle>
+<circle cx="70" cy="329" r="2.65" fill="#c5ceca"><title>庭院四地花历 · R16C03</title></circle>
+<circle cx="145" cy="389" r="2.65" fill="#c5ceca"><title>带苗回访 · R20C08</title></circle>
+<circle cx="100" cy="374" r="2.65" fill="#c5ceca"><title>封粉小包 · R19C05</title></circle>
+<circle cx="85" cy="344" r="2.65" fill="#c5ceca"><title>两地错峰 · R17C04</title></circle>
+<circle cx="70" cy="314" r="2.65" fill="#c5ceca"><title>花径共用水缸 · R15C03</title></circle>
+<circle cx="130" cy="374" r="2.65" fill="#c5ceca"><title>蜜宴留春 · R19C07</title></circle>
+<circle cx="70" cy="389" r="2.65" fill="#c5ceca"><title>四地接花信 · R20C03</title></circle>
+<circle cx="55" cy="389" r="2.65" fill="#c5ceca"><title>宴前鲜花床 · R20C02</title></circle>
+<circle cx="145" cy="224" r="2.65" fill="#c5ceca"><title>巢口点单 · R09C08</title></circle>
+<circle cx="160" cy="269" r="2.65" fill="#c5ceca"><title>留一罐样蜜 · R12C09</title></circle>
+<circle cx="145" cy="209" r="2.65" fill="#c5ceca"><title>双色拼蜜 · R08C08</title></circle>
+<circle cx="130" cy="194" r="2.65" fill="#c5ceca"><title>两张桌牌 · R07C07</title></circle>
+<circle cx="130" cy="179" r="2.65" fill="#c5ceca"><title>花宴试菜 · R06C07</title></circle>
+<circle cx="130" cy="209" r="2.65" fill="#c5ceca"><title>预订单木匣 · R08C07</title></circle>
+<circle cx="160" cy="209" r="2.65" fill="#c5ceca"><title>柜边试算板 · R08C09</title></circle>
+<circle cx="130" cy="269" r="2.65" fill="#c5ceca"><title>蜜饼压模 · R12C07</title></circle>
+<circle cx="130" cy="254" r="2.65" fill="#c5ceca"><title>石台醒蜜 · R11C07</title></circle>
+<circle cx="145" cy="239" r="2.65" fill="#c5ceca"><title>赶集时单 · R10C08</title></circle>
+<circle cx="145" cy="254" r="2.65" fill="#c5ceca"><title>柜台盲尝 · R11C08</title></circle>
+<circle cx="145" cy="194" r="2.65" fill="#c5ceca"><title>缺色换配方 · R07C08</title></circle>
+<circle cx="160" cy="254" r="2.65" fill="#c5ceca"><title>样柜隔板 · R11C09</title></circle>
+<circle cx="115" cy="209" r="2.65" fill="#c5ceca"><title>林缘产地签 · R08C06</title></circle>
+<circle cx="115" cy="269" r="2.65" fill="#c5ceca"><title>橡果慢烘 · R12C06</title></circle>
+<circle cx="130" cy="239" r="2.65" fill="#c5ceca"><title>同地两批样 · R10C07</title></circle>
+<circle cx="130" cy="224" r="2.65" fill="#c5ceca"><title>林市晨晚档 · R09C07</title></circle>
+<circle cx="100" cy="254" r="2.65" fill="#c5ceca"><title>林间点心盘 · R11C05</title></circle>
+<circle cx="115" cy="194" r="2.65" fill="#c5ceca"><title>预单换客 · R07C06</title></circle>
+<circle cx="160" cy="194" r="2.65" fill="#c5ceca"><title>按篮刻票 · R07C09</title></circle>
+<circle cx="100" cy="224" r="2.65" fill="#c5ceca"><title>林市常客簿 · R09C05</title></circle>
+<circle cx="100" cy="194" r="2.65" fill="#c5ceca"><title>篱下分巷订蜜 · R07C05</title></circle>
+<circle cx="115" cy="254" r="2.65" fill="#c5ceca"><title>蛛丝滤蜜 · R11C06</title></circle>
+<circle cx="85" cy="194" r="2.65" fill="#c5ceca"><title>篱院对签 · R07C04</title></circle>
+<circle cx="100" cy="239" r="2.65" fill="#c5ceca"><title>花露薄片 · R10C05</title></circle>
+<circle cx="115" cy="239" r="2.65" fill="#c5ceca"><title>篱巷比香 · R10C06</title></circle>
+<circle cx="115" cy="179" r="2.65" fill="#c5ceca"><title>客人分批提货 · R06C06</title></circle>
+<circle cx="145" cy="179" r="2.65" fill="#c5ceca"><title>两桌换菜 · R06C08</title></circle>
+<circle cx="85" cy="239" r="2.65" fill="#c5ceca"><title>蛛丝系礼 · R10C04</title></circle>
+<circle cx="70" cy="179" r="2.65" fill="#c5ceca"><title>四地订蜜帖 · R06C03</title></circle>
+<circle cx="115" cy="224" r="2.65" fill="#c5ceca"><title>庭院品鉴圈 · R09C06</title></circle>
+<circle cx="115" cy="164" r="2.65" fill="#c5ceca"><title>长桌分盘 · R05C06</title></circle>
+<circle cx="55" cy="194" r="2.65" fill="#c5ceca"><title>宴客预签 · R07C02</title></circle>
+<circle cx="115" cy="149" r="2.65" fill="#c5ceca"><title>今日备席匣 · R04C06</title></circle>
+<circle cx="130" cy="164" r="2.65" fill="#c5ceca"><title>来客回执簿 · R05C07</title></circle>
+<circle cx="100" cy="179" r="2.65" fill="#c5ceca"><title>宴日两次出摊 · R06C05</title></circle>
+<circle cx="40" cy="209" r="2.65" fill="#c5ceca"><title>蜜宴主人留席 · R08C01</title></circle>
+<circle cx="220" cy="284" r="2.65" fill="#c5ceca"><title>架起林缘栈桥 · R13C13</title></circle>
+<circle cx="235" cy="284" r="2.65" fill="#c5ceca"><title>林缘蜡坊 · R13C14</title></circle>
+<circle cx="220" cy="299" r="2.65" fill="#c5ceca"><title>修好花篱门 · R14C13</title></circle>
+<circle cx="235" cy="314" r="2.65" fill="#c5ceca"><title>挂起四园宴单 · R15C14</title></circle>
+<circle cx="235" cy="299" r="2.65" fill="#c5ceca"><title>摆好庭院蜜宴 · R14C14</title></circle>
+<circle cx="250" cy="239" r="4.8" fill="#326e60"><title>采蜜技巧 · R10C15</title></circle>
+<circle cx="250" cy="209" r="4.8" fill="#326e60"><title>双簇采蜜 · R08C15</title></circle>
+<circle cx="220" cy="194" r="5.3" fill="#fff5db" stroke="#a56a18" stroke-width="2.4"><title>花粉引路 · R07C13</title></circle>
+<circle cx="220" cy="164" r="5.3" fill="#fff5db" stroke="#a56a18" stroke-width="2.4"><title>串花 · R05C13</title></circle>
+<circle cx="310" cy="239" r="4.8" fill="#326e60"><title>利落振翅 · R10C19</title></circle>
+<circle cx="265" cy="224" r="4.8" fill="#326e60"><title>花香触角 · R09C16</title></circle>
+<circle cx="325" cy="239" r="5.3" fill="#fff5db" stroke="#a56a18" stroke-width="2.4"><title>闪身还击 · R10C20</title></circle>
+<circle cx="340" cy="224" r="5.3" fill="#fff5db" stroke="#a56a18" stroke-width="2.4"><title>分岔风 · R09C21</title></circle>
+<circle cx="280" cy="314" r="4.8" fill="#326e60"><title>蜜囊 · R15C17</title></circle>
+<circle cx="250" cy="344" r="4.8" fill="#326e60"><title>双翼 · R17C15</title></circle>
+<circle cx="160" cy="314" r="4.8" fill="#326e60"><title>花源 · R15C09</title></circle>
+<circle cx="205" cy="284" r="4.8" fill="#326e60"><title>开往紫花地 · R13C12</title></circle>
+<circle cx="175" cy="254" r="4.8" fill="#326e60"><title>好口碑 · R11C10</title></circle>
+<circle cx="235" cy="269" r="4.8" fill="#326e60"><title>庭院出巢 · R12C14</title></circle>
+<circle cx="205" cy="299" r="4.8" fill="#326e60"><title>备好花蜜 · R14C12</title></circle>
+<text x="496" y="120" font-size="20" fill="#236655" font-weight="600">首罐 · 0.33.2 已有</text>
+<text x="496" y="150" font-size="17" fill="#272e32" font-weight="400">庭院 → 池岸 → 紫花地 → 回家封罐</text>
+<text x="496" y="178" font-size="15" fill="#59666a" font-weight="400">10 个付费位置，14 档；出巢免费。</text>
+<path d="M496 202H861" stroke="#e2e7e5"/>
+<text x="496" y="239" font-size="20" fill="#986313" font-weight="600">封罐后 · 建议加 4 个首档</text>
+<text x="496" y="274" font-size="17" fill="#272e32" font-weight="400">采蜜　花粉引路 Ⅰ → 串花 Ⅰ</text>
+<text x="496" y="298" font-size="14" fill="#59666a" font-weight="400">看准花距，亲采三株，顺带收第四朵。</text>
+<text x="496" y="336" font-size="17" fill="#272e32" font-weight="400">取材　闪身还击 Ⅰ → 分岔风 Ⅰ</text>
+<text x="496" y="360" font-size="14" fill="#59666a" font-weight="400">侧飞躲扑击，再找一扇风扫到两只的角度。</text>
+<path d="M496 387H861" stroke="#e2e7e5"/>
+<text x="496" y="419" font-size="18" fill="#272e32" font-weight="600">在熟悉的花湾再飞一趟</text>
+<text x="496" y="446" font-size="15" fill="#59666a" font-weight="400">林缘、花篱与庭院蜜宴留给后续章节。</text>
+<circle cx="31" cy="475" r="4" fill="#326e60"/>
+<text x="43" y="480" font-size="13" fill="#272e32" font-weight="400">首罐</text>
+<circle cx="107" cy="475" r="4" fill="#fff5db" stroke="#a56a18" stroke-width="2"/>
+<text x="119" y="480" font-size="13" fill="#272e32" font-weight="400">建议新增</text>
+<circle cx="215" cy="475" r="3.5" fill="#c5ceca"/>
+<text x="227" y="480" font-size="13" fill="#272e32" font-weight="400">后续设计</text>
+</g></svg>

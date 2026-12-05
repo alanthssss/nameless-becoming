@@ -85,7 +85,13 @@
 
 ## 开发者公开试玩版里，能把哪些规则查到底
 
-Gagonfe 在 GX.games 发布的固定版本为 build 69，发布于 2025-08-29。该版本给出了可核验的规则全集。在技能树房间中有 **117 个具名技能格、521 个节点内档次、120 条前置箭头**。每格的等级上限、各级价格、币种、数值增量、所需前置已经抄成可筛选的数据表。117 格用到 55 个技能家族。十种语言共用 58 套家族名和说明，还有 3 套只在语言表出现。这里统计的是固定构建内的配置，62 格受试玩锁保护，另 55 个格共有 217 档，全部显式配置价合计 42,270 贝壳、27,475 废料。资源何时能获得还取决于出航与经营。[开发者发布页](https://gx.games/games/kvqb1o/shelldiver/) · [固定构建资源清单](https://play.gx.games/3109ca18-4c93-4b86-be2a-576df19d59e3/b7f32ef4-67f7-4012-ac65-e0057e25f232/157ffd07-2b01-4b2a-a05f-7a971ea207c8/runner.json) · [117 格逐级价格与前置](shelldiver-atlas/gx-demo-nodes.csv) · [58 个家族的中英名与用途](shelldiver-atlas/gx-demo-families.csv)
+**2025 年 8 月 27 日首发。** Gagonfe 当天宣布免费 Steam Demo 开放。Wanderbots 当天发布的试玩录像中，35:50 的目的地菜单第一排依次为 100、200、300 米，后三排显示试玩锁。36:00 实际进入「Ocean Shallows (300m)」。画面给出的范围是同一个浅海生态里的三段深度。玩家在海里追水母、拆废料、留氧返艇，回村上架收钱，再决定下次带什么装备。可对照 07:30 的捕捞、14:40 的技能树、34:50 的村店。[开发者首发原帖](https://bsky.app/profile/gagonfe.bsky.social/post/3lxexrm22uk2a) · [当天实录：海中捕捞](https://www.youtube.com/watch?v=rNEOLzrWAiQ&t=450s) · [分支树](https://www.youtube.com/watch?v=rNEOLzrWAiQ&t=880s) · [村店](https://www.youtube.com/watch?v=rNEOLzrWAiQ&t=2090s) · [目的地菜单](https://www.youtube.com/watch?v=rNEOLzrWAiQ&t=2150s) · [300 米进场](https://www.youtube.com/watch?v=rNEOLzrWAiQ&t=2160s)
+
+**10 月 Steam 新品节。** 开发者公布试玩包含前三处区域（regions）和 30 多种不同升级。公告没有逐项列出“种”的统计单位，也没有列出 8 月首日 Steam 包各格的购买上限。8 月录像能定位这三段深度，网页构建能逐项核对升级，三份证据各自保留时间和平台。[Gagonfe 的新品节公告](https://steamcommunity.com/games/3862670/announcements/detail/521978797993492854)
+
+**能买到什么。** 同期 GX 网页包有 54 个无试玩锁的付费位置、216 个付费档，另有免费潜艇 1 格 1 档。玩家可扩氧气或随身格、让气泡穿透、让拆料光束连锁，也能扩货架、加快卖货或提高水母售价。把赚来的钱花在随身格，会让下一趟能多装货；花在货架，则是让带回村的货更好卖。[GX 逐格锁标、效果与各档价格](shelldiver-atlas/gx-demo-nodes.csv)
+
+GX.games 记录的首发日是 2025-08-27，最后更新日是 08-29。以下配置来自可固定复查的网页 build 69。在技能树房间中有 **117 个具名技能格、521 个节点内档次、120 条前置箭头**。每格的等级上限、各级价格、币种、数值增量、所需前置已经抄成可筛选的数据表。117 格用到 55 个技能家族。十种语言共用 58 套家族名和说明，还有 3 套只在语言表出现。这里统计的是固定构建内的配置，62 格受试玩锁保护，另 55 个格共有 217 档，全部显式配置价合计 42,270 贝壳、27,475 废料。资源何时能获得还取决于出航与经营。[开发者发布页](https://gx.games/games/kvqb1o/shelldiver/) · [固定构建资源清单](https://play.gx.games/3109ca18-4c93-4b86-be2a-576df19d59e3/b7f32ef4-67f7-4012-ac65-e0057e25f232/157ffd07-2b01-4b2a-a05f-7a971ea207c8/runner.json) · [117 格逐级价格与前置](shelldiver-atlas/gx-demo-nodes.csv) · [58 个家族的中英名与用途](shelldiver-atlas/gx-demo-families.csv)
 
 同一张图把两种解锁节奏结合起来。63 条箭头只要求前置买到一级，57 条要求前置满级；有多个前置时要全部满足。潜艇有四个出边，分别通向耗氧减免、气泡伤害、售价、随身格。沿这些关系从潜艇可达 117 格，四处需要双前置。一级即开适合尽早展示方向，满级才开则让集中投资有回报。这是对配置作用的分析。试玩版的 Chest Speed 给出 400%，正式版 S11 录像的同名节点显示 250%；Store Speed I 也有 60% 对 100% 的差异。因此，两个版本各自保留自己的账，试玩版的完整性不能补齐正式版缺值。[120 条源端点、目标和条件](shelldiver-atlas/gx-demo-room-arrows.csv) · [正式版 19:39 的节点](https://www.youtube.com/watch?v=S7EaREatF4w&t=1179s)
 
