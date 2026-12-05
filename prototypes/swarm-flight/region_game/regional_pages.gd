@@ -14,6 +14,7 @@ var complete: Control
 var complete_primary: Button
 var complete_settings: Button
 var complete_cost: Label
+var journal_specimen_note: Label
 var journal_expand: Button
 var map_locked: Label
 
@@ -50,7 +51,7 @@ func _build_menu() -> void:
 	menu_slots = page.button("选择存档",Rect2(257,270,170,115),driver.open_slots,19,"files",66)
 	menu_restart = page.button("新的一轮",Rect2(53,386,170,115),ask_restart,19,"reel",66)
 	menu_quit = page.button("",Rect2(257,386,170,115),driver.quit_game,19,"gate",66)
-	menu_footer = page.label("Demo "+("0.33.4" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
+	menu_footer = page.label("Demo "+("0.33.6" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
 	menu_key = page.label("",Rect2(270,514,150,28),16,HORIZONTAL_ALIGNMENT_RIGHT)
 	if driver.slots_enabled: _build_slots()
 	var medal := _plate("complete")
@@ -140,7 +141,7 @@ func _refresh_regions() -> void:
 	meadow_button.disabled = locked
 	map_locked.visible = home and locked
 	home_button.visible = not home
-	pond_info.text = "蓝花蜜　·　每份 1 金币\n振翅击退小蚊，蚊翅鳞入袋。"
+	pond_info.text = "蓝花蜜　·　每份 1 金币\n蝴蝶飞走时，抖落的蝶粉会入袋。"
 	meadow_info.text = "紫花蜜　·　每份 3 金币\n"+("在成长手册解锁这条花路。" if locked else "回身时振翅，击退画眉得羽。") if home else "花蜜与材料随身带回。"
 
 func _build_journal() -> void:
@@ -159,13 +160,16 @@ func _build_journal() -> void:
 	journal_return_notes = page.label("",Rect2(502,416,365,67),16)
 	journal_return_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	journal_return_notes.hide()
+	journal_specimen_note = page.label("蝴蝶掠过蓝花，翅尖扬起一小团蝶粉。",Rect2(502,416,365,67),16)
 
 func _toggle_return() -> void:
 	journal_return_notes.visible = not journal_return_notes.visible
+	journal_specimen_note.visible = not journal_meadow and not journal_return_notes.visible
 	journal_expand.text = "归途须知　−" if journal_return_notes.visible else "归途须知　＋"
 
 func _select_journal_region(meadow: bool) -> void:
 	journal_meadow = meadow
+	journal_specimen_note.visible = not meadow and not journal_return_notes.visible
 	journal.art.texture = Plate.texture("guide-violet" if meadow else "guide")
 	for i in journal_regions.size():
 		var tint := Color("fcf1d5") if (i==1)==meadow else Plate.INK

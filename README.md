@@ -1,8 +1,8 @@
 # Honey 与早期游戏原型
 
-**Honey · 当前 Mac Demo 0.33.4。** 从庭院为蜂巢备第一罐蜜。在池岸采蓝蜜、振翅取鳞，回蜜铺交售，再选一项改变下一趟飞法的成长。开到紫花地后，入口能先采一朵紫花，深处的画眉能给羽毛。学到双簇可以回池岸陶罐旁一次采两朵。备粮后回庭院亲手封罐，还能继续飞。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前试玩重点](docs/design/solar-term-campaign-production-spec.md#production-now) · [首罐实机与 Mac 包](docs/production/region-greybox-receipt.md#first-jar-0334)
+**Honey · 当前 Mac Demo 0.33.6。** 从庭院为蜂巢备第一罐蜜。在池岸采蓝蜜，朝守花的蝴蝶振翅，它飞开时蝶粉直接入包，回蜜铺交售，再选一项改变下一趟飞法的成长。开到紫花地后，入口能先采一朵紫花，深处的画眉能给羽毛。学到双簇可以回池岸陶罐旁一次采两朵。备粮后回庭院亲手封罐，还能继续飞。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前试玩重点](docs/design/solar-term-campaign-production-spec.md#production-now) · [池岸蝴蝶实机与 Mac 包](docs/production/region-greybox-receipt.md#pond-butterfly-0336)
 
-**池岸河狸 · 首关一簇蓝花的 Mac 试玩（0.1.0）。** 河狸叼着柳枝游到蓝花边。飞近枝梢，侧身让过柳枝，看到提示按 Q，松动的木片直接入包。也可绕去另一朵蓝花按住 E 采蜜。打开映像即能练这一簇。[试玩包与实测](docs/production/region-greybox-receipt.md#pond-beaver-trial)
+**池岸河狸 · 早期单簇对照试玩（0.1.0，已结束）。** 河狸叼着柳枝游到蓝花边。飞近枝梢，侧身让过柳枝，看到提示按 Q，松动的木片直接入包。也可绕去另一朵蓝花按住 E 采蜜。打开映像即能练这一簇。[试玩包与实测](docs/production/region-greybox-receipt.md#pond-beaver-trial)
 
 **林缘追栗 · 后续区域的独立试玩（Mac 0.1.2）。** 从侧前方拦住花栗鼠，按 Q 振翅命中，掉下的橡果会自动入包。首关正式 Demo 从池岸采蜜开始。[试玩包与操作](docs/production/region-greybox-receipt.md#chipmunk-run)
 

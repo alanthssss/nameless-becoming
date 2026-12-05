@@ -25,10 +25,10 @@ func check_material_economy() -> void:
 	var m=RegionModel.new()
 	m.coins=100
 	m.materials.fiber=1
-	check(m.buy("gather1") and m.buy("bag1") and not m.can_buy("wings1"),"second scale needed")
+	check(m.buy("gather1") and m.buy("bag1") and not m.can_buy("wings1"),"two portions of pollen needed")
 	check(m.transition_to("pond"),"enter blue flowers")
 	earn_material(m)
-	check(m.buy("wings1") and m.materials.fiber==0 and m.max_energy()==50,"scales pay for wings")
+	check(m.buy("wings1") and m.materials.fiber==0 and m.max_energy()==50,"pollen pays for wings")
 	check(m.buy("meadow") and m.transition_to("meadow"),"new wings count toward opening violet")
 	m.materials.fiber=4
 	m.materials.resin=1

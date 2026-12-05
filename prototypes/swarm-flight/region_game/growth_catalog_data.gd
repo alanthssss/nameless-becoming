@@ -179,7 +179,7 @@ const DATA := {
 		},
 		{
 			"id": "reed_flick",
-			"name": "挑鳞落点",
+			"name": "顺风扬粉",
 			"branch": "forage",
 			"stage": "mid",
 			"ring": 3,
@@ -984,7 +984,7 @@ const DATA := {
 		{
 			"id": "reed_flick1",
 			"cell": "reed_flick",
-			"name": "挑鳞落点 Ⅰ",
+			"name": "顺风扬粉 Ⅰ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -999,13 +999,13 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "击退小蚊时，可用出手方向调整蚊翅鳞的落点。最远 44 单位。",
-			"feedback": "鳞片沿最后一次振翅的方向飘开。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "reed_flick2",
 			"cell": "reed_flick",
-			"name": "挑鳞落点 Ⅱ",
+			"name": "顺风扬粉 Ⅱ",
 			"stage": "mid",
 			"branch": "forage",
 			"cost": {
@@ -1020,8 +1020,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "击退小蚊时，可用出手方向调整蚊翅鳞的落点。最远 68 单位。",
-			"feedback": "鳞片沿最后一次振翅的方向飘开。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "resin_pull1",
@@ -1041,8 +1041,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "贴着飘下的画眉羽飞，借回旋的风把它带向自己。可带动 76 单位内的羽毛。",
-			"feedback": "羽轴朝飞行方向偏转，接到才入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "resin_pull2",
@@ -1062,8 +1062,8 @@ const DATA := {
 			"requires_world": {
 				"sealed": true
 			},
-			"effect_text": "贴着飘下的画眉羽飞，借回旋的风把它带向自己。可带动 92 单位内的羽毛。",
-			"feedback": "羽轴朝飞行方向偏转，接到才入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "fork1",
@@ -1126,8 +1126,8 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "点按互动，牵引附近已掉落的鳞片与羽毛。100 单位内至多 2 件。",
-			"feedback": "掉落物绕弧接近蜜蜂，碰到后入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "catch_net2",
@@ -1148,8 +1148,8 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "点按互动，牵引附近已掉落的鳞片与羽毛。140 单位内至多 3 件。",
-			"feedback": "掉落物绕弧接近蜜蜂，碰到后入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "split_seam1",
@@ -1171,8 +1171,8 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "击退守花生物后，及时追接可多收一份同种材料。每趟前 2 次，落物后 1.2 秒内。",
-			"feedback": "第二份鳞或羽独立入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "split_seam2",
@@ -1193,8 +1193,8 @@ const DATA := {
 				"sealed": true,
 				"lantern_lit": true
 			},
-			"effect_text": "击退守花生物后，及时追接可多收一份同种材料。每趟前 3 次，落物后 1.8 秒内。",
-			"feedback": "第二份鳞或羽独立入袋。"
+			"effect_text": "后续成长效果待定。",
+			"feedback": "守花生物飞开时，地区材料直接入包。"
 		},
 		{
 			"id": "pleats1",

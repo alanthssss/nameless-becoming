@@ -32,7 +32,7 @@ func upgrade_defs() -> Array:
 func resource_rank() -> int: return 2 if "supply2" in owned else 1 if "supply1" in owned else 0
 
 func material_name(kind: String) -> String:
-	return "蚊翅鳞" if kind=="fiber" else "画眉羽"
+	return "蝶粉" if kind=="fiber" else "画眉羽"
 
 func locked_reason(id: String) -> String:
 	if id == "shortcut": return "这片花路没有近道"
@@ -205,6 +205,7 @@ func _translate_event(e: Dictionary) -> void:
 	elif kind == "material_picked":
 		emit("material",at,1)
 		events[-1].type = "fiber" if area == "pond" else "resin"
+		events[-1].guard_slot = e.id
 	elif kind == "pulse_empty":
 		emit("pulse_empty",p)
 		events[-1].direction = e.direction

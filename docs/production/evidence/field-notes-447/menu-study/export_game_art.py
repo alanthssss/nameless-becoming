@@ -1,5 +1,4 @@
 """Split the approved art into unlettered live surfaces. Run with Pillow, Node, cwebp and librsvg."""
-import base64
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
@@ -96,15 +95,8 @@ def pages(work):
         outline("slot-"+name,bounds,f"translate(436 {y})",contour,3.5)
     for name in ["restart","complete","guide","guide-violet","routes","routes-open"]:
         root=read(name)
-        if name.startswith("guide"):
-            meadow = name == "guide-violet"
-            old, title, art = ("树脂", "画眉羽", "hwamei-feather") if meadow else ("纤维", "蚊翅鳞", "wing-scale")
-            next(n for n in root.iter(SVG+"text") if n.text == old).text = title
-            specimen = next(n for n in root.iter(SVG+"image") if n.get("x") == "494")
-            specimen.set(LINK, "data:image/webp;base64," + base64.b64encode(
-                (field.ART / f"honey-{art}.webp").read_bytes()).decode())
         keep = {"complete":["蜂巢储粮","花蜜，备好了","蜂舞广场的同伴正在等你。"],
-                "guide":["花路手册","蓝花蜜","蚊翅鳞","紫花蜜","画眉羽","每份 1 金币","每份 3 金币"],
+                "guide":["花路手册","蓝花蜜","蝶粉","紫花蜜","画眉羽","每份 1 金币","每份 3 金币"],
                 "routes":["庭院"]}.get(name.split("-")[0],[])
         if name in ["routes","routes-open"]:
             left = name=="routes"

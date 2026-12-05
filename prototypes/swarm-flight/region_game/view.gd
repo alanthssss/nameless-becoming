@@ -139,8 +139,18 @@ func _show_pickup(event: Dictionary) -> void:
 	var label := harvest_texts[-1]
 	label.text = "%s +%d" % [FieldNotesStyle.PICKUP_NAMES[event.type], event.amount]
 	label.color = FieldNotesStyle.PICKUP_COLORS[event.type]
-	if event.kind == "harvest":
-		var mote := nectar_motes[-1]
+	var mote := nectar_motes[-1]
+	if event.type == "fiber":
+		# Credit is immediate. Only the visible grains linger as the butterfly flutters clear.
+		mote.duration = .55
+		var slot: int = event.get("guard_slot", -1)
+		if model.field != null and slot >= 0 and slot < model.field.guards.size():
+			var guard = model.field.guards[slot]
+			label.flight_bounds = Rect2(guard.flee_position(0), Vector2.ZERO).expand(guard.flee_position(1)).grow(26)
+			var tip := CreatureArt.LIFTED_WING_TIP * Vector2(guard.flee_side, 1)
+			mote.from = guard.flee_position(CreatureArt.POLLEN_RELEASE) + tip
+			mote.age = -guard.times().flee * CreatureArt.POLLEN_RELEASE
+	elif event.kind == "harvest":
 		mote.from = event.pos
 		mote.color = label.color
 
@@ -316,7 +326,7 @@ func _draw() -> void:
 func _draw_guard(guard) -> void:
 	var at: Vector2 = guard.position()
 	var facing: float = guard.facing()
-	var beat := 0.0 if reduced_motion else sin(clock*(8 if guard.bird else 22))
+	var beat := 0.0 if reduced_motion else sin(clock*(8 if guard.bird else 13) + (0.0 if guard.bird else guard.slot))
 	var height := 1.0+beat*.035
 	var pitch := .12 if guard.state=="warn" else 0.0
 	var tint := Color.WHITE
@@ -332,7 +342,7 @@ func _draw_guard(guard) -> void:
 			pitch += kick*.18*signf(away.x)*facing
 	if guard.state=="flee": tint.a = 1.0-smoothstep(.65,1.0,guard.ratio())
 	draw_set_transform(_world_offset+at+Vector2(0,beat*1.6),pitch*facing,Vector2(facing,height))
-	CreatureArt.draw_guard(self,area_key,guard.state,tint)
+	CreatureArt.draw_guard(self,area_key,guard.state,tint,guard.ratio(),beat)
 	draw_set_transform(_world_offset)
 	if guard.state == "warn":
 		var axis: Vector2 = guard.direction()
@@ -614,7 +624,8 @@ func _draw_resource_feedback() -> void:
 	var target = field.pulse_target(aim_direction)
 	var can_gather: bool = not focus.is_empty() and int(focus.stock)>0 and field.cargo<field.capacity() and not field.guard_blocks(focus.id)
 	if target != null and (not can_gather or (field.flower_guard(focus.id)==target and not model.harvest_needs_release)):
-		var label: String = "画眉回身 · 振翅" if target.bird and target.state=="recover" else "振翅击"+target.name_text()
+		var label := "振翅扬粉"
+		if target.bird: label = "画眉回身 · 振翅" if target.state=="recover" else "振翅击画眉"
 		_field_note(target.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
 	elif not focus.is_empty():
 		_draw_nectar_status(focus,true)
@@ -683,11 +694,13 @@ func _draw_region_effects() -> void:
 	var pose := _field_bee_pose()
 	var pocket := _bag_position(pose.p,pose.face,pose.size)
 	for mote in nectar_motes:
-		if mote.age < 0: continue
+		if reduced_motion or mote.age < 0: continue
 		var t: float = clampf(mote.age/mote.duration,0,1)
+		if mote.get("material") == "fiber":
+			_draw_falling_pollen(mote.from, pocket, t)
+			continue
 		var q: Vector2 = mote.from.lerp(pocket,smoothstep(0,1,t))
-		if not reduced_motion: q.y -= sin(t*PI)*26
-		if reduced_motion: continue
+		q.y -= sin(t*PI)*26
 		if mote.has("material"):
 			CreatureArt.draw_material(self,mote.material,q,26*(1-t*.30))
 		else:
@@ -706,6 +719,15 @@ func _draw_region_effects() -> void:
 			var tone: Color = mote.color
 			tone.a = (1-t)*.65
 			_ellipse(at,Vector2(2.7,1.4),tone)
+
+func _draw_falling_pollen(origin: Vector2, pocket: Vector2, t: float) -> void:
+	# A loose pinch falls under its own weight before the grains converge on the bag.
+	var fall := smoothstep(0.0, .55, t)
+	var gather := smoothstep(.35, 1.0, t)
+	for offset: Vector2 in [Vector2(-8, 14), Vector2(4, 18), Vector2(-1, 9), Vector2(9, 11)]:
+		var grain := (origin + offset * fall).lerp(pocket, gather)
+		draw_circle(grain, 2.1, Color("799a99"), true, -1, true)
+		draw_circle(grain - Vector2(.4, .5), 1.5, Color("e2efdf"), true, -1, true)
 
 # The curved rim is widest at its crest and closes to a fine tip at each end.
 func _draw_wing_stroke(stroke: Dictionary) -> void:
@@ -764,6 +786,10 @@ func pickup_label_layout() -> Array[Rect2]:
 	if is_instance_valid(interface) and is_instance_valid(interface.get("field_hud")):
 		occupied.append_array(interface.field_hud.pickup_obstacles())
 	var safe := get_viewport_rect().grow(-6)
+	for item in harvest_texts:
+		if item.has("flight_bounds"):
+			var flight: Rect2 = item.flight_bounds
+			occupied.append(Rect2((flight.position - model.camera_offset) * MeadowLayout.FIELD_ZOOM, flight.size * MeadowLayout.FIELD_ZOOM))
 	for item in harvest_texts:
 		var extent := feedback_font.get_string_size(item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, PICKUP_FONT_SIZE).ceil() + Vector2(10, 12)
 		var origin: Vector2 = (item.p - model.camera_offset) * MeadowLayout.FIELD_ZOOM

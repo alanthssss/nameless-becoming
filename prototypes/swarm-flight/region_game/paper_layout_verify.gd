@@ -225,7 +225,7 @@ func check_courtyard() -> void:
 		game.model.cargo = cargo
 		await mode("shop")
 		scan("shop "+str(cargo),ui.shop)
-	game.home_return_summary = "救援带回 · 蓝花蜜 3 · 紫花蜜 2\n损失 · 蓝花蜜 2 · 紫花蜜 2\n材料保留 · 蚊翅鳞 15 · 画眉羽 8"
+	game.home_return_summary = "救援带回 · 蓝花蜜 3 · 紫花蜜 2\n损失 · 蓝花蜜 2 · 紫花蜜 2\n材料保留 · 蝶粉 15 · 画眉羽 8"
 	game.home_sale_summary = "已交付 · 蓝花蜜 3 · 紫花蜜 2\n获得 9 金币"
 	game.model.cargo = {"blue":0,"rose":0}
 	await mode("shop")

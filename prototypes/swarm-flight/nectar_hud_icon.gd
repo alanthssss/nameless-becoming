@@ -17,7 +17,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if not preview:
-		if kind in ["wing_scale","feather"]:
+		if kind in ["butterfly_powder","feather"]:
 			preload("res://region_game/creature_art.gd").draw_material(self,kind,size*.5,minf(size.x,size.y))
 		else: Art.icon(self,kind,size*.5,14)
 		return

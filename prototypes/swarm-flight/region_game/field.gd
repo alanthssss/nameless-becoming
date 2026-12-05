@@ -338,7 +338,7 @@ func take_material(slot: int, at: Vector2) -> void:
 	material_count += 1
 	_event("material_picked",slot)
 	events[-1].world_target = at
-	last_action = "画眉羽 +1" if region == "violet" else "蚊翅鳞 +1"
+	last_action = "画眉羽 +1" if region == "violet" else "蝶粉 +1"
 
 func step(delta: float, motion: Vector2, collect: bool, space_held := false, pulse := false, aim := Vector2.ZERO, entry_pressed := false) -> void:
 	if not pulse: _beat_shown = false
@@ -440,9 +440,11 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	elif data.has("guard"):
 		if data.region!="pond" or not data.guard is Dictionary or not _valid_guard(data.guard): return false
 	if not super.restore(data,allow_gate_arrival): return false
+	last_action = last_action.replace("蚊翅鳞","蝶粉").replace("银翅粉","蝶粉").replace("小蚊","蝴蝶")
 	supply_rank = int(data.supply_rank)
 	if modern:
 		guards = next_guards
+		for guard in guards: guard.flower_clock = elapsed
 		guard_hurt_left = data.hurt_left
 		_guard_protection = data.protection
 	else:
@@ -483,7 +485,7 @@ static func _valid_protection(data: Dictionary) -> bool:
 
 static func _valid_guard(guard: Dictionary) -> bool:
 	var legacy := not guard.has("version")
-	var times := OLD_GUARD_TIMES if legacy else Guard.MOSQUITO
+	var times := OLD_GUARD_TIMES if legacy else Guard.BUTTERFLY
 	if not guard.get("state") is String: return false
 	if not _number(guard.get("time")) or guard.time < 0: return false
 	if times.has(guard.state):

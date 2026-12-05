@@ -171,10 +171,10 @@ function journal(meadow,expanded){
   b+=img(meadow?'collection-violet-bloom.webp':'collection-blue-bloom.webp',492,128,114,110,'xMidYMid meet',250)
   b+=thread('M585 207 Q611 211 619 190','#b49a63',1.1)+rivet(616,192,2.4)
   b+=head(x,173,meadow?'紫花蜜':'蓝花蜜',26)+t(x,203,meadow?'靠近紫花，按住 E。':'花心发亮时，按住 E。',17)+t(x,250,meadow?'每份 3 金币':'每份 1 金币',17,'#795b31')
-  b+=img(meadow?'collection-resin-source.webp':'collection-fiber-source.webp',494,251,111,116,'xMidYMid meet',250)
-  b+=p('M525 318 l26 8 -3 8 -26 -9Z','#d4bc87','#bfa270',.7)
+  b+=img(meadow?'honey-hwamei-feather.webp':'honey-butterfly-powder.webp',494,251,111,116,'xMidYMid meet',250)
+  if (meadow) b+=p('M525 318 l26 8 -3 8 -26 -9Z','#d4bc87','#bfa270',.7)
   b+=thread('M576 327 Q607 336 619 317','#b49a63',1.1)+rivet(617,319,2.4)
-  b+=head(x,289,meadow?'树脂':'纤维',26)+t(x,319,meadow?'Q 掀开树皮，':'Q 振松种穗，',17)+t(x,345,meadow?'贴近后按住 E 收树脂。':'飞近飘绒收纤维。',17)
+  b+=head(x,289,meadow?'画眉羽':'蝶粉',26)+t(x,319,meadow?'趁画眉回身时振翅，':'靠近蝴蝶，按 Q 振翅，',17)+t(x,345,meadow?'画眉羽直接入包。':'它转身飞开，蝶粉入包。',17)
   const leaf='M11 2 Q113 0 203 3 L215 17 204 33 10 35 Q1 35 1 24 V10 Q1 4 11 2Z'
   b+=g(499,374,1,face(leaf,'#eddbb2','#b39968',2)+p(leaf,'none',teal,2.8)+t(15,24,expanded?'归途须知　−':'归途须知　＋',18,dark,serif,650))
   if(expanded)b+=t(503,444,'从入口木牌返程。续航耗尽会损失一半花蜜，',16,muted)+t(503,470,'材料、金币与成长保留。',16,muted)
