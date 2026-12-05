@@ -1,9 +1,9 @@
 extends RefCounted
 const BODY := 20
-const PICKUP_NAMES := {"blue": "蓝花蜜", "rose": "紫花蜜", "fiber": "蝶粉", "resin": "画眉羽"}
+const PICKUP_NAMES := {"blue": "蓝花蜜", "rose": "紫花蜜", "fiber": "蝶粉", "resin": "画眉羽", "acorn":"橡果", "silk":"蛛丝"}
 const PICKUP_COLORS := {
 	"blue": Color("b9edff"), "rose": Color("f0c7ff"),
-	"fiber": Color("bce0de"), "resin": Color("ffc47f"),
+	"fiber": Color("bce0de"), "resin": Color("ffc47f"), "acorn":Color("f0a865"), "silk":Color("e5e6f3"),
 }
 
 func field_caption(label: Label) -> void:

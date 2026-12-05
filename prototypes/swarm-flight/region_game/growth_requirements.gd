@@ -3,8 +3,8 @@ extends VBoxContainer
 const READY_INK := Color("395538")
 const MISSING_INK := Color("803d23")
 const INK := Color("443822")
-const RESOURCE_NAMES := {"coins":"金币","fiber":"蝶粉","resin":"画眉羽"}
-const RESOURCE_SOURCES := {"coins":"回庭院交售花蜜","fiber":"在池岸振翅让蝴蝶飞开","resin":"在紫花地振翅击退画眉"}
+const RESOURCE_NAMES := {"coins":"金币","fiber":"蝶粉","resin":"画眉羽","acorn":"橡果","silk":"蛛丝"}
+const RESOURCE_SOURCES := {"coins":"回庭院交售花蜜","fiber":"在池岸振翅让蝴蝶飞开","resin":"在紫花地振翅击退画眉","acorn":"在林缘收取橡果","silk":"在花篱收取蛛丝"}
 var ui
 var links: Array[Button] = []
 var open_group := ""
@@ -16,7 +16,7 @@ var shown_rows: Array = []
 static func rank_name(board, rank_id: String) -> String:
 	var rank: Dictionary = board.ranks_by_id[rank_id]
 	var levels: Array = board.entries[rank.cell].ranks
-	var name: String = board.model.upgrade(rank_id).name if rank.stage == "demo" else rank.name
+	var name: String = board.model.upgrade(rank_id).get("name",rank.name)
 	return "%s（第 %d 档）" % [name,levels.find(rank_id)+1] if levels.size()>1 else name
 
 static func rows_for(board, rank_id: String) -> Array:
@@ -33,22 +33,14 @@ static func rows_for(board, rank_id: String) -> Array:
 		else:
 			caption = "累计学会 %d 档 · %d / %d" % [group.minimum,mini(group.owned_count,group.minimum),group.minimum]
 		result.append({"kind":"skill","met":group.met,"text":caption,"targets":ids})
-	var world: Dictionary = rank.get("requires_world",{})
-	if world.get("visited_meadow",false):
-		result.append({"kind":"world","met":m.visited_meadow,"text":"到过紫花地" if m.visited_meadow else "从庭院出发去一次紫花地","targets":[]})
-	var sold: int = world.get("min_lifetime_violet_sold",0)
-	if sold>0:
-		result.append({"kind":"world","met":m.rose_sold>=sold,"text":"回庭院交售紫蜜 · %d / %d 份" % [mini(m.rose_sold,sold),sold],"targets":[]})
-	if world.get("sealed",false):
-		result.append({"kind":"world","met":m.completed,"text":"在庭院封罐","targets":[]})
-	if world.get("lantern_lit",false):
-		result.append({"kind":"world","met":false,"text":"点亮花径灯（后续章节）","targets":[]})
-	# Planned ranks use the printed estimate. The first fourteen use the running
-	# model, whose prices differ from the planning sheet at several ranks.
-	var cost: Dictionary = m.upgrade(rank_id) if rank.stage == "demo" else rank.cost
-	for unit in RESOURCE_NAMES:
-		var price: int = cost.get("cost" if unit == "coins" and rank.stage == "demo" else unit,0)
-		var held: int = m.coins if unit=="coins" else m.materials.get(unit,0)
+	for item in m.rank_world_conditions(rank_id):
+		result.append({"kind":"world","met":item.met,"text":item.text,"targets":[]})
+	var definition: Dictionary = m.upgrade(rank_id)
+	var wallet: Array = m.growth_wallet()
+	for i in board.UNITS.size():
+		var unit: String = board.UNITS[i]
+		var price: int = definition.get("cost" if unit=="coins" else unit,rank.price[i])
+		var held: int = wallet[i]
 		if held < price:
 			result.append({"kind":"cost","met":false,"text":"还差 %d %s · %s" % [price-held,RESOURCE_NAMES[unit],RESOURCE_SOURCES[unit]],"targets":[]})
 	var missing := result.filter(func(item): return not item.met)
@@ -106,7 +98,7 @@ func _add_row(item: Dictionary) -> void:
 		trigger.set_meta("group",key)
 		if expanded:
 			for id in ids:
-				var owned: bool = id in ui.board.model.owned
+				var owned: bool = ui.board.learned(id)
 				_link("    "+("✓ " if owned else "◇ ")+rank_name(ui.board,id)+"  →",READY_INK if owned else INK,ui.follow_growth_rank.bind(id),"在树上查看此档")
 
 func _link(words: String, ink: Color, callback: Callable, hint: String) -> Button:

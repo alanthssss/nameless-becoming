@@ -18,7 +18,7 @@ func setup(interface: Control) -> void:
 	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture(display,patch(Rect2(280,330,197,166)),Rect2(79,182,197,166))
 	picture(display,patch(Rect2(273,143,116,10)),Rect2(117,433,116,10))
-	var version := "Demo 0.33.8" if OS.has_feature("pond_feedback") else "Demo 0.29.0"
+	var version: String = ui.BUILD_LABEL
 	var name_line := line(display, ui.driver.DISPLAY_NAME, 32, Color("71583a"))
 	name_line.add_theme_font_override("font",face)
 	name_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

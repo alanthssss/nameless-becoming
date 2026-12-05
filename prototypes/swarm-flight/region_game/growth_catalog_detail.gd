@@ -1,6 +1,6 @@
 extends RefCounted
 ## Add rank browsing to the existing fixed-price page. The original detail
-## renderer remains the source of truth for the next real purchase.
+## renderer supplies the original first-jar action illustrations.
 const INK := Color("503e29")
 const MOSS := Color("637854")
 
@@ -43,11 +43,15 @@ static func add_cost_stock(ui) -> void:
 	flow.add_theme_constant_override("h_separation",12)
 	flow.add_theme_constant_override("v_separation",0)
 	ui.detail_cost_row.add_child(flow)
+	for unit in ["acorn","silk"]:
+		var price: HBoxContainer = ui.row(ui.detail_cost_row,2)
+		var amount: Label = ui.text_line(price,"",17,INK)
+		ui.detail_costs[unit] = amount
 	for unit in ui.detail_costs:
 		var amount: Label = ui.detail_costs[unit]
 		var price: HBoxContainer = amount.get_parent()
 		price.reparent(flow,false)
-		price.get_child(0).custom_minimum_size = Vector2(25,25)
+		if unit not in ["acorn","silk"]: price.get_child(0).custom_minimum_size = Vector2(25,25)
 		amount.add_theme_font_size_override("font_size",17)
 		ui.cost_stock[unit] = ui.text_line(price,"",16,INK)
 
@@ -56,7 +60,7 @@ static func update_cost_stock(ui, rank: Dictionary) -> void:
 		var label: Label = ui.cost_stock[unit]
 		var key: String = "coins" if unit=="coin" else unit
 		var name: String = preload("res://region_game/growth_requirements.gd").RESOURCE_NAMES[key]
-		var held: int = ui.driver.model.coins if key=="coins" else ui.driver.model.materials.get(key,0)
+		var held: int = ui.driver.model.growth_wallet()[ui.board.UNITS.find(key)]
 		label.text = name
 		var price: int = rank.cost.get(key,0)
 		var group: Control = label.get_parent()
@@ -70,18 +74,23 @@ static func update(ui,id: String) -> bool:
 	if not ui.board.has_method("inspect_data") or ui.board.selected != id: return false
 	var data: Dictionary = ui.board.inspect_data()
 	sync_rank_controls(ui)
-	# These old, unpurchasable previews depended on chasing a world drop.
-	var obsolete_pickup: bool = data.planned and id in ["reed_flick","resin_pull","catch_net","split_seam"]
-	ui.detail_effect.visible = not obsolete_pickup
-	if data.state == "next":
-		ui.detail_effect.add_theme_font_size_override("font_size",19)
-		return false
+	ui.detail_effect.show()
 	ui.detail_effect.add_theme_font_size_override("font_size",18)
 	ui.detail_title.text = data.name
 	ui.detail_level.text = "%d / %d" % [ui.board.rank_of(id),data.rank_count]
-	ui.detail_preview.hide()
-	ui.detail_effect.text = "" if obsolete_pickup else data.effect_text
-	ui.detail_effect.tooltip_text = "" if obsolete_pickup else data.feedback
+	var values := {"gather":[1.8,1.2,.8],"bag":[6,10,16],"wings":[36,50,70],"reach":[100,155],"beat":[1,2],"twin":[1,2]}
+	ui.detail_preview.visible = data.state=="next" and values.has(id)
+	if ui.detail_preview.visible:
+		var steps: Array = values[id]
+		var n: int = data.rank_index
+		ui.detail_preview.kind = id
+		ui.detail_preview.reduced_motion = ui.driver.reduced_motion
+		ui.detail_preview.current_value = steps[n]
+		ui.detail_preview.next_value = steps[n+1]
+		ui.detail_preview.tooltip_text = "上：现在 · 下：成长后"
+		ui.detail_preview.queue_redraw()
+	ui.detail_effect.text = data.effect_text
+	ui.detail_effect.tooltip_text = data.feedback
 	ui.detail_cost_row.show()
 	for key in ui.detail_costs:
 		var unit: String = "coins" if key == "coin" else key
@@ -95,6 +104,10 @@ static func update(ui,id: String) -> bool:
 	ui.detail_hint.show()
 	ui.buy_button.disabled = true
 	match str(data.state):
+		"next":
+			ui.buy_button.disabled = not ui.driver.model.can_buy(data.id)
+			ui.buy_button.text = "开放花地" if id == "meadow" else "成长"
+			ui.detail_hint.text = ui.driver.model.locked_reason(data.id)
 		"owned":
 			ui.buy_button.text = "已成长"
 			ui.detail_hint.text = "已获得这一档。"

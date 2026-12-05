@@ -214,6 +214,12 @@ func check_courtyard() -> void:
 	ui.refresh()
 	await frames()
 	scan("destinations open",ui.regions)
+	game.model.completed = true
+	game.model.owned.append_array(["forest_gate","hedge_gate"])
+	ui.refresh()
+	await frames()
+	scan("four regional destinations",ui.regions)
+	expect(ui.forest_button.visible and not ui.forest_button.disabled and ui.hedge_button.visible and not ui.hedge_button.disabled,"two outer route cards available")
 	game.model.area = "pond"
 	await mode("regions")
 	scan("destinations return",ui.regions)
@@ -221,6 +227,19 @@ func check_courtyard() -> void:
 	game.model.coins = 1000000000
 	game.model.materials = {"fiber":1000000000,"resin":1000000000}
 	game.model.sold_total = 35
+	var goods = game.model.campaign_economy.goods
+	goods.add("hand","forest","blue","",2,1)
+	goods.add("hand","hedge","rose","",3,2)
+	goods.sync_hand(game.model)
+	await mode("shop")
+	scan("forest and hedge harvests",ui.shop)
+	expect(ui.shop_origins.text.contains("林缘 1") and ui.shop_origins.text.contains("花篱 2"),"shop identifies actual regional goods")
+	expect(ui.shop_counts.blue.text=="1 份" and ui.shop_counts.rose.text=="2 份","shop jars count colours across origins")
+	goods.lots.clear()
+	goods.sync_hand(game.model)
+	game.model.owned.erase("forest_gate")
+	game.model.owned.erase("hedge_gate")
+	game.model.completed = false
 	for cargo in [{"blue":0,"rose":0},{"blue":3,"rose":2}]:
 		game.model.cargo = cargo
 		await mode("shop")

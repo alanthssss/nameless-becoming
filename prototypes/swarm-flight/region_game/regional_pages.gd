@@ -1,5 +1,6 @@
 extends "res://nectar_harvest_ui.gd"
 
+const BUILD_LABEL := "四园蜜宴 0.34.0"
 const Plate = preload("res://region_game/menu_plate.gd")
 var title_slot: Label
 var title_status: Label
@@ -17,6 +18,8 @@ var complete_cost: Label
 var journal_specimen_note: Label
 var journal_expand: Button
 var map_locked: Label
+var forest_button: Button
+var hedge_button: Button
 
 func _plate(asset: String) -> Plate:
 	var plate := Plate.new()
@@ -51,7 +54,7 @@ func _build_menu() -> void:
 	menu_slots = page.button("选择存档",Rect2(257,270,170,115),driver.open_slots,19,"files",66)
 	menu_restart = page.button("新的一轮",Rect2(53,386,170,115),ask_restart,19,"reel",66)
 	menu_quit = page.button("",Rect2(257,386,170,115),driver.quit_game,19,"gate",66)
-	menu_footer = page.label("Demo "+("0.33.8" if OS.has_feature("pond_feedback") else "0.29.0"),Rect2(55,514,170,28),15)
+	menu_footer = page.label(BUILD_LABEL,Rect2(55,514,170,28),15)
 	menu_key = page.label("",Rect2(270,514,150,28),16,HORIZONTAL_ALIGNMENT_RIGHT)
 	if driver.slots_enabled: _build_slots()
 	var medal := _plate("complete")
@@ -127,6 +130,16 @@ func _build_regions() -> void:
 	map_locked = page.label("尚未开放",Rect2(652,355,150,38),16)
 	pond_info = page.label("",Rect2(128,395,354,68),17)
 	meadow_info = page.label("",Rect2(542,395,335,68),17)
+	forest_button = page.button("林缘",Rect2(303,489,230,48),func(): driver.request_transition("forest"),19)
+	hedge_button = page.button("花篱",Rect2(553,489,230,48),func(): driver.request_transition("hedge"),19)
+	for route in [forest_button,hedge_button]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("e7d3a9")
+		box.set_corner_radius_all(7)
+		box.set_border_width_all(1)
+		box.border_color = Color("a98b5b")
+		route.add_theme_stylebox_override("normal",box)
+		route.add_theme_stylebox_override("disabled",box)
 	region_back = page.button("‹  先留在这里",Rect2(84,498,178,45),driver.close_regions)
 
 func _refresh_regions() -> void:
@@ -141,6 +154,12 @@ func _refresh_regions() -> void:
 	meadow_button.disabled = locked
 	map_locked.visible = home and locked
 	home_button.visible = not home
+	for route in [forest_button,hedge_button]:
+		route.visible = home and m.completed
+	forest_button.disabled = "forest_gate" not in m.owned
+	hedge_button.disabled = "hedge_gate" not in m.owned
+	forest_button.text = "林缘 · 需架栈桥" if forest_button.disabled else "飞往林缘 · 橡果"
+	hedge_button.text = "花篱 · 需开花篱门" if hedge_button.disabled else "飞往花篱 · 蛛丝"
 	pond_info.text = "蓝花蜜　·　每份 1 金币\n蝴蝶飞走时，抖落的蝶粉会入袋。"
 	meadow_info.text = "紫花蜜　·　每份 3 金币\n"+("在成长手册解锁这条花路。" if locked else "回身时振翅，击退画眉得羽。") if home else "花蜜与材料随身带回。"
 

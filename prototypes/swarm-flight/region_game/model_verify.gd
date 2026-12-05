@@ -15,7 +15,7 @@ func _initialize() -> void:
 	last_wing_at_gate()
 	energy_stages_after_growth()
 	var m = Model.new()
-	check(m.upgrade_defs().size() == 14 and not m.can_buy("shortcut"),"only useful growth is purchasable")
+	check(m.upgrade_defs().size() == 776 and not m.can_buy("shortcut"),"only useful growth is purchasable")
 	check(not m.transition_to("meadow"),"meadow locked")
 	check(m.transition_to("pond"),"depart courtyard")
 	check(m.field.flowers.size() == 36 and m.field.materials.size() == 6,"potential sites")
@@ -73,6 +73,7 @@ func _initialize() -> void:
 	var pending: Dictionary = m.to_payload()
 	var legacy := pending.duplicate(true)
 	legacy.version = 2
+	legacy.erase("campaign")
 	check(not clone.restore_payload(legacy),"old schema cannot invent an unsealed paid jar")
 	legacy.profile.completed = true
 	check(clone.restore_payload(legacy) and clone.completed and not clone.seal_jar(),"old completed games keep their ending")

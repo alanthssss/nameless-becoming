@@ -21,9 +21,10 @@ func begin(event: Dictionary, bag_position: Vector2, target: Label, reduce_motio
 	paid = int(event.amount)
 	reduced = reduce_motion
 	delivery.clear()
-	for kind in ["blue", "rose"]:
-		for i in mini(3,int(event.cargo[kind])):
-			delivery.append(Color("f4b941") if kind == "blue" else Color("de91a5"))
+	var colors := {"blue":Color("f4b941"),"rose":Color("de91a5"),"forest":Color("b9ae52"),"hedge":Color("bd8baa")}
+	for kind in colors:
+		for i in mini(3,int(event.cargo.get(kind,0))):
+			delivery.append(colors[kind])
 	elapsed = 0.0
 	show()
 	set_process(true)

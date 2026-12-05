@@ -1,6 +1,6 @@
 # Honey 与早期游戏原型
 
-**Honey · 当前 Mac Demo 0.33.8。** 池岸蓝蝶的头小了一圈，展翅和掠花时能看见翅下的细脚。从庭院出发，为蜂巢备第一罐蜜。在池岸采蓝蜜，朝守花的蝴蝶振翅，它飞开时蝶粉直接入包，回蜜铺交售，再选一项改变下一趟飞法的成长。开到紫花地后，入口能先采一朵紫花，深处的画眉能给羽毛。学到双簇可以回池岸陶罐旁一次采两朵。备粮后回庭院亲手封罐，还能继续飞。[首作范围](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [当前试玩重点](docs/design/solar-term-campaign-production-spec.md#production-now) · [池岸蓝蝶与 Mac 试玩包](docs/production/region-greybox-receipt.md#butterfly-silhouette-0338)
+**Honey · 当前 Mac 试玩 0.34.0「四园蜜宴」。** 从庭院出门采蜜、振翅取材，回铺交易，为蜂巢封上第一罐。书台收录五章六枝的 241 格技能树。选两枝走深，可以沿栈桥到林缘、穿花篱找新花床，最后把自己挣得的两枚实作签摆上庭院长桌。[开局与成长](docs/design/swarm-flight-gdd.md#lean-nectar-first-game) · [试玩版本与实测](docs/production/region-greybox-receipt.md#four-gardens-0340)
 
 **池岸河狸 · 早期单簇对照试玩（0.1.0，已结束）。** 河狸叼着柳枝游到蓝花边。飞近枝梢，侧身让过柳枝，看到提示按 Q，松动的木片直接入包。也可绕去另一朵蓝花按住 E 采蜜。打开映像即能练这一簇。[试玩包与实测](docs/production/region-greybox-receipt.md#pond-beaver-trial)
 

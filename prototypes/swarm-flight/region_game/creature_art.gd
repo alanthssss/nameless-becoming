@@ -3,6 +3,10 @@ extends RefCounted
 const BUTTERFLY: Texture2D = preload("res://art/honey-butterfly-poses.webp")
 const HWAMEI: Texture2D = preload("res://art/honey-hwamei-poses.webp")
 const BUTTERFLY_POWDER: Texture2D = preload("res://art/honey-butterfly-powder.webp")
+const SPIDER: Texture2D = preload("res://art/honey-hedge-spider-poses.webp")
+const CHIPMUNK_REST: Texture2D = preload("res://chipmunk_run/crouch.webp")
+const CHIPMUNK_BOUND: Texture2D = preload("res://chipmunk_run/bound.webp")
+const ACORN: Texture2D = preload("res://chipmunk_run/acorn.webp")
 const FEATHER: Texture2D = preload("res://art/honey-hwamei-feather.webp")
 # The lifted and horizontal poses put the trailing wing tip at different points.
 const LIFTED_WING_TIP := Vector2(-25, -16)
@@ -11,6 +15,17 @@ const POLLEN_RELEASE := 0.20 # Fraction of the butterfly’s half-second departu
 const FRAME := Vector2(256, 192)
 
 static func draw_guard(canvas: CanvasItem, region: String, state: String, tint := Color.WHITE, flee_progress := 0.0, wing_beat := 0.0) -> void:
+	if region == "forest":
+		var texture := CHIPMUNK_BOUND if state in ["warn","sweep","flee"] else CHIPMUNK_REST
+		var height := 74.0
+		var span := Vector2(height*texture.get_width()/texture.get_height(),height)
+		canvas.draw_texture_rect(texture,Rect2(-span*.5,span),false,tint)
+		return
+	if region == "hedge":
+		var reaching := state in ["warn","sweep","recover"]
+		var source := Rect2(256 if reaching else 0,0,256,192)
+		canvas.draw_texture_rect_region(SPIDER,Rect2(-32,-26,64,48),source,tint)
+		return
 	var bird := region == "meadow"
 	var dart := state == "warn" or state == "sweep"
 	var folded := dart if bird else (state == "sweep" or wing_beat < -0.25)
@@ -27,6 +42,7 @@ static func material_texture(kind: String) -> Texture2D:
 	match kind:
 		"fiber", "butterfly_powder": return BUTTERFLY_POWDER
 		"resin", "feather": return FEATHER
+		"acorn": return ACORN
 	return null
 
 static func draw_material(canvas: CanvasItem, kind: String, at: Vector2, size: float, tint := Color.WHITE) -> void:
@@ -34,3 +50,9 @@ static func draw_material(canvas: CanvasItem, kind: String, at: Vector2, size: f
 	if texture:
 		var span := Vector2.ONE * size
 		canvas.draw_texture_rect(texture, Rect2(at - span * 0.5, span), false, tint)
+	elif kind == "silk":
+		var radius := size * .32
+		for i in 3:
+			var center := at+Vector2((i-1)*radius*.42,sin(float(i)*2)*radius*.17)
+			canvas.draw_arc(center,radius*.78,.35,TAU-.25,20,Color("815e56")*tint,maxf(1.8,size*.12),true)
+			canvas.draw_arc(center,radius*.78,.35,TAU-.25,20,Color("f4e4d8")*tint,maxf(1,size*.060),true)

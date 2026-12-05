@@ -8,8 +8,12 @@ const CourtyardStations = preload("res://region_game/courtyard_stations.gd")
 const COURTYARD_PLATE: Texture2D = preload("res://art/honey-inner-courtyard.webp")
 const BasinVisitor = preload("res://region_game/basin_visitor.gd")
 const EnergyDial = preload("res://nectar_energy_dial.gd")
+const HABITAT_ART: Texture2D = preload("res://art/honey-field-habitats.webp")
 const FieldLife = preload("res://region_greybox/model.gd")
 const FieldLayout = preload("res://region_greybox/layout.gd")
+const GardenLandmarks = preload("res://region_game/garden_landmarks.gd")
+const FOREST_PLATE = preload("res://chipmunk_run/clearing.webp")
+const HEDGE_PLATE = preload("res://art/honey-hedge-garden.webp")
 const POND_PLATE: Texture2D = preload("res://art/collection-pond.webp")
 const MEADOW_PLATE: Texture2D = preload("res://art/collection-meadow.webp")
 const MeadowLayout = preload("res://region_game/layout.gd")
@@ -137,7 +141,9 @@ func nectar_event(event: Dictionary) -> void:
 func _show_pickup(event: Dictionary) -> void:
 	super.nectar_event(event)
 	var label := harvest_texts[-1]
-	label.text = "%s +%d" % [FieldNotesStyle.PICKUP_NAMES[event.type], event.amount]
+	var origin: String = event.get("origin","")
+	var place: String = model.area_title(origin) if event.kind=="harvest" and origin in ["forest","hedge"] else ""
+	label.text = "%s%s +%d" % [place,FieldNotesStyle.PICKUP_NAMES[event.type],event.amount]
 	label.color = FieldNotesStyle.PICKUP_COLORS[event.type]
 	var mote := nectar_motes[-1]
 	if event.type == "fiber":
@@ -164,7 +170,7 @@ func _prepare_paint() -> void:
 	_paint_root = Node2D.new()
 	add_child(_paint_root)
 	var home := area_key == "hub"
-	var texture := COURTYARD_PLATE if home else (POND_PLATE if area_key == "pond" else MEADOW_PLATE)
+	var texture: Texture2D = {"hub":COURTYARD_PLATE,"pond":POND_PLATE,"meadow":MEADOW_PLATE,"forest":FOREST_PLATE,"hedge":HEDGE_PLATE}[area_key]
 	var frame := Rect2(Vector2.ZERO, MeadowLayout.VIEWPORT) if home else PLATE_RECT
 	var proof_size := HUB_PROOF if home else PROOF_SIZE
 	var picture := Sprite2D.new()
@@ -173,8 +179,10 @@ func _prepare_paint() -> void:
 	picture.position = frame.position
 	picture.scale = frame.size/texture.get_size()
 	picture.z_index = -2
-	picture.material = _paint_material(PLATE_SHADER, texture)
+	if area_key in DEPTH_MAPS: picture.material = _paint_material(PLATE_SHADER, texture)
 	_paint_root.add_child(picture)
+	_surfaces.clear()
+	if area_key in ["forest","hedge"]: return
 	var placements := HUB_CROWNS if home else (POND_CROWNS if area_key == "pond" else MEADOW_CROWNS)
 	for proof: Rect2 in placements:
 		var uv := Rect2(proof.position/proof_size, proof.size/proof_size)
@@ -279,7 +287,9 @@ func _draw() -> void:
 	_paint_root.position = _world_offset
 	_update_crowns()
 	draw_set_transform(_world_offset)
+	GardenLandmarks.draw_field(self,model)
 	var actors: Array[Dictionary] = []
+	_draw_field_habitats(model.field)
 	for flower in model.field.flowers:
 		if not bool(flower.get("enabled",true)): continue
 		if _visible(flower.p):
@@ -311,6 +321,7 @@ func _draw() -> void:
 				_draw_bag()
 	prompt_screen = Rect2()
 	_field_note_bounds.clear()
+	_draw_field_skills(field)
 	_draw_resource_feedback()
 	_draw_region_effects()
 	if model.p.distance_to(entry) < 240.0:
@@ -322,6 +333,70 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE/MeadowLayout.FIELD_ZOOM)
 	_draw_home_bearing()
 	_draw_pickup_labels()
+
+func _draw_field_habitats(field) -> void:
+	if field.region not in ["forest","hedge"]: return
+	var forest: bool = field.region == "forest"
+	var ids: Array = field.skills.habitat_ids
+	for i in ids.size():
+		var id: int = ids[i]
+		var f: Dictionary = field.flowers[id]
+		if not f.enabled or not _visible(f.p): continue
+		var variant := (i / 2 + i % 2) % 3
+		var source := Rect2(variant * 256,0 if forest else 256,256,256)
+		var wall: Rect2 = field.skills.obstruction(field,id)
+		var forward: Vector2 = field.skills.opening(id)
+		var width := float([103,100,110][variant]) if forest else float([99,93,105][variant])
+		var height := float([95,91,97][variant]) if forest else float([89,97,94][variant])
+		# The atlas puts solid bark at x≈0.20 and the open lip at x≈0.58.
+		# Mirror around the physical wall, so the flower always grows into the opening.
+		var base := wall.get_center()+Vector2(0,4)
+		draw_set_transform(_world_offset+base,0.0,Vector2(forward.x,1))
+		draw_texture_rect_region(HABITAT_ART,Rect2(-width*.22,-height*.51,width,height),source)
+		if not forest and not field.skills.slit_open(field,id):
+			var tip := Vector2(width*.53,-height*.23)
+			ArtProps.stalk(self,Vector2(2,17),Vector2(12,6),Vector2(24,-8),tip,1.7)
+			ArtSprites.small_leaf(self,tip-Vector2(9,0),tip+Vector2(4,5),4)
+	if not forest:
+		# These longer, continuous spines flank the actual flight gap at the fork.
+		# Keep fronds outside the gap and the woody spine over its collision.
+		for wall: Rect2 in field.flight_hedges():
+			var sign_x:=1.0 if wall.get_center().y<field.layout.nodes[2].p.y else -1.0
+			var origin:=wall.get_center()
+			draw_set_transform(_world_offset+origin,0.0,Vector2(sign_x,1))
+			var part:=Rect2(256 if sign_x>0 else 0,256,256,256)
+			draw_texture_rect_region(HABITAT_ART,Rect2(-15,-wall.size.y*.62,61,wall.size.y*1.24),part)
+	draw_set_transform(_world_offset)
+
+func _draw_field_skills(field) -> void:
+	var skill = field.skills
+	for f in field.flowers:
+		if not f.enabled or not _visible(f.p): continue
+		var habitat: String=skill.feature(field,f.id)
+		var gap: float=field.p.distance_to(f.p)
+		var scanned: bool=f.stock>0 and collecting and gap<=skill.amount("gather_next_open") and field.face.dot(field.p.direction_to(f.p))>.65 and field.clear_line(field.p,f.p)
+		var heard: bool=skill.heard_id==f.id
+		if scanned or heard: draw_arc(f.p,16,0,TAU,20,Color("e6d889"),1.8,true)
+		if skill.lit(field,f.id) and field.region=="forest": draw_arc(f.p,23,-PI*.9,-PI*.1,18,Color("f5de83",.7),2.4,true)
+		if f.id==skill.pivot_id or f.id==skill.leave_id:
+			draw_arc(f.p,25,-PI*.75,PI*.75,22,Color("f7bd99"),3,true)
+			if f.id==skill.pivot_id and gap<=skill.amount("gather_lookback") and f.stock>0:
+				draw_line(field.p,field.p+field.p.direction_to(f.p)*30,Color("edd2a1"),3,true)
+		for pair in skill.context.get("marked_pairs",[]).slice(0,skill.tier("gather_mapmark")):
+			if pair is Array and f.id in pair: draw_circle(f.p+Vector2(0,-28),4,Color("a9d9c2"),true,-1,true)
+	if skill.mark >= 0 and skill.mark_from >= 0:
+		var origin: Vector2 = field.flowers[skill.mark_from].p
+		var tip: Vector2 = field.flowers[skill.mark].p
+		for i in range(1,7):
+			var t := (float(i) + (0.0 if reduced_motion else fposmod(clock,1.0))) / 8.0
+			draw_circle(origin.lerp(tip,t)+Vector2(0,-11*sin(t*PI)),2.8,Color("fce397"),true,-1,true)
+		draw_arc(tip,21,0,TAU,32,Color("ffd87f"),2.0,true)
+	if field.elapsed < skill.garland_until and skill.garland_to >= 0:
+		draw_dashed_line(field.flowers[skill.garland_from].p,field.flowers[skill.garland_to].p,Color("ffdda0"),3.0,5.0,true,true)
+	if field.fork_charge > 0.0:
+		draw_arc(field.p,36,-PI*.5,-PI*.5 + TAU * field.fork_charge / field.FieldSkills.FORK_SECONDS,30,Color("bcebd6"),3.0,true)
+	if field.elapsed < skill.note_until:
+		_field_note(field.p+Vector2(0,72),skill.note,false)
 
 func _draw_guard(guard) -> void:
 	var at: Vector2 = guard.position()
@@ -342,8 +417,23 @@ func _draw_guard(guard) -> void:
 			pitch += kick*.18*signf(away.x)*facing
 	if guard.state=="flee": tint.a = 1.0-smoothstep(.65,1.0,guard.ratio())
 	draw_set_transform(_world_offset+at+Vector2(0,beat*1.6),pitch*facing,Vector2(facing,height))
-	CreatureArt.draw_guard(self,area_key,guard.state,tint,guard.ratio(),beat)
+	CreatureArt.draw_guard(self,{"bird":"meadow","butterfly":"pond","squirrel":"forest","spider":"hedge"}[guard.species],guard.state,tint,guard.ratio(),beat)
 	draw_set_transform(_world_offset)
+	var field = model.field
+	var skill = field.skills
+	var memory: Dictionary=skill.guard_history.get(guard.slot,{})
+	var observed: bool=skill.wind_marks.has(guard.slot)
+	if observed:
+		draw_dashed_line(guard.anchor+guard.perch,guard.anchor+guard.target,Color("f4d997"),2.2,7.0,true,true)
+	if guard.species=="spider":
+		draw_line(guard.web_joint(),at,Color("b7aaba",.82),1.4,true)
+		if float(memory.get("web_echo",0))>field.elapsed: draw_circle(guard.web_joint(),6,Color("e5cce3"),false,2.0,true)
+	if skill.pursuit==guard.slot or float(memory.get("hint_until",0))>field.elapsed:
+		draw_arc(at,29,-PI*.85,PI*.75,28,Color("f8c989"),3,true)
+	if guard.bird and observed and skill.amount("forage_countertell")>0 and guard.state=="sweep" and guard.times().sweep-guard.time<=skill.amount("forage_countertell"):
+		draw_line(at+Vector2(-8,-40),at+Vector2(8,-40),Color("fbeaab"),3,true)
+	if guard.species=="squirrel" and field.v.length()<10 and skill.amount("forage_rustle")>field.p.distance_to(at) and not field.clear_line(field.p,at):
+		draw_arc(guard.anchor,20,0,PI,12,Color("e9ce92"),2.5,true)
 	if guard.state == "warn":
 		var axis: Vector2 = guard.direction()
 		var tip := at+axis*(53 if guard.bird else 34)
@@ -385,6 +475,7 @@ func _draw_hub() -> void:
 	for i in jars:
 		CourtyardStations.goods(self,CourtyardStations.JAR,Vector2(212+i*29,354),.62)
 	_draw_reserve_jar()
+	GardenLandmarks.courtyard(self,model)
 	_bee(Vector2(421,456),.53,Vector2.LEFT,1,false,1.7,"waiting")
 	_bee(Vector2(913,473),.49,Vector2.LEFT,1,false,2.9,"waiting")
 	if station_entry.is_empty():
@@ -456,7 +547,7 @@ func _resource_root(flower: Dictionary) -> Vector2:
 
 func _flower_contact(flower: Dictionary) -> bool:
 	return (collecting and not model.harvest_needs_release and model.field.pulse_flash <= 0
-		and model.field.guard_hurt_left <= 0 and model.field.cargo < model.field.capacity()
+		and model.field.guard_hurt_left <= 0 and model.field.cargo < model.field.harvest_capacity(model.field._locked.size()==2,flower.id)
 		and int(flower.stock)>0 and int(flower.id) in model.field._locked and not model.field.guard_blocks(int(flower.id)))
 
 func _flower_depth(flower: Dictionary) -> float:
@@ -479,7 +570,7 @@ func _draw_living_flower(flower: Dictionary) -> void:
 	var phase := str(flower.phase)
 	var root := _resource_root(flower)
 	var ratio := FieldLife.phase_ratio(flower)
-	var purple := area_key == "meadow"
+	var purple: bool = model.campaign_economy.color_for(area_key,flower.id) == "rose"
 	if phase == "empty":
 		var calyx := root+Vector2(5,-24.0+ratio*4)
 		ArtProps.stalk(self,calyx,calyx+Vector2(-6,4),root+Vector2(-3,-11),root,2.4)
@@ -490,7 +581,7 @@ func _draw_living_flower(flower: Dictionary) -> void:
 		return
 	var at := _flower_visual_point(flower)
 	var opening := .35+.65*ratio if phase == "bud" else 1.0-ratio*.28 if phase == "fading" else 1.0
-	var bloom := _bloom_texture()
+	var bloom := MEADOW_BLOOM if purple else POND_BLOOM
 	var head_size := .82+float((int(flower.id)*7)%6)*.064
 	var width := (51.0 if purple else 46.0)*head_size
 	var span := Vector2.ZERO
@@ -622,10 +713,11 @@ func _draw_resource_feedback() -> void:
 	# Only idle prompts wait for a recent swing. New flower contact shows immediately.
 	if not pulse_rings.is_empty() and pulse_rings[-1].age < .18: return
 	var target = field.pulse_target(aim_direction)
-	var can_gather: bool = not focus.is_empty() and int(focus.stock)>0 and field.cargo<field.capacity() and not field.guard_blocks(focus.id)
+	var can_gather: bool = not focus.is_empty() and int(focus.stock)>0 and field.cargo<field.harvest_capacity(false,focus.id) and not field.guard_blocks(focus.id)
 	if target != null and (not can_gather or (field.flower_guard(focus.id)==target and not model.harvest_needs_release)):
-		var label := "振翅扬粉"
-		if target.bird: label = "画眉回身 · 振翅" if target.state=="recover" else "振翅击画眉"
+		var label := {"butterfly":"振翅扬粉","bird":"振翅击画眉","squirrel":"振翅取橡果","spider":"振翅取蛛丝"}[target.species] as String
+		if "fork1" in field.stats.owned: label = "按住蓄力 · 松开分岔风"
+		elif target.bird: label = "画眉回身 · 振翅" if target.state=="recover" else "振翅击画眉"
 		_field_note(target.position()+Vector2(0,-80),"%s  %s" % [_action_hint("pulse"),label],true,0,false,"pulse")
 	elif not focus.is_empty():
 		_draw_nectar_status(focus,true)
@@ -640,7 +732,7 @@ func _nectar_caption(flower: Dictionary) -> String:
 	if flower.phase == "empty": return "花期已过"
 	if flower.phase == "bud": return "花苞渐开"
 	if flower.has("nectar_wait"): return "补蜜中" if flower.phase=="ripe" else "将谢 · 补蜜中"
-	if model.field.cargo >= model.field.capacity(): return "蜜囊已满"
+	if model.field.cargo >= model.field.harvest_capacity(model.field._locked.size()==2,flower.id): return "蜜囊已满"
 	if model.harvest_needs_release: return "松开再按住 %s" % _action_hint("interact")
 	if model.field.guard_blocks(flower.id): return "守花者掠过中"
 	return ("按住 %s  采蜜" if flower.phase == "ripe" else "花将谢 · 按住 %s  采蜜") % _action_hint("interact")

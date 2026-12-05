@@ -269,9 +269,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for suite in field layout pond_guard; do
+          python3 tools/sync_honey_four_gardens.py --check
+          for suite in field layout pond_guard four_gardens_campaign field_skills garden_economy four_gardens_bloom garden_flight; do
             "$GODOT_BIN" --headless --path prototypes/swarm-flight --script "res://region_game/${suite}_verify.gd" 2>&1 | tee "$RUNNER_TEMP/region-game-${suite}.log"
-            ! grep -E "SCRIPT ERROR|ERROR:|Parse Error|FAIL " "$RUNNER_TEMP/region-game-${suite}.log"
+            if grep -E "SCRIPT ERROR|ERROR:|Parse Error|^FAIL " "$RUNNER_TEMP/region-game-${suite}.log"; then exit 1; fi
           done
           "$GODOT_BIN" --headless --path prototypes/swarm-flight --script res://region_game/model_verify.gd 2>&1 | tee "$RUNNER_TEMP/region-game-model.log"
           ! grep -E "SCRIPT ERROR|Parse Error|FAIL " "$RUNNER_TEMP/region-game-model.log"

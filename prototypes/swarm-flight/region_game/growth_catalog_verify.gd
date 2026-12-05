@@ -1,5 +1,5 @@
 extends SceneTree
-## The packaged field guide may reveal future ranks but never makes them purchases.
+## All ranks are inspectable. Only the selected next rank may reach the purchase model.
 const Board = preload("res://region_game/growth_catalog_board.gd")
 const Model = preload("res://region_game/model.gd")
 var failures := 0
@@ -19,7 +19,7 @@ func run() -> void:
 	board.size = Vector2(540,497)
 	root.add_child(board)
 	board.refresh(m)
-	check(board.visible_ids().size()==41 and not board.buttons.shortcut.visible,"41 distinct field-guide cells")
+	check(board.visible_ids().size()==241 and not board.buttons.shortcut.visible,"241 distinct field-guide cells")
 	var coins: int = m.coins
 	var seen := {}
 	var current := 0
@@ -31,13 +31,14 @@ func run() -> void:
 			check(data.rank_index==i and not seen.has(data.id),"rank browsing visits one distinct rank")
 			check(not data.name.is_empty() and not data.effect_text.is_empty(),"each rank has a name and effect")
 			seen[data.id]=true
-			if data.planned:
-				check(board.next_id(id).is_empty(),"future ranks must never reach real purchases")
+			check(not data.planned,"the complete book has no preview-only branches")
+			if data.id=="start":
+				check(data.state=="owned" and board.next_id(id).is_empty(),"free departure is learned once")
 			else:
 				current+=1
 				var live: Dictionary = m.upgrade(data.id)
-				check(data.cost.coins==live.cost and data.cost.fiber==live.get("fiber",0) and data.cost.resin==live.get("resin",0),"actual price must come from model")
-	check(seen.size()==75 and current==14,"75 ranks, 14 current")
+				check(not live.is_empty() and data.cost.coins==live.cost and data.cost.fiber==live.get("fiber",0) and data.cost.resin==live.get("resin",0) and data.cost.acorn==live.get("acorn",0) and data.cost.silk==live.get("silk",0),"price agrees with the live five-resource wallet: "+str(data.id))
+	check(seen.size()==777 and current==776,"777 distinct ranks, 776 payable")
 	board.select_node("gather")
 	check(board.next_id("gather")=="gather1","first real offer")
 	board.shift_rank(1)
@@ -51,7 +52,7 @@ func run() -> void:
 	board.select_node("twin")
 	check(board.inspect_data().cost.coins==29,"real twin price differs from design candidate 19")
 	board.select_node("cascade")
-	check(board.inspect_data().requirements.contains("已点亮花径灯"),"late capstone has world requirements")
+	check(board.selected_links().has("banquet_board"),"late capstone links to the chapter gate")
 	board.shift_rank(1)
 	check(board.inspect_data().cost.resin==4 and board.inspect_data().effect_text.contains("3 株"),"second capstone tier has distinct price and behavior")
 	check(m.coins==coins and m.owned==["gather1"],"inspection never alters live wallet or unlocks")
@@ -63,7 +64,7 @@ func run() -> void:
 	check(board.selected=="cascade","Tab traverses full catalog once")
 	verify_wayfinding(board,m)
 	board.free()
-	print("Growth catalog checked 41 cells, 75 ranks, actual prices and preview purchase isolation; failures: ",failures)
+	print("Growth catalog checked 241 cells, 777 ranks, actual prices and preview purchase isolation; failures: ",failures)
 	quit(1 if failures else 0)
 
 func verify_wayfinding(board, model) -> void:
@@ -71,7 +72,7 @@ func verify_wayfinding(board, model) -> void:
 	model.coins = 0
 	board.refresh(model)
 	check(board.buttons.gather.state=="poor" and board.buttons.reach.state=="locked","available with short funds differs from missing skill")
-	check(board.buttons.cascade.icon_opacity()<board.buttons.reach.icon_opacity() and board.buttons.reach.icon_opacity()<board.buttons.gather.icon_opacity(),"preview, locked and affordable-soon art are visibly distinct")
+	check(board.buttons.cascade.state=="locked" and board.buttons.reach.icon_opacity()<board.buttons.gather.icon_opacity(),"future chapters remain gated and affordable-soon art is distinct")
 	model.coins = 78
 	model.visited_meadow = true
 	model.rose_sold = 6
@@ -99,7 +100,7 @@ func verify_wayfinding(board, model) -> void:
 	board.select_rank("gather2")
 	check(board.selected_links().is_empty(),"a previous rank in the same cell has no misleading self-arrow")
 	board.select_rank("feast")
-	check(board.selected_links().size()==7 and board.selected_links().cascade.optional and not board.selected_links().reserve.optional,"the banquet displays six choices toward a two-of-six goal")
+	check(board.selected_links().size()==7 and board.selected_links().gather_backline.optional and not board.selected_links().banquet_board.optional,"the banquet displays six choices toward a two-of-six goal")
 	board.select_rank("not_a_rank")
 	check(board.selected=="feast","obsolete rank ids are ignored safely")
 	board.size = Vector2(525,283)
