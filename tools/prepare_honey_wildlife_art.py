@@ -1,4 +1,4 @@
-"""Register the painted source poses around each animal's thorax and register its field rewards."""
+"""Align the painted flight poses and prepare their field rewards."""
 from pathlib import Path
 
 from PIL import Image, ImageFilter
