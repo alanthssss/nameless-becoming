@@ -18,6 +18,11 @@ var skill_note: Control
 var note_open := false
 var controls_hint: Button
 var cost_stock := {}
+var chapter_index: PopupMenu
+var skill_location: Label
+var garden_actions_button: Button
+var shop_origins: Label
+var shop_material_stock: Label
 var conditions: GrowthRequirements
 var return_to_goal: Button
 var goal_history: Array[Dictionary] = []
@@ -50,6 +55,45 @@ func _build_hud() -> void:
 	super._build_hud()
 	hud.add_child(field_hud)
 	field_hud.setup(self)
+	garden_actions_button = action(hud,"花园本领",func(): driver.open_garden_actions())
+	anchored(garden_actions_button,Rect2(1,0,0,0),Rect2(-188,24,154,44))
+	garden_actions_button.custom_minimum_size = Vector2(0,40)
+	for state in ["normal","hover","pressed","focus"]:
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color("264f43") if state=="normal" else Color("376149")
+		plate.set_border_width_all(2)
+		plate.border_color = Color("ebd995") if state=="focus" else Color("9eae7d")
+		plate.set_corner_radius_all(9)
+		garden_actions_button.add_theme_stylebox_override(state,plate)
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		garden_actions_button.add_theme_color_override(state,Color("fff3d1"))
+	garden_actions_button.tooltip_text = "花园本领"
+	garden_actions_button.hide()
+
+func _build_shop() -> void:
+	super._build_shop()
+	shop_origins = text_line(shop_goods,"",16,Color("fff0c4"),true)
+	shop_material_stock = text_line(shop_goods,"",16,Color("ffde94"),true)
+
+func _refresh_shop() -> void:
+	super._refresh_shop()
+	var m = driver.model
+	shop_origins.visible = "forest_gate" in m.owned
+	shop_material_stock.visible = shop_origins.visible
+	if not shop_origins.visible: return
+	var stocks := [int(m.cargo.blue),int(m.cargo.rose),int(m.garden_stock.forest),int(m.garden_stock.hedge)]
+	var origin_lines := PackedStringArray()
+	for i in m.AREAS.size():
+		var region: String = m.AREAS[i]
+		origin_lines.append("%s %d" % [m.area_title(region),stocks[i]])
+	shop_origins.text = "待售产地　"+"　".join(origin_lines)
+	var wallet: Array = m.growth_wallet()
+	shop_material_stock.text = "蝶粉 %d　画眉羽 %d　橡果 %d　蛛丝 %d" % wallet.slice(1)
+	if shop_recap.visible:
+		var returns := PackedStringArray()
+		for region in m.AREAS:
+			returns.append("%s %d" % [m.area_title(region),m.returned_nectar[region]])
+		shop_recap.text += "\n各地累计带回　"+"　".join(returns)
 
 func _fit_caption(label: Label) -> void:
 	var width := label.get_theme_font("font").get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,notes.BODY).x + 34
@@ -68,7 +112,7 @@ func _reword(node: Node) -> void:
 		node.text = node.text.replace("花蜜在野外 18 秒后恢复","花蜜采走后会慢慢补回，花朵继续自己的花期")
 		node.text = node.text.replace("细雨增加消耗，叶棚下可避雨。","画眉掠过花心后会收翅回身。")
 		node.text = node.text.replace(" · F 使用近道","")
-		node.text = node.text.replace("0.27.0","0.33.7" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
+		node.text = node.text.replace("0.27.0","四园蜜宴").replace("10 个成长节点（共 13 级）","四园成长手册：241 格、777 档")
 		node.text = node.text.replace("纤维","蝶粉").replace("树脂","画眉羽")
 	for child in node.get_children(): _reword(child)
 
@@ -91,6 +135,8 @@ func _detail() -> void:
 	detail_requirements.hide()
 	CatalogDetail.update_cost_stock(self,rank)
 	if not is_instance_valid(conditions): return
+	var entry: Dictionary = board.entries[board.selected]
+	skill_location.text = "%s · %s　%s" % [rank.stage_name,board.catalog.branches[entry.branch],entry.coord]
 	conditions.display(rank)
 	detail_card.tooltip_text = ""
 	_update_note_wallet()
@@ -156,6 +202,9 @@ func refresh() -> void:
 	hud_status.position.x = 178.0
 	pause_button.visible = home
 	field_hud.refresh()
+	if is_instance_valid(garden_actions_button):
+		garden_actions_button.visible = driver.mode=="play" and driver.model.completed
+		if garden_actions_button.visible: garden_actions_button.tooltip_text = "花园本领 · "+driver.garden_shortcut_label()
 	if not home: help_text.hide()
 
 func show_toast(words: String, seconds: float) -> void:
@@ -221,7 +270,7 @@ func show_mode(mode: String) -> void:
 	super.show_mode(mode)
 	complete.visible = mode == "complete"
 	if complete.visible:
-		complete_cost.text = "第一罐 · 已封存"
+		complete_cost.text = "四园蜜宴 · 已开席" if driver.model.feast_rung else "第一罐 · 已封存"
 		if from_settings: complete_settings.grab_focus()
 		else: complete_primary.grab_focus()
 	if menu.visible:
@@ -284,11 +333,12 @@ func _refresh_control_hints() -> void:
 		_update_station_key()
 
 func _refresh_hub_action() -> void:
-	if driver.mode == "play" and driver.model.interaction() == "seal":
-		hub_action_kind = "seal"
+	var station: String = driver.model.interaction()
+	if driver.mode == "play" and station in ["seal","path_lamp","banquet_bell"]:
+		hub_action_kind = station
 		hub_action.visible = true
-		hub_action.text = "按上蜡封"
-		var at: Vector2 = driver.model.HUB_RESERVE + Vector2(0,-91)
+		hub_action.text = {"seal":"按上蜡封","path_lamp":"点亮花径灯","banquet_bell":"敲响宴铃"}[station]
+		var at: Vector2 = (driver.model.HUB_RESERVE if station=="seal" else driver.model.p) + Vector2(0,-91)
 		anchored(hub_action,Rect2(at/Vector2(1280,800),Vector2.ZERO),Rect2(-96,-29,192,58))
 		_update_station_key()
 		return
@@ -328,6 +378,32 @@ func _build_tree() -> void:
 	var header: HBoxContainer = tree_back.get_parent()
 	anchored(header,Rect2(0,0,1,0),Rect2(78,48,-156,48))
 	tree_progress.hide()
+	var index_button := action(header,"四园目录",_open_chapter_index)
+	index_button.custom_minimum_size = Vector2(106,36)
+	index_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	header.move_child(index_button,1)
+	index_button.tooltip_text = "按章节、方向和坐标查找本领 · J"
+	chapter_index = PopupMenu.new()
+	index_button.add_child(chapter_index)
+	for act in range(1,board.catalog.acts.size()):
+		var chapter := PopupMenu.new()
+		chapter.name = "Act%d" % act
+		chapter_index.add_child(chapter)
+		chapter_index.add_submenu_item(board.catalog.acts[act],chapter.name)
+		for branch in board.catalog.branches:
+			var leaves := PopupMenu.new()
+			leaves.name = branch
+			for id in board.cell_ids:
+				var cell: Dictionary = board.entries[id]
+				if cell.act != act or cell.branch != branch: continue
+				leaves.add_item("%s　%s" % [cell.coord,cell.name])
+				leaves.set_item_metadata(leaves.item_count-1,id)
+			if leaves.item_count == 0:
+				leaves.free()
+				continue
+			chapter.add_child(leaves)
+			chapter.add_submenu_item(board.catalog.branches[branch],leaves.name)
+			leaves.index_pressed.connect(_index_selected.bind(leaves))
 	skill_note = preload("res://region_game/growth_parchment.gd").new()
 	skill_note.name = "SkillNote"
 	skill_note.small_note = true
@@ -340,15 +416,20 @@ func _build_tree() -> void:
 	growth_map.resized.connect(_place_detail)
 	detail_scroll = ScrollContainer.new()
 	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Keep a stable text width when a rank crosses the scrolling threshold.
+	detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
 	skill_note.add_child(detail_scroll)
-	detail_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	detail_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,4)
 	detail_card.reparent(detail_scroll,false)
 	detail_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var close := action(detail_title.get_parent(),"×",_set_note.bind(false))
 	close.custom_minimum_size = Vector2(30,32)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close.tooltip_text = "收起技能说明"
 	close.accessibility_name = close.tooltip_text
+	skill_location = text_line(detail_requirements.get_parent(),"",14,Color("596747"))
+	detail_requirements.get_parent().move_child(skill_location,1)
 	CatalogDetail.add_rank_controls(self)
 	CatalogDetail.add_cost_stock(self)
 	var detail_column := detail_requirements.get_parent()
@@ -392,6 +473,20 @@ func _build_tree() -> void:
 	tree_footer.hide()
 	_set_note(false)
 
+func _open_chapter_index() -> void:
+	var button: Control = chapter_index.get_parent()
+	var rect := button.get_screen_transform() * Rect2(Vector2.ZERO,button.size)
+	chapter_index.position = Vector2i(rect.position+Vector2.DOWN*rect.size.y)
+	chapter_index.reset_size()
+	chapter_index.popup()
+	chapter_index.set_focused_item(0)
+
+func _index_selected(index: int, menu: PopupMenu) -> void:
+	board.select_node(menu.get_item_metadata(index))
+	if growth_map.magnification < 2.75: growth_map.zoom_selected(2.75/growth_map.magnification)
+	growth_map.center_selection(false)
+	_set_note(true)
+
 func _map_button(parent: Control, label: String, hint: String, callback: Callable) -> Button:
 	var b := action(parent,label,callback)
 	b.custom_minimum_size = Vector2(46,36)
@@ -411,7 +506,7 @@ func _place_detail() -> void:
 	skill_note.visible = bounds.has_point(point)
 	if not skill_note.visible: return
 	var width := minf(316.0,bounds.size.x-24.0)
-	var height := minf(detail_card.get_combined_minimum_size().y+4.0,bounds.size.y-10.0)
+	var height := minf(detail_card.get_combined_minimum_size().y+8.0,bounds.size.y-10.0)
 	var right := point.x+84.0
 	var x := right if right+width<=bounds.end.x else point.x-84.0-width
 	skill_note.size = Vector2(width,height)
@@ -473,6 +568,9 @@ func _close_bay() -> void:
 func tree_key(event: InputEventKey) -> bool:
 	if driver.mode == "tree":
 		var key: int = event.physical_keycode if event.physical_keycode else event.keycode
+		if key==KEY_J:
+			if event.pressed and not event.echo: _open_chapter_index()
+			return true
 		if key==KEY_I:
 			if event.pressed and not event.echo:
 				if skill_note.visible: _set_note(false)
@@ -528,6 +626,7 @@ func _input(event: InputEvent) -> void:
 		var rank: Dictionary = board.inspect_data()
 		board.shift_rank(1 if rank.rank_index+1<rank.rank_count else -rank.rank_index)
 	elif event.button_index == JOY_BUTTON_Y:
-		_open_bay()
+		if board.selected in BAY_CELLS: _open_bay()
+		else: _open_chapter_index()
 	elif not back_growth_target():
 		driver.close_tree()

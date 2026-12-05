@@ -139,7 +139,7 @@ func _advance_transition(dt: float) -> void:
 		presentation_changed.emit()
 
 func area_name(area: String) -> String:
-	return {"hub":"蜂巢庭院","pond":"池岸花丛","meadow":"紫花地"}.get(area,area)
+	return {"hub":"蜂巢庭院","pond":"池岸花丛","meadow":"紫花地","forest":"林缘","hedge":"花篱"}.get(area,area)
 
 func open_regions() -> void:
 	if mode != "play" or model.interaction() not in ["depart","pond"]: return
@@ -429,7 +429,7 @@ func buy_upgrade(id: String) -> void:
 	if commit_candidate(candidate):
 		var effect: String = {"meadow":"紫花地已开放，可从出发处选择","shortcut":"池岸与紫花地可用近道往返","reserve":"花蜜储备完成，伙伴已在广场等你"}.get(id,definition.description)
 		var paid := "%d 金币" % int(definition.cost)
-		for kind in ["fiber","resin"]:
+		for kind in ["fiber","resin","acorn","silk"]:
 			if int(definition.get(kind,0)) > 0:
 				paid += " · %d %s" % [int(definition[kind]),model.material_name(kind)]
 		if id == "reserve":
@@ -526,6 +526,9 @@ func play_action_sound(event: Dictionary) -> void:
 		sound_cooldown = 0.13
 	sound.play_event(cue, 0)
 
+func regional_receipt(_event: Dictionary) -> bool:
+	return false
+
 func consume_events(pending: Array) -> void:
 	for event in pending:
 		world.nectar_event(event)
@@ -533,6 +536,7 @@ func consume_events(pending: Array) -> void:
 		event_log.append({"kind":kind,"area":model.area,"detail":event.duplicate(true),"time":played_seconds,"trip":model.trip_index,"coins":model.coins,"cargo":model.cargo_total(),"materials":model.materials.duplicate(),"energy":model.energy,"owned":model.owned.duplicate()})
 		if event_log.size() > 2048: event_log.pop_front()
 		play_action_sound(event)
+		if regional_receipt(event): continue
 		if kind == "sell":
 			var delivered: Dictionary = event.cargo
 			home_sale_summary = "已交付 · 蓝花蜜 %d · 紫花蜜 %d\n获得 %d 金币" % [delivered.blue,delivered.rose,event.amount]

@@ -1,29 +1,42 @@
 extends "res://region_game/growth_board.gd"
 ## The live journal owns purchases; the field guide also shows future abilities.
 signal navigated()
-const Catalog := preload("res://region_game/growth_catalog_data.gd")
+const Catalog := preload("res://region_game/four_gardens_catalog.gd")
 const AtlasCell := preload("res://region_game/growth_catalog_cell.gd")
 const DIRECTIONS := ["gather","forage","carry","flight","bloom","trade"]
 const ICONS := ["gather","beat","bag","wings","supply","market","reserve"]
 const OVERVIEW_LINK_LIMIT := 1.65
 var entries: Dictionary = {}
 var ranks_by_id: Dictionary = {}
-var stage_names: Dictionary = {}
+var wallet_key: Array = []
 var manual_rank := -1
 var map_zoom := 1.0
 var label_layout_key: Array = []
 
+const UNITS := ["coins","fiber","resin","acorn","silk"]
+var catalog: Dictionary
+var cell_ids: Array[String] = []
+var positions := {}
+var refresh_key: Array = []
+
 func _init() -> void:
-	for cell in Catalog.DATA.cells:
-		var info: Dictionary = cell.duplicate()
-		info["title"] = cell.name
-		entries[cell.id] = info
-	for entry in Catalog.DATA.ranks: ranks_by_id[entry.id] = entry
-	for stage in Catalog.DATA.stages: stage_names[stage.id] = stage.name
+	catalog = Catalog.data()
+	for cell in catalog.cells:
+		var ids := []
+		for rank in cell.ranks:
+			ids.append(rank.id)
+			var row: Dictionary = rank.duplicate()
+			row.cell = cell.id
+			ranks_by_id[rank.id] = row
+		var entry: Dictionary = cell.duplicate()
+		entry.ranks = ids
+		entry.title = cell.name
+		entries[cell.id] = entry
+		cell_ids.append(cell.id)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for data in Catalog.DATA.cells:
+	for data in entries.values():
 		var node = AtlasCell.new()
 		node.kind = data.id
 		node.title = data.name
@@ -34,7 +47,7 @@ func _ready() -> void:
 		var sector := DIRECTIONS.find(data.branch)
 		node.sector = sector if sector>=0 else 6
 		node.icon_name = data.id if Art.JOURNAL_CELLS.has(data.id) else ICONS[node.sector]
-		node.planned = data.stage != "demo"
+		node.planned = false
 		node.pressed.connect(select_node.bind(data.id))
 		node.focus_entered.connect(_focused.bind(data.id))
 		add_child(node)
@@ -55,9 +68,10 @@ func is_revealed(id: String) -> bool:
 	return entries.has(id)
 
 func visible_ids() -> Array[String]:
-	var ids: Array[String] = []
-	for data in Catalog.DATA.cells: ids.append(str(data.id))
-	return ids
+	return cell_ids
+
+func learned(id: String) -> bool:
+	return id == "start" or (model != null and id in model.owned)
 
 func _base_index(id: String) -> int:
 	var cell: Dictionary = entries[id]
@@ -71,16 +85,15 @@ func rank_of(id: String) -> int:
 	if model == null or not entries.has(id): return 0
 	var count := 0
 	for rank_id in entries[id].ranks:
-		if rank_id in model.owned: count += 1
+		if learned(rank_id): count += 1
 	return count
 
 func next_id(id: String) -> String:
 	if model == null or not entries.has(id): return ""
 	var cell: Dictionary = entries[id]
-	if cell.stage != "demo": return ""
 	var n := rank_of(id)
 	if n >= cell.ranks.size() or (id == selected and manual_rank >= 0 and manual_rank != n): return ""
-	return str(cell.ranks[n])
+	return str(cell.ranks[n]) if not model.upgrade(cell.ranks[n]).is_empty() else ""
 
 func _current_rank(id: String) -> Dictionary:
 	return ranks_by_id[entries[id].ranks[viewed_index() if id == selected else _base_index(id)]]
@@ -89,49 +102,53 @@ func inspect_data() -> Dictionary:
 	var cell: Dictionary = entries[selected]
 	var idx := viewed_index()
 	var r: Dictionary = ranks_by_id[cell.ranks[idx]]
-	var planned: bool = cell.stage != "demo"
+	var entry: Dictionary = model.upgrade(r.id) if model != null else {}
+	var planned: bool = entry.is_empty() and r.id != "start"
 	var state := "planned"
-	var entry: Dictionary = {}
-	if not planned and model != null:
-		entry = model.upgrade(r.id)
-		state = "owned" if r.id in model.owned else ("next" if idx == rank_of(selected) else "preview")
-	var prices: Dictionary = r.cost if planned else {"coins":entry.get("cost",0),"fiber":entry.get("fiber",0),"resin":entry.get("resin",0)}
-	var reqs := _rank_conditions(r)
-	return {"id":r.id,"cell_id":cell.id,"name":r.name if planned else entry.get("name",r.name),
+	if learned(r.id): state = "owned"
+	elif not planned: state = "next" if idx == rank_of(selected) else "preview"
+	var prices := {}
+	for i in UNITS.size(): prices[UNITS[i]] = int(r.price[i])
+	# The running economy may override the design price.
+	for unit in UNITS:
+		var key: String = "cost" if unit == "coins" else unit
+		if entry.has(key): prices[unit] = int(entry[key])
+	var effect := str(entry.get("description",r.effect))
+	if not str(cell.get("trigger","")).is_empty():
+		effect = "%s\n%s\n%s" % [cell.trigger,cell.result,effect]
+	return {"id":r.id,"cell_id":cell.id,"name":entry.get("name",r.name),
 		"cell_name":cell.name,"rank_index":idx,"rank_count":cell.ranks.size(),"branch":cell.branch,
-		"stage":cell.stage,"stage_name":stage_names[cell.stage],"state":state,"planned":planned,
-		"effect_text":r.effect_text if planned else str(entry.get("description","")),
-		"feedback":r.feedback if planned else "","requirements":reqs,"cost":prices}
+		"stage":cell.act,"stage_name":catalog.acts[cell.act],"state":state,"planned":planned,
+		"effect_text":effect,"feedback":r.effect,"requirements":_rank_conditions(r),"cost":prices}
 
-## Skill requirements shared by the detail panel and the map. World actions and
-## the wallet have no map position and are listed separately on the detail page.
 func prerequisite_groups(rank_id: String) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	if model == null or not ranks_by_id.has(rank_id): return groups
 	var data: Dictionary = ranks_by_id[rank_id]
-	var all_ranks: Array = data.requires_all
-	var choices: Array = data.requires_any
-	var count: Dictionary = data.get("requires_count",{})
-	if entries[data.cell].stage == "demo":
-		all_ranks = model.upgrade(rank_id).get("requires",[]).duplicate()
+	var cell: Dictionary = entries[data.cell]
+	var all_ranks: Array = data.all.duplicate()
+	var choices: Array = data.any
+	var count: Variant = data.count
+	if int(cell.act) == 1 and rank_id != "start":
+		var definition: Dictionary = model.upgrade(rank_id)
+		all_ranks = definition.get("requires",[]).duplicate()
 		choices = []
-		count = {}
+		count = null
 		match rank_id:
 			"wings1": choices = ["gather1","bag1"]
-			"meadow": count = {"minimum":3,"from_purchased_ranks":model.MEADOW_GROWTH_RANKS}
-			"reserve": all_ranks.append("twin")
+			"meadow": count = {"min":3,"ids":model.MEADOW_GROWTH_RANKS}
+			"reserve": if not "twin" in all_ranks: all_ranks.append("twin")
+	if cell.gate != null and cell.gate not in all_ranks: all_ranks.append(cell.gate)
 	for rank_key in all_ranks:
 		groups.append(_requirement_group([rank_key],1,false))
-	if not choices.is_empty():
-		groups.append(_requirement_group(choices,1,true))
-	if not count.is_empty():
-		groups.append(_requirement_group(count.from_purchased_ranks,count.minimum,true))
+	if not choices.is_empty(): groups.append(_requirement_group(choices,1,true))
+	if count is Dictionary: groups.append(_requirement_group(count.ids,count.min,true))
 	return groups
 
 func _requirement_group(ranks: Array, minimum: int, optional: bool) -> Dictionary:
 	var owned_count := 0
 	for rank_id in ranks:
-		if rank_id in model.owned: owned_count += 1
+		if learned(rank_id): owned_count += 1
 	return {"ranks":ranks,"minimum":minimum,"owned_count":owned_count,
 		"optional":optional,"met":owned_count >= minimum}
 
@@ -156,12 +173,7 @@ func _rank_conditions(row: Dictionary) -> String:
 		if not group.optional: words.append("需要 "+names)
 		elif group.minimum == 1: words.append("任选一项："+names)
 		else: words.append("任选 %d 档：%s" % [group.minimum,names])
-	var world: Dictionary = row.get("requires_world",{})
-	if world.get("visited_meadow",false): words.append("探索紫花地")
-	if world.has("min_lifetime_violet_sold"):
-		words.append("交售至少 %d 份紫蜜" % world.min_lifetime_violet_sold)
-	if world.get("sealed",false): words.append("已在庭院封罐")
-	if world.get("lantern_lit",false): words.append("已点亮花径灯")
+	for condition in model.rank_world_conditions(row.id): words.append(condition.text)
 	return " · ".join(words)
 
 func shift_rank(step: int) -> void:
@@ -180,7 +192,7 @@ func navigate(key: int, backwards := false) -> void:
 func cycle_branch(step: int) -> void:
 	var start: int = DIRECTIONS.find(entries[selected].branch)
 	var branch: String = DIRECTIONS[posmod(start+step,DIRECTIONS.size())]
-	for cell in Catalog.DATA.cells:
+	for cell in entries.values():
 		if cell.branch == branch:
 			select_node(cell.id)
 			return
@@ -200,24 +212,33 @@ func _focused(id: String) -> void:
 func refresh(next_model) -> void:
 	model = next_model
 	if model == null: return
-	for data in Catalog.DATA.cells:
-		if not buttons.has(data.id): continue
-		var node = buttons[data.id]
-		var future: bool = data.stage != "demo"
-		var n := rank_of(data.id)
-		node.set_rank(n)
-		node.selected = selected == data.id
-		node.reduced_motion = reduced_motion
-		node.z_index = 2 if node.selected else 0
-		if future:
-			node.state = "planned"
-		elif n == data.ranks.size():
-			node.state = "max"
-		else:
-			var id: String = data.ranks[n]
-			node.state = "ready" if model.can_buy(id) else ("poor" if model.locked_reason(id).begins_with("还需") else "locked")
-		node.tooltip_text = "%s · %s" % [data.name,node.state_caption()]
-		node.queue_redraw()
+	var state_key := [model.get_instance_id(),reduced_motion,model.owned.hash(),model.growth_wallet(),model.visited_meadow,model.rose_sold,model.completed,model.garden_lit,model.garden_proofs.hash(),model.feast_rung,model.at_home()]
+	var selection := [selected,viewed_index()]
+	if state_key == wallet_key and selection == refresh_key: return
+	if state_key != wallet_key:
+		wallet_key = state_key
+		for data in entries.values():
+			if not buttons.has(data.id): continue
+			var node = buttons[data.id]
+			var n := rank_of(data.id)
+			node.set_rank(n)
+			node.reduced_motion = reduced_motion
+			if n == data.ranks.size(): node.state = "max"
+			else:
+				var id: String = data.ranks[n]
+				var reason: String = model.locked_reason(id)
+				node.state = "ready" if reason.is_empty() else ("poor" if reason.begins_with("还需") else "locked")
+			node.tooltip_text = "%s · %s" % [data.name,node.state_caption()]
+			node.queue_redraw()
+	if not refresh_key.is_empty():
+		var previous = buttons[refresh_key[0]]
+		previous.selected = false
+		previous.z_index = 0
+		previous.queue_redraw()
+	refresh_key = selection
+	buttons[selected].selected = true
+	buttons[selected].z_index = 2
+	buttons[selected].queue_redraw()
 	_layout_labels()
 	queue_redraw()
 
@@ -233,24 +254,19 @@ func update_lod(value: float) -> void:
 func _radius() -> float:
 	return minf(size.x*.475,size.y*.445)
 
+func _grid_point(xy: Array) -> Vector2:
+	var pitch := minf(size.x / 28.0,size.y / 26.0)
+	return size * .5 + Vector2(float(xy[0])+.5,float(xy[1])-.5)*pitch
+
 func point(id: String) -> Vector2:
-	var mid := size*.5
-	if not entries.has(id): return mid
-	var cell: Dictionary = entries[id]
-	var sector := DIRECTIONS.find(cell.branch)
-	var r := _radius()
-	if sector < 0:
-		return mid+Vector2((1.0 if id=="feast" else -1.0)*.083*r,0)
-	var axis := Vector2.from_angle(sector*TAU/6-PI/2)
-	var distance: float = (cell.ring*74.0+13.0)/508.0*r
-	var offset: float = cell.slot*minf(78.0,38.0+5.5*cell.ring)/508.0*r
-	return mid+axis*distance+axis.rotated(PI/2)*offset
+	return positions.get(id,size*.5)
 
 func _layout() -> void:
 	for id in entries:
+		positions[id] = _grid_point(entries[id].xy)
 		if buttons.has(id):
 			buttons[id].position = point(id)-AtlasCell.CENTER
-			buttons[id].layout_radius = clampf(_radius()*.047,6.0,10.6)
+			buttons[id].layout_radius = clampf(minf(size.x/28.0,size.y/26.0)*.27,2.2,7.2)
 	_layout_labels()
 	queue_redraw()
 
@@ -310,12 +326,6 @@ func _layout_labels() -> void:
 
 func _draw() -> void:
 	if model == null: return
-	var center := size*.5
-	var radius := _radius()
-	for i in 6:
-		var at := center+Vector2.from_angle(i*TAU/6-PI/2)*radius*1.075
-		var label_size := maxi(8,roundi(15.0/map_zoom))
-		draw_string(font,at+Vector2(-40,5/map_zoom),SECTORS[i],HORIZONTAL_ALIGNMENT_CENTER,80,label_size,INK)
 	_draw_catalog_links()
 
 ## A skill with two ranks may contribute two choices to a count gate, but it
@@ -327,11 +337,11 @@ func selected_links() -> Dictionary:
 		for rank_id in group.ranks:
 			var source: String = ranks_by_id[rank_id].cell
 			if source == selected: continue
-			var learned: bool = rank_id in model.owned
-			if group.optional and group.met and not learned: continue
+			var obtained := learned(rank_id)
+			if group.optional and group.met and not obtained: continue
 			var link: Dictionary = links.get(source,{"optional":true,"met":true})
 			link.optional = link.optional and group.optional
-			link.met = link.met and learned
+			link.met = link.met and obtained
 			links[source] = link
 	return links
 
@@ -339,20 +349,19 @@ func _hex_margin(direction: Vector2, radius: float) -> float:
 	var side := fposmod(direction.angle()+PI/6.0,PI/3.0)-PI/6.0
 	return (radius*cos(PI/6.0)/cos(side)+2.5)/map_zoom
 
-func _link_path(source: String, target: String, active: bool) -> PackedVector2Array:
-	var a := point(source)
-	var b := point(target)
-	var ray := (b-a).normalized()
-	var radius: float = buttons[target]._radius()
-	var margin := _hex_margin(ray,radius)
-	if active and (a.distance_to(b)-margin*2)*map_zoom<32.0:
-		# Neighbouring hexes may nearly touch. Take the short route around
-		# their rims so a shaft and a full arrowhead still fit between them.
-		var elbow := a.lerp(b,.5)+ray.orthogonal()*(radius+18.0)/map_zoom
-		var outgoing := a.direction_to(elbow)
-		var incoming := elbow.direction_to(b)
-		return PackedVector2Array([a+outgoing*_hex_margin(outgoing,radius),elbow,b-incoming*_hex_margin(incoming,radius)])
-	return PackedVector2Array([a+ray*margin,b-ray*margin])
+func _link_path(source: String, target: String, _active: bool) -> PackedVector2Array:
+	var route := PackedVector2Array()
+	var path: Array = catalog.paths.get(source+"/"+target,[])
+	if path.is_empty():
+		route.append(point(source))
+		route.append(point(target))
+	else:
+		for xy in path: route.append(_grid_point(xy))
+	var start := route[0].direction_to(route[1])
+	var end := route[-2].direction_to(route[-1])
+	route[0] += start * minf(route[0].distance_to(route[1])*.4,_hex_margin(start,buttons[source]._radius()))
+	route[-1] -= end * minf(route[-2].distance_to(route[-1])*.4,_hex_margin(end,buttons[target]._radius()))
+	return route
 
 ## Keep the nib on the original arrival tangent so arrows still meet the
 ## correct hex face. Close pairs round their existing routing elbow.
@@ -505,15 +514,8 @@ func _draw_link_between(source: String, target: String, info: Dictionary) -> voi
 		draw_circle(mark+Vector2(-.3,3.8)*u,1.2*u,hue,true,-1,true)
 
 func _draw_overview_links() -> void:
-	for data in Catalog.DATA.cells:
-		if data.id == selected: continue
-		var first: Dictionary = ranks_by_id[data.ranks[0]]
-		var needs: Array = first.requires_all
-		if data.stage == "demo": needs = model.upgrade(first.id).get("requires",[])
-		for from_rank in needs:
-			var from_cell: String = ranks_by_id[from_rank].cell
-			if entries[from_cell].branch == data.branch:
-				_draw_link_between(from_cell,data.id,{})
+	for edge in catalog.primary:
+		if edge[1] != selected: _draw_link_between(edge[0],edge[1],{})
 
 func _draw_catalog_links() -> void:
 	if map_zoom<OVERVIEW_LINK_LIMIT: _draw_overview_links()

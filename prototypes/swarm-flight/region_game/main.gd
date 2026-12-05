@@ -11,6 +11,9 @@ static var active_interfaces := 0
 static var installed_menu_events := {}
 signal controls_changed
 var bindings := Bindings.new()
+var garden_panel
+var economy_panel
+var garden_return_mode := "play"
 var input_device := "kbm"
 # The source includes the controller ID, so one release cannot cancel another hold.
 var stick_positions := {}
@@ -206,7 +209,8 @@ func quit_game() -> void:
 func read_progress(path: String) -> Dictionary:
 	var model_copy = new_model()
 	var payload := Save.read_payload(path,model_copy)
-	var backup_tag := ".v2-" if payload.get("version",0) == 2 else ""
+	var old_version: int = int(payload.get("version",0))
+	var backup_tag := ".v%d-" % old_version if old_version in [2,3] else ""
 	if model_copy.field != null and model_copy.field.region == "pond":
 		var previous: Dictionary = bytes_to_var(Marshalls.base64_to_raw(payload.field))
 		if previous.get("space_version",1) < RegionalModel.Field.POND_SPACE_VERSION:
@@ -259,6 +263,14 @@ func _process(delta: float) -> void:
 func use_station() -> bool:
 	var target: String = model.interaction()
 	if mode != "play": return false
+	if target in ["path_lamp","banquet_bell"]:
+		var next = new_model()
+		if not next.restore_payload(model.to_payload()): return false
+		var changed: bool = next.light_path() if target=="path_lamp" else next.ring_bell()
+		if changed and commit_candidate(next):
+			message("已点亮花径灯，可以到书台架桥了" if target=="path_lamp" else "庭院蜜宴开席了",5)
+			ui.refresh()
+		return true
 	if target == "seal":
 		var candidate = new_model()
 		if not candidate.restore_payload(model.to_payload()) or not candidate.seal_jar(): return false
@@ -402,6 +414,8 @@ func _joy_connection_changed(device: int, connected: bool) -> void:
 
 func _back() -> bool:
 	match mode:
+		"garden_actions": close_garden_actions()
+		"garden_trade": _close_garden_trade()
 		"station_entry": _cancel_station_entry()
 		"tree": close_tree()
 		"shop": close_shop()
@@ -426,8 +440,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if mode == "controls": return
 	var slot := Bindings.slot_for(event)
-	var code := Bindings.code_for(event)
 	if slot.is_empty(): return
+	var code := Bindings.code_for(event)
+	if mode in ["play","shop","pause"] and model.completed and event.is_pressed() and not event.is_echo():
+		if code == garden_shortcut(slot):
+			open_garden_actions()
+			get_viewport().set_input_as_handled()
+			return
 	# Track releases before GUI hit-testing. A mouse can cross onto a HUD button while held.
 	if not event.is_pressed():
 		held.erase(_source(event))
@@ -473,6 +492,45 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_collect = true
 	get_viewport().set_input_as_handled()
 
+func _honey_list(counts: Dictionary) -> String:
+	var words := PackedStringArray()
+	for area in RegionalModel.AREAS:
+		var amount: int = counts.get(RegionalModel.NECTAR[area],0)
+		if amount>0: words.append("%s蜜 %d" % [{"pond":"池岸蓝花","meadow":"紫花","forest":"林缘","hedge":"花篱"}[area],amount])
+	return "蜜囊空" if words.is_empty() else " · ".join(words)
+
+func regional_receipt(event: Dictionary) -> bool:
+	if event.kind == "depart":
+		toast_text = ""
+		toast_left = 0.0
+		ui.toast_timer.stop()
+		ui.toast_panel.hide()
+		return false
+	if event.kind == "sell" and event.cargo.has("forest"):
+		var goods := _honey_list(event.cargo)
+		home_sale_summary = "已交付 · %s\n获得 %d 金币" % [goods,event.amount]
+		if mode=="shop": ui.show_shop_payment(event.amount)
+		else: message(home_sale_summary,4)
+		return true
+	if event.kind not in ["return","rescue"] or not event.has("from_region"): return false
+	# Keep the original first-jar receipt on those routes until the outer gardens open.
+	if event.from_region in ["pond","meadow"] and "forest_gate" not in model.owned:return false
+	var satchel := PackedStringArray()
+	for kind in ["fiber","resin","acorn","silk"]:
+		if event.materials.get(kind,0)>0: satchel.append("%s %d" % [model.material_name(kind),event.materials[kind]])
+	var homecoming := "%s归巢 · %s" % [area_name(event.from_region),_honey_list(event.cargo)]
+	if event.kind=="rescue":
+		homecoming = "%s救援 · 保留 %s" % [area_name(event.from_region),_honey_list(event.cargo)]
+		if event.amount>0: homecoming += "\n损失 · "+_honey_list(event.lost)
+	else:
+		sound.play_event("arrival_bell",0)
+	home_return_summary = homecoming
+	if not satchel.is_empty(): home_return_summary += "\n材料现有 · "+" · ".join(satchel)
+	home_sale_summary = ""
+	message(homecoming+" · 体力已补满",4)
+	persist()
+	return true
+
 func consume_events(pending: Array) -> void:
 	super.consume_events(pending)
 	var pickups: Array[Dictionary] = []
@@ -486,6 +544,9 @@ func consume_events(pending: Array) -> void:
 			var temporary := "%s.%d.tmp" % [path,OS.get_process_id()]
 			if ink.save(temporary) == OK and DirAccess.rename_absolute(temporary,path) != OK:
 				DirAccess.remove_absolute(temporary)
+		elif event.kind == "garden_stamp":
+			message(event.label,4)
+			sound.play_event("arrival_bell",0)
 		elif event.kind == "sell" and mode == "shop":
 			var side := -1.0 if model.face.x >= 0 else 1.0
 			ui.sale_flight.begin(event, model.p + Vector2(side*20,18), ui.shop_coins, reduced_motion)
@@ -500,3 +561,123 @@ func consume_events(pending: Array) -> void:
 		for event in pending:
 			file.store_line(JSON.stringify({"event":event,"time":played_seconds,"area":model.area,"trip":model.trip_index,"energy":model.energy,"cargo":model.cargo,"materials":model.materials,"owned":model.owned}))
 		file.close()
+
+func garden_shortcut(slot: String) -> int:
+	var available: Array = [KEY_G,KEY_H,KEY_J,KEY_K,KEY_F7] if slot=="key" else [JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_LEFT_STICK,JOY_BUTTON_RIGHT_STICK] if slot=="pad" else []
+	for code in available:
+		if bindings.action_for(slot,code).is_empty(): return int(code)
+	return -1
+
+func garden_shortcut_label() -> String:
+	var slot := "pad" if input_device=="pad" else "key"
+	var code := garden_shortcut(slot)
+	if code < 0: return ""
+	return Bindings.PAD_NAMES[code] if slot=="pad" else OS.get_keycode_string(code)
+
+func open_garden_actions() -> void:
+	if mode not in ["play","shop","pause"] or not model.completed: return
+	garden_return_mode = mode
+	release_controls()
+	mode = "garden_actions"
+	if garden_panel==null:
+		garden_panel = preload("res://region_game/garden_actions_panel.gd").new()
+		ui.add_child(garden_panel)
+		garden_panel.setup(self)
+	ui.move_child(garden_panel,-1)
+	garden_panel.show_actions()
+
+func close_garden_actions() -> void:
+	if garden_panel != null: garden_panel.hide()
+	mode = garden_return_mode
+	ui.show_mode(mode)
+	ui.refresh()
+	if mode == "play": get_viewport().gui_release_focus()
+
+func _close_garden_trade() -> void:
+	economy_panel.hide()
+	mode="garden_actions"
+	garden_panel.show_actions()
+
+const BANQUET_PRACTICES := {
+	"gather_backline":"回池岸，沿归途亲采三株不同的花，再让花瀑转弯采到一份蜜。",
+	"forage_pairhunt":"到池岸或紫花地振翅赶走一处守卫，在标记消失前转向击中第二处，再带材料归巢。",
+	"carry_service_route":"到林缘下送点或花篱递篮口放蜜，在本区驿点寄同一批货，回庭院领货。",
+	"flight_ringreturn":"出发前选好同一区域的两个地标。带蜜从远端依序经过，借末段顺风回到入口。",
+	"bloom_relay":"写下两处不同地区的花床。在第一床亲自留粉，下一趟到第二床触牌并采到补出的花蜜。",
+	"trade_itinerary":"为订蜜帖选两个产地，每地交两份原蜜，再整单结款。"
+}
+
+func garden_actions() -> Array:
+	var result: Array = model.garden_practice.actions(model)
+	var station: String = model.campaign_economy.near_station(model) if not model.at_home() else ("counter" if model.interaction() in ["shop","tree","depart"] else "")
+	if not station.is_empty() and not model.campaign_economy.options(model,station).is_empty():
+		result.push_front({"id":"trade/"+station,"label":model.campaign_economy.STATION_NAMES[station],"detail":"选择留样、订单或寄篮的货物与数量。"})
+	if model.field != null:
+		for id in ["pivot","gather_endpick","forage_feint","forage_silk"]:
+			if model.skill_level(id):
+				var cell: Dictionary = model.Catalog.cell(id)
+				result.append({"id":"field/"+id,"label":cell.name,"detail":cell.trigger if cell.trigger else cell.ranks[0].effect})
+	elif model.at_home():
+		if model.skill_level("gather_mapmark"):
+			for area in model.field_history.get("samples",{}):
+				for sample in model.field_history.samples[area]:
+					result.append({"id":"map/%s/%d/%d"%[area,sample[0],sample[1]],"label":"认准双花 · %s %d、%d"%[model.area_title(area),sample[0]+1,sample[1]+1],"detail":"记下亲手双采过的花对。再次选择可移除。"})
+		for pair in [["gather_bouquet","honey_color",["blue","rose"],["蓝蜜","紫蜜"]],["forage_firstmark","guard_kind",["butterfly","bird","squirrel","spider"],["蝴蝶","画眉","松鼠","蜘蛛"]]]:
+			if model.skill_level(pair[0]):
+				for i in pair[2].size():
+					result.append({"id":"plan/%s/%s"%[pair[1],pair[2][i]],"label":model.Catalog.cell(pair[0]).name+" · "+pair[3][i],"detail":"选为下一次出发的目标"})
+	if model.at_home() and "hedge_gate" in model.owned:
+		for cap in model.Catalog.data().caps:
+			var state := "已取得" if cap in model.garden_proofs else ("可实作" if "banquet_board" in model.owned and model.skill_level(cap)>0 else "待研习")
+			result.append({"id":"practice/"+str(cap),"label":"宴单 · %s · %s"%[model.Catalog.cell(cap).name,state],"detail":BANQUET_PRACTICES[cap]})
+	return result
+
+func perform_garden_action(id: String) -> void:
+	if mode!="garden_actions": return
+	if not garden_actions().any(func(a): return a.id==id): return
+	if id.begins_with("practice/"):
+		garden_panel.show_actions("已取得这枝的实作签" if id.get_slice("/",1) in model.garden_proofs else "学会本领并挂起四园宴单后，依提示实作即可记签。")
+		return
+	if id.begins_with("trade/"):
+		var station := id.get_slice("/",1)
+		if economy_panel == null:
+			economy_panel=preload("res://region_game/four_gardens_economy_panel.gd").new()
+			ui.add_child(economy_panel)
+		garden_panel.hide()
+		mode="garden_trade"
+		economy_panel.open(model,station,_garden_trade.bind(station),_close_garden_trade)
+		return
+	var next = new_model()
+	if not next.restore_payload(model.to_payload()): return
+	var result := ""
+	if id.begins_with("field/"):
+		if next.field.skill_action(id.get_slice("/",1)): result = next.field.last_action
+	elif id.begins_with("map/"):
+		var area := id.get_slice("/",1)
+		var sample := [int(id.get_slice("/",2)),int(id.get_slice("/",3))]
+		var map: Dictionary = next.field_history.get("map_pairs",{})
+		var pairs: Array = map.get(area,[])
+		if pairs.has(sample): pairs.erase(sample)
+		else:
+			if pairs.size() >= next.skill_level("gather_mapmark"): pairs.pop_front()
+			pairs.append(sample)
+		map[area] = pairs
+		next.field_history.map_pairs = map
+		result="已更新双花记号"
+	elif id.begins_with("plan/"):
+		next.field_history[id.get_slice("/",1)]=id.get_slice("/",2)
+		result="下次出发目标已记下"
+	else: result=next.garden_practice.perform(next,id)
+	if not result.is_empty():
+		if next.field!=null: next._sync_field()
+		if not commit_candidate(next): return
+	garden_panel.show_actions("附近没有合适的目标" if result.is_empty() else result)
+
+func _garden_trade(id: String,rank: int,choice: String,station: String) -> String:
+	if mode!="garden_trade": return ""
+	var next=new_model()
+	if not next.restore_payload(model.to_payload()): return ""
+	var result: String=next.campaign_economy.perform(next,station,id,rank,choice)
+	if result.is_empty(): return ""
+	if next.field!=null: next._bind_capacity()
+	return result if commit_candidate(next) else "交割未保存，请重试"

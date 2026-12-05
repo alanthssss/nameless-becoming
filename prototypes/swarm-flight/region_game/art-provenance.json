@@ -164,6 +164,18 @@
       "source_path": "/Users/alanthssss/.codex/generated_images/01a1c3f4-fbd3-78e1-998e-389ccaaf1b5b/exec-a9728ba9-21ea-43ca-91e7-7ef9bcd8674f.png",
       "source_bytes": 1698525,
       "source_unchanged": true
+    },
+    {
+      "path": "art/honey-hedge-spider-poses.webp",
+      "dimensions": [
+        512,
+        192
+      ],
+      "sha256": "989b9119afe3a665979d352f07757bdf77282971a89ddb79800645e9cd64201a",
+      "source": "docs/art/honey-regional-creatures/hedge-spider.png",
+      "generation": "OpenAI ImageGen, isolated two-pose transparent sprite strip, 2026-12-05",
+      "prompt": "One storybook gouache garden orb-weaver, in a watchful perch and a right-facing strand-changing reach; warm amber leaf markings, brown articulated legs, upper-left light. No background or stray threads.",
+      "use": "The hedge warden perches, changes its grip and reaches across an actual attached thread."
     }
   ],
   "feedback_revision": "Two native passes rejected old scene-crop tiling due to visible plants, mirrors and grids. Exactly two purpose-made object-free tiles generated; normal 512px world repeat replaces all scene crop sampling. Soft banks, inside-bank roots and monotonic stems retained. User rejected rigid monotonous shores and dense initial resource sites. 0.29 replaces actual boundary and scatters potential flower positions; resource growth becomes two paid ranks.",
@@ -440,5 +452,15 @@
       "honey-pages/guide.webp": "a3c1d3b45f62fa1234509448e751ffa5b2f332c29ecf5f963fdefe7878811fd4",
       "honey-pages/guide-violet.webp": "2d3d2da8de1e3e814df569c7b0a6dc2cb34848c46745feb87292ec78867a17f1"
     }
+  },
+  "four_gardens_0340": {
+    "hedge_plate": {
+      "generator": "Built-in ImageGen, 2026-12-05",
+      "source": "docs/art/honey-four-gardens/hedge-garden-source.png",
+      "brief": "Hand-painted garden clearing bounded by woven hedges, rose and violet blooms, warm afternoon gouache, open central flight paths. Gameplay flowers, guards, landmarks and routes are drawn separately.",
+      "output": "honey-hedge-garden.webp",
+      "sha256": "f8b54993fc87291a0f0c1c12114a83f83d3ee6d808095140bf996f44dcf206b4"
+    },
+    "forest_plate": "Reuses chipmunk_run/clearing.webp and the original forest squirrel artwork. The regional scene draws changing flowers and materials over both garden plates."
   }
 }

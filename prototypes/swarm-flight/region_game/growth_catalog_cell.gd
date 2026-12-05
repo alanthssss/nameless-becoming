@@ -26,7 +26,7 @@ func _show_label() -> bool:
 	return label_rect.has_area()
 
 func _radius() -> float:
-	return clampf(layout_radius*zoom_lod,8.0,31.0)
+	return clampf(layout_radius*zoom_lod,2.6,31.0)
 
 func state_caption() -> String:
 	var caption: String

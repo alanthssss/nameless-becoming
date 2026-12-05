@@ -151,7 +151,7 @@ func check_bookmark_rules() -> void:
 	var neighbour := "cascade"
 	for id in board.visible_ids():
 		var pixel: Vector2 = position+board.point(id)*view.magnification
-		if id != "cascade" and Rect2(Vector2.ZERO,view.size).grow(-32).has_point(pixel):
+		if id != "cascade" and Rect2(Vector2.ZERO,view.size).grow(-32).has_point(pixel) and not view._over_detail(view.get_global_transform_with_canvas()*pixel):
 			neighbour = id
 			break
 	var hit: Vector2 = position+board.point(neighbour)*view.magnification
@@ -217,7 +217,7 @@ func check_catalog_preview() -> void:
 	board.select_node("cascade")
 	await tap(KEY_PAGEDOWN)
 	var rank: Dictionary = board.inspect_data()
-	check(rank.id=="cascade2" and rank.planned and game.ui.buy_button.disabled and game.ui.bay_button.visible,"late second rank describes its price and opens a demo")
+	check(rank.id=="cascade2" and rank.state=="preview" and game.ui.buy_button.disabled and game.ui.bay_button.visible,"late second rank describes its price and opens a demo")
 	cues.clear()
 	await pad(JOY_BUTTON_A)
 	await tap(KEY_ENTER)
@@ -599,14 +599,14 @@ func run() -> void:
 	await check_catalog_preview()
 	var paid: int = game.model.coins
 	var board = game.ui.board
-	check(board.visible_ids().size() == 41 and not board.buttons.shortcut.visible,"all 41 regional cells can be inspected from a fresh profile")
+	check(board.visible_ids().size() == 241 and not board.buttons.shortcut.visible,"all 241 regional cells can be inspected from a fresh profile")
 	await pad(JOY_BUTTON_DPAD_RIGHT)
 	check(board.selected != "gather" and game.model.coins == paid,"direction selects a different cell without buying")
 	var visited := {}
 	for i in board.visible_ids().size():
 		visited[board.selected] = true
 		await tap(KEY_TAB)
-	check(visited.size() == 41,"Tab visits every cell, including distant locked goals")
+	check(visited.size() == 241,"Tab visits every cell, including distant locked goals")
 	board.select_node("twin")
 	check(game.ui.buy_button.disabled and game.ui.detail_costs.coin.text == "29","locked double harvest shows its current regional price")
 	await pad(JOY_BUTTON_A)
@@ -725,6 +725,7 @@ func gate_inputs() -> void:
 			# A full bag isolates flight cost if the route seed puts a flower beside the gate.
 			var carried: int = game.model.capacity()
 			game.model.cargo.blue = carried
+			game.model.campaign_economy.goods.adopt_legacy(game.model)
 			field.cargo = carried
 			if field.departed:
 				field.p = field.layout.nodes[0].p + Vector2.RIGHT * (149 if route == "hold across" else 130)

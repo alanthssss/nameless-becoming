@@ -125,7 +125,7 @@ func run() -> void:
 	await key(KEY_ESCAPE)
 	board.select_rank("feast")
 	check(condition.shown_rows.any(func(r): return r.targets.size()==6 and "0 / 2" in r.text),"planned banquet correctly shows two from six")
-	check(condition.shown_rows.any(func(r): return "点亮花径灯" in r.text) and ui.buy_button.disabled,"planned world gate and locked purchase")
+	check(condition.shown_rows.any(func(r): return "实作签" in r.text) and ui.buy_button.disabled,"planned world gate and locked purchase")
 	var examined := 0
 	var constraints_match := true
 	for id in board.ranks_by_id:
@@ -134,7 +134,7 @@ func run() -> void:
 		if board.inspect_data().state=="next":
 			var missing: bool = not condition.shown_rows.all(func(r): return r.met)
 			if missing==m.can_buy(id): constraints_match = false
-	check(examined==75 and constraints_match,"all 75 pages render and every available next rank uses its actual purchase conditions")
+	check(examined==777 and constraints_match,"all 777 pages render and every available next rank uses its actual purchase conditions")
 	await key(KEY_ESCAPE)
 	check(game.mode=="play","back at root closes journal")
 	# Use a valid fresh run for the actual persisted purchase.

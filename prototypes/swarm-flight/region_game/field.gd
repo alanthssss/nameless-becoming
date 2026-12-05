@@ -6,6 +6,7 @@ const INITIAL_SITES := [0,3,6,8,10,12,15,18,20,22,24,26,28,30,32,34]
 const MIDDLE_EXTRA := [1,4,7,13,16,21,27,33]
 const NECTAR_SECONDS := [20.0,14.0,10.0]
 const OPEN_FLOWER_AGE_RATE := 0.45
+const FieldSkills = preload("res://region_game/field_skills.gd")
 const Guard = preload("res://region_game/regional_guard.gd")
 const DRIFT_SECONDS := 0.35
 const DROP_DRIFT := 24.0
@@ -36,16 +37,52 @@ var supply_rank := 0
 var landmark_sites := true
 var _beat_shown := false
 var harvest_needs_release := false
+var skills := FieldSkills.new()
+var flower_bay := false
+var fork_charge := 0.0
+var _charged_strike := false
+
+# A flight manoeuvre can specify this tick's velocity. It still passes through
+# the normal ground, hedge, interaction, stamina and rescue steps.
+var manoeuvre_velocity: Variant = null
+
+func cruise_velocity(motion: Vector2,dt: float) -> Vector2:
+	if manoeuvre_velocity is Vector2 and not charging: return manoeuvre_velocity
+	return super.cruise_velocity(motion,dt)
+
+var capacity_bonus := 0
+var save_capacity := 0
+var special_allowance := Callable()
+
+func capacity() -> int: return super.capacity()+capacity_bonus
+
+func harvest_capacity(twin: bool,flower_id := -1) -> int:
+	if flower_id<0 and special_allowance.is_valid():
+		if not _locked.is_empty(): flower_id=_locked.front()
+		else:
+			var nearest := INF
+			for f in flowers:
+				var distance := p.distance_squared_to(f.p)
+				if f.enabled and f.stock>0 and distance<nearest and not guard_blocks(f.id) and clear_line(p,f.p):
+					flower_id=f.id
+					nearest=distance
+	return capacity() + (int(special_allowance.call(twin,flower_id)) if special_allowance.is_valid() else 0)
+
+func _saved_capacity(candidate: RefCounted) -> int:
+	return maxi(save_capacity,super._saved_capacity(candidate))
 
 func configure(area: String, level: int, seed_value: int = 1) -> void:
 	_configure_trip(area,level,seed_value,true)
 
 func _configure_for_snapshot(data: Dictionary) -> void:
-	_configure_trip(data.region,data.growth,data.trip_seed,data.get("landmark_sites",false))
+	_configure_trip(data.region,data.growth,data.trip_seed,data.get("landmark_sites",false),data.get("flower_bay",false))
 
-func _configure_trip(area: String, level: int, seed_value: int, with_landmarks: bool) -> void:
+func _configure_trip(area: String, level: int, seed_value: int, with_landmarks: bool, with_bay := false) -> void:
 	super.configure(area,level,seed_value)
 	landmark_sites = with_landmarks
+	flower_bay = with_bay
+	skills = FieldSkills.new()
+	fork_charge = 0.0
 	guard_hurt_left = 0
 	_guard_protection = 0
 	_beat_shown = false
@@ -66,6 +103,8 @@ func _configure_trip(area: String, level: int, seed_value: int, with_landmarks: 
 		_clear_pond_flowers(flowers,layout,[JAR_RECT])
 		_clear_pond_flowers(flowers,layout,_pond_obstacles(layout),32)
 	if landmark_sites: _place_landmark_flowers()
+	if flower_bay: skills.place_bay(self)
+	if region in ["forest","hedge"]: skills.place_habitats(self)
 	supply_rank = 0
 	set_supply_rank(0)
 
@@ -161,12 +200,16 @@ static func active_material(id: int,rank: int) -> bool:
 
 func set_supply_rank(rank: int) -> void:
 	supply_rank = clampi(rank,0,2)
+	if not flower_bay and region == "pond" and ("petal_trace1" in stats.owned or "reed_flick1" in stats.owned):
+		flower_bay = true
+		skills.place_bay(self)
 	for f in flowers:
 		f.erase("nectar_wait")
 		f.enabled = active_flower(int(f.id),supply_rank)
 		if f.enabled:
 			var offset := float([0,5,12,18][int(f.id)%4])
 			if landmark_sites and region == "pond" and f.id == JAR_FLOWERS[1]: offset = 5.0
+			if flower_bay and f.id in FieldSkills.BAY_FLOWERS: offset = 0.0
 			_initial_phase(f,offset,false)
 		else:
 			f.phase = "empty"
@@ -205,7 +248,33 @@ func guard_event(kind: String, guard: Guard, at: Vector2) -> Dictionary:
 	events[-1].world_target = at
 	return events[-1]
 
+func flight_hedges() -> Array[Rect2]:
+	var walls: Array[Rect2]=[]
+	if region!="hedge" or layout.is_empty(): return walls
+	var center: Vector2=layout.nodes[2].p
+	for offset in [-112.0,30.0]:
+		walls.append(Rect2(center+Vector2(-9,offset),Vector2(18,82)))
+	return walls
+
+func flight_blocked(start: Vector2,finish: Vector2,radius := 0.0) -> bool:
+	if skills.obstructed(self,start,finish,radius): return true
+	for wall in flight_hedges():
+		var expanded:=wall.grow(radius)
+		if expanded.has_point(finish):return true
+		if expanded.has_point(start):continue
+		var a:=expanded.position
+		var b:=expanded.end
+		var corners:=[a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)]
+		for i in 4:
+			if Geometry2D.segment_intersects_segment(start,finish,corners[i],corners[(i+1)%4])!=null:return true
+	return false
+
 func _after_movement(previous: Vector2, dt: float) -> void:
+	if flight_blocked(previous,p,BODY):
+		collision_seconds += dt
+		var step_x:=Vector2(p.x,previous.y)
+		var step_y:=Vector2(previous.x,p.y)
+		p=step_x if not flight_blocked(previous,step_x,BODY) else step_y if not flight_blocked(previous,step_y,BODY) else previous
 	var immune := _guard_protection
 	guard_hurt_left = maxf(0,guard_hurt_left-dt)
 	_guard_protection = maxf(0,_guard_protection-dt)
@@ -213,9 +282,12 @@ func _after_movement(previous: Vector2, dt: float) -> void:
 	for guard in guards:
 		if materials[guard.slot].enabled: guard.advance(self,previous,landed,dt,immune)
 
+func clear_line(a: Vector2,b: Vector2) -> bool:
+	return not flight_blocked(a,b) and super.clear_line(a,b)
+
 func guard_blocks(id: int) -> bool:
 	var guard := flower_guard(id)
-	return guard != null and guard.state=="sweep" and flowers[id].stock>0
+	return guard != null and guard.delay_until<=elapsed and guard.state=="sweep" and flowers[id].stock>0
 
 func flower_guard(id: int) -> Guard:
 	var slot := Guard.FLOWERS.find(id)
@@ -224,11 +296,63 @@ func flower_guard(id: int) -> Guard:
 func _harvest_targets() -> Array[int]:
 	var working: Array[int] = []
 	for id in _locked:
-		if not guard_blocks(id): working.append(id)
+		if not guard_blocks(id):
+			working.append(id)
+	skills.start_progress(self,working)
 	return working
 
 func _harvest(dt: float) -> void:
-	if guard_hurt_left<=0: super._harvest(dt)
+	if guard_hurt_left > 0: return
+	if not skills.uses_gather(self):
+		skills.manual.clear()
+		super._harvest(dt)
+		skills.after_manual(self)
+		return
+	var twin: bool = "twin" in stats.owned
+	var slots := 2 if twin else 1
+	if not special_allowance.is_valid() and cargo>=capacity():
+		last_action = "蜜囊已满，仍可取材料或回入口"
+		return
+	var working: Array[int] = []
+	for id in _locked:
+		if working.size()<slots and skills.accepts(self,id,-1 if working.is_empty() else working.front()): working.append(id)
+	while working.size()<slots:
+		var id := skills.choose_flower(self,working)
+		if id < 0: break
+		working.append(id)
+	if working.size()==1 and skills.available_slots(self,false,working[0])<=0: working.clear()
+	if working.size()==2 and skills.available_slots(self,true,working[0])<=1 and skills.available_slots(self,true,working[1])<=1:
+		working.resize(1)
+		if skills.available_slots(self,false,working[0])<=0: working.clear()
+	_locked = working
+	working = _harvest_targets()
+	if working.is_empty(): return
+	if skills.work_id != working.front():
+		skills.working_since=elapsed
+		skills.work_id=working.front()
+		skills.skim_contact=0.0
+		skills.work_light=false
+	harvest_seconds+=dt
+	energy-=1.3*dt
+	last_action="采蜜中"
+	skills.manual.clear()
+	for id in working:
+		var f:=flowers[id]
+		if skills.available_slots(self,working.size()==2,id)<=0: continue
+		var rate: float=skills.prepare_bloom(self,f,working,dt)
+		f.progress=minf(1.0,f.progress+dt*stats.harvest_rate()*rate)
+		if f.progress < .99999: continue
+		cargo+=1
+		_event("nectar_picked",id)
+		events[-1].twin=working.size()==2
+		_after_nectar_picked(f)
+		last_action="花蜜 +1"
+	skills.after_manual(self)
+	skills.last_direction=face
+
+func skill_action(action: String) -> bool:
+	if phase!="active": return false
+	return skills.action(self,action)
 
 func _supply(dt: float) -> void:
 	var rate: float = [0.5,1.0/1.4,1.0][supply_rank]
@@ -251,8 +375,14 @@ static func shell_strength(item: Dictionary) -> int:
 	return 1 if item.band == "near" else 2
 
 func _after_nectar_picked(flower: Dictionary) -> void:
+	skills.manual.append(flower.id)
+	if not events.is_empty(): events[-1].twin = _locked.size()==2
+	empty_harvested_flower(flower)
+
+func empty_harvested_flower(flower: Dictionary) -> void:
 	flower.stock = 0
 	flower.progress = 0.0
+	skills.flower_flags.erase(flower.id)
 	flower.nectar_wait = NECTAR_SECONDS[supply_rank]
 
 func nectar_fill(flower: Dictionary) -> float:
@@ -267,6 +397,7 @@ func _valid_flower_stock(flower: Dictionary) -> bool:
 
 func _enter_phase(item: Dictionary, state: String, material: bool) -> void:
 	super._enter_phase(item,state,material)
+	if not material and state == "empty": skills.flower_flags.erase(item.id)
 	if not material and item.has("nectar_wait"):
 		if state == "fading": item.stock = 0
 		else: item.erase("nectar_wait")
@@ -287,12 +418,12 @@ func _event(kind: String, id: int) -> void:
 func in_pulse_range(guard: Guard) -> bool:
 	return materials[guard.slot].enabled and guard.hp>0 and p.distance_to(guard.position())<=stats.pulse_radius() and clear_line(p,guard.position())
 
-func pulse_target(aim: Vector2) -> Guard:
+func pulse_target(aim: Vector2, excluded: Array = []) -> Guard:
 	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
 	var selected: Guard
 	var shortest := INF
 	for guard in guards:
-		if not in_pulse_range(guard): continue
+		if guard in excluded or not in_pulse_range(guard): continue
 		var offset := guard.position()-p
 		var distance_sq := offset.length_squared()
 		if distance_sq>shortest or (distance_sq>0.001 and direction.dot(offset.normalized())<0.5): continue
@@ -304,7 +435,8 @@ func _pulse(aim: Vector2) -> void:
 	if pulse_left>0 or energy<=2: return
 	var direction := face if aim.is_zero_approx() or not aim.is_finite() else aim.normalized()
 	var power := 2 if "beat" in stats.owned else 1
-	var selected := pulse_target(aim)
+	var choices := skills.identify(self,aim,_charged_strike)
+	var selected: Guard=choices.front() if not choices.is_empty() else null
 	if selected==null:
 		if not _beat_shown:
 			_event("pulse_empty",-1)
@@ -318,7 +450,19 @@ func _pulse(aim: Vector2) -> void:
 	energy -= 2
 	pulse_left = 0.55
 	pulse_flash = 0.18
-	selected.hit(self,direction,power)
+	var targets: Array = choices.slice(0,(3 if "fork2" in stats.owned else 2) if _charged_strike else 1)
+	var refund := false
+	for target in targets:
+		var dodged: bool = target.state == "recover" and target.dodged
+		skills.hit_guard(self,target,direction,power,target==selected)
+		if dodged: target.dodged = false
+		refund = refund or dodged
+	if refund and "reed_flick1" in stats.owned:
+		var amount := 2 if "reed_flick2" in stats.owned else 1
+		energy = minf(max_energy(),energy+amount)
+		skills.feedback(self,"闪身还击 · 体力 +%d" % amount)
+	elif targets.size() > 1:
+		skills.feedback(self,"分岔风 · 命中 %d 只" % targets.size())
 
 func _empty_pulse_end(direction: Vector2) -> Vector2:
 	var extent: float = stats.pulse_radius()
@@ -338,22 +482,34 @@ func take_material(slot: int, at: Vector2) -> void:
 	material_count += 1
 	_event("material_picked",slot)
 	events[-1].world_target = at
-	last_action = "画眉羽 +1" if region == "violet" else "蝶粉 +1"
+	events[-1].material_kind = guards[slot].material_kind()
+	last_action = {"resin":"画眉羽 +1","silk":"蛛丝 +1","acorn":"橡果 +1","fiber":"蝶粉 +1"}[guards[slot].material_kind()]
 
 func step(delta: float, motion: Vector2, collect: bool, space_held := false, pulse := false, aim := Vector2.ZERO, entry_pressed := false) -> void:
-	if not pulse: _beat_shown = false
+	if phase != "active" or not is_finite(delta) or delta <= 0 or not motion.is_finite(): return
+	var strike := pulse
+	_charged_strike = false
+	if "fork1" in stats.owned:
+		strike = not pulse and fork_charge > 0.0
+		if strike: _charged_strike = fork_charge >= FieldSkills.FORK_SECONDS
+		fork_charge = minf(FieldSkills.FORK_SECONDS, fork_charge + minf(delta,.05)) if pulse and not space_held else 0.0
+	if not strike: _beat_shown = false
+	skills.remember_motion(motion)
+	skills.tick(self,collect)
 	# An attack cancels held gathering on a hit, miss or cooldown. The old
 	# guard-free TileMap study uses its pulse on reeds and keeps its own rules.
 	if not collect or entry_pressed: harvest_needs_release = false
-	if pulse and collect and not guards.is_empty(): harvest_needs_release = true
+	if (pulse or strike) and collect and not guards.is_empty(): harvest_needs_release = true
 	var gather := collect and not harvest_needs_release
-	super.step(delta,motion,gather,space_held,pulse,aim,entry_pressed or collect)
+	super.step(delta,motion,gather,space_held,strike,aim,entry_pressed or collect)
 
 func snapshot() -> Dictionary:
 	var result := super.snapshot()
 	result.population_version = 2
 	result.space_version = POND_SPACE_VERSION if region == "pond" else 4
 	if landmark_sites: result.landmark_sites = true
+	if flower_bay: result.flower_bay = true
+	result.field_skills = skills.snapshot()
 	result.supply_rank = supply_rank
 	result.encounters = guards.map(func(g: Guard): return g.snapshot())
 	result.hurt_left = guard_hurt_left
@@ -362,6 +518,9 @@ func snapshot() -> Dictionary:
 
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if not data is Dictionary or data.get("population_version") not in [1,2] or data.get("supply_rank") not in [0,1,2]: return false
+	if data.has("flower_bay") and (data.flower_bay != true or data.region != "pond" or not data.get("landmark_sites",false)): return false
+	var restored_skills := FieldSkills.new()
+	if not restored_skills.restore(data.get("field_skills",{})): return false
 	if data.has("landmark_sites") and (not data.landmark_sites is bool or not data.landmark_sites): return false
 	if not data.get("flowers") is Array or not data.get("materials") is Array: return false
 	for i in data.flowers.size():
@@ -380,7 +539,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		if not item.enabled and (item.get("phase") != "empty" or item.get("phase_time") != 0 or item.get("taken") != false): return false
 	if not data.get("trip_seed") is int or data.trip_seed<1: return false
 	var version = data.get("space_version",1)
-	if version not in [1,2,3,4,POND_SPACE_VERSION] or data.get("region") not in ["pond","violet"]: return false
+	if version not in [1,2,3,4,POND_SPACE_VERSION] or data.get("region") not in Layout.NODE_DATA: return false
 	if not data.get("p") is Vector2 or not data.p.is_finite(): return false
 	var previous_position: Vector2 = data.p
 	if version == 1:
@@ -431,7 +590,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 		if not data.get("encounters") is Array or data.encounters.size()!=Guard.FLOWERS.size() or data.flowers.size()!=36: return false
 		if not _valid_protection(data): return false
 		var expected = get_script().new()
-		expected._configure_trip(data.region,0,data.trip_seed,data.get("landmark_sites",false))
+		expected._configure_trip(data.region,0,data.trip_seed,data.get("landmark_sites",false),data.get("flower_bay",false))
 		for i in Guard.FLOWERS.size():
 			var g: Guard = expected.guards[i]
 			if not g.restore(data.encounters[i]): return false
@@ -440,6 +599,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	elif data.has("guard"):
 		if data.region!="pond" or not data.guard is Dictionary or not _valid_guard(data.guard): return false
 	if not super.restore(data,allow_gate_arrival): return false
+	skills = restored_skills
 	last_action = last_action.replace("蚊翅鳞","蝶粉").replace("银翅粉","蝶粉").replace("小蚊","蝴蝶")
 	supply_rank = int(data.supply_rank)
 	if modern:

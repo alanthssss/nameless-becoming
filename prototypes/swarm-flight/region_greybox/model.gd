@@ -31,6 +31,8 @@ var longest_actionless_flight := 0.0
 var _actionless_flight := 0.0
 var events: Array[Dictionary] = []
 var harvest_seconds := 0.0
+var flight_speed_factor := 1.0
+var flight_energy_factor := 1.0
 var collision_seconds := 0.0
 var pulse_left := 0.0
 var pulse_flash := 0.0
@@ -45,7 +47,7 @@ var _locked: Array[int] = []
 var last_action := ""
 
 func configure(area: String, level: int, seed_value: int = 1) -> void:
-	region = area if area in ["pond", "violet"] else "pond"
+	region = area if area in Layout.NODE_DATA else "pond"
 	trip_seed = maxi(1, seed_value)
 	growth = clampi(level, 0, 1)
 	stats = Harvest.new()
@@ -179,6 +181,9 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 		if not Layout.walkable(layout, a.lerp(b, float(i) / steps), 0.0): return false
 	return true
 
+func cruise_velocity(motion: Vector2,dt: float) -> Vector2:
+	return v.move_toward(motion * (135.0 if charging else SPEED * flight_speed_factor), (1800.0 if motion.is_zero_approx() else 1300.0) * dt)
+
 func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false, pulse: bool = false, aim := Vector2.ZERO, entry_pressed := false) -> void:
 	if phase != "active" or not is_finite(delta) or delta <= 0 or not motion.is_finite(): return
 	var dt := minf(delta, 0.05)
@@ -203,7 +208,7 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 		v = face * 500.0
 		burst_left = maxf(0.0, burst_left - dt)
 	else:
-		v = v.move_toward(motion * (135.0 if charging else SPEED), (1800.0 if motion.is_zero_approx() else 1300.0) * dt)
+		v = cruise_velocity(motion,dt)
 	var old := p
 	var requested := v * dt
 	p = Layout.move(layout, p, requested, BODY)
@@ -215,7 +220,7 @@ func step(delta: float, motion: Vector2, collect: bool, space_held: bool = false
 	if old.distance_to(layout.nodes[0].p) > ENTRY_RADIUS: departed = true
 	var node: int = Layout.node_at(layout, p)
 	if node >= 0 and (visits.is_empty() or visits[-1] != node): visits.append(node)
-	energy -= dt * (1.0 if v.length() > 20 else 0.6)
+	energy -= dt * (flight_energy_factor if v.length() > 20 else 0.6)
 	if old.distance_to(p) > 0.1 and not target_nearby():
 		_empty_flight += dt
 		longest_empty_flight = maxf(longest_empty_flight, _empty_flight)
@@ -374,12 +379,15 @@ func snapshot() -> Dictionary:
 func _configure_for_snapshot(data: Dictionary) -> void:
 	configure(data.region, data.growth, data.trip_seed)
 
+func _saved_capacity(candidate: RefCounted) -> int:
+	return candidate.capacity()
+
 func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	if not data is Dictionary or data.get("version") != 3: return false
 	for key in SNAPSHOT_KEYS:
 		if not data.has(key): return false
 	var arrived: bool = allow_gate_arrival and data.phase == "returned"
-	if data.region not in ["pond","violet"] or data.growth not in [0,1] or (data.phase != "active" and not arrived): return false
+	if data.region not in Layout.NODE_DATA or data.growth not in [0,1] or (data.phase != "active" and not arrived): return false
 	if not data.trip_seed is int or data.trip_seed < 1: return false
 	var candidate: RefCounted = get_script().new()
 	candidate._configure_for_snapshot(data)
@@ -387,7 +395,7 @@ func restore(data: Variant, allow_gate_arrival := false) -> bool:
 	for key in ["energy","elapsed","distance","longest_empty_flight","_empty_flight","longest_actionless_flight","_actionless_flight","harvest_seconds","collision_seconds","pulse_left","pulse_flash","charge","burst_left","_next_sample"]:
 		if not (data[key] is float or data[key] is int) or not is_finite(float(data[key])) or float(data[key]) < 0: return false
 	if data.energy > candidate.max_energy() or (data.energy == 0 and not arrived): return false
-	if not data.cargo is int or data.cargo < 0 or data.cargo > candidate.capacity(): return false
+	if not data.cargo is int or data.cargo < 0 or data.cargo > _saved_capacity(candidate): return false
 	if not data.material_count is int or data.material_count < 0: return false
 	if not data.flowers is Array or data.flowers.size() != 36 or not data.materials is Array or data.materials.size() != 6: return false
 	for i in data.flowers.size():

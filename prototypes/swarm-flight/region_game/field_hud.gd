@@ -4,7 +4,7 @@ const Plate = preload("res://region_game/menu_plate.gd")
 const INK := Color("403126")
 const FieldStyle = preload("res://region_game/field_notes_style.gd")
 # Centre points on the painted inventory at its authored 960 x 600 scale.
-const RESOURCE_CENTERS := {"honey": Vector2(230,553), "fiber": Vector2(230,522), "resin": Vector2(117,553)}
+const RESOURCE_CENTERS := {"honey": Vector2(230,553), "fiber": Vector2(230,522), "resin": Vector2(117,553), "acorn":Vector2(230,522), "silk":Vector2(117,553)}
 const INVENTORY_RECT := Rect2(16,497,332,87)
 const FULL_BADGE_RECT := Rect2(36,446,240,46)
 const ARRIVAL_TIME := 0.38
@@ -48,6 +48,8 @@ func refresh() -> void:
 func pickup_obstacles() -> Array[Rect2]:
 	var transform_to_screen := get_global_transform_with_canvas()
 	var areas: Array[Rect2] = [transform_to_screen * INVENTORY_RECT, pause_hit.get_global_rect()]
+	if is_instance_valid(ui.garden_actions_button) and ui.garden_actions_button.is_visible_in_tree():
+		areas.append(ui.garden_actions_button.get_global_rect())
 	if ui.driver.model.cargo_total() >= ui.driver.model.capacity():
 		areas.append(transform_to_screen * FULL_BADGE_RECT)
 	return areas
@@ -89,11 +91,14 @@ func _draw() -> void:
 		draw_arc(centre,38,0,TAU,90,Color("a75238",.66+.29*cos(TAU*pulse/ui.energy_dial.PULSE_SECONDS)),1.8,true)
 	Art.painted_bee(self,Rect2(37,510,49,49),1.0,Color.WHITE,true,m.energy_stage())
 	_number(Vector2(32,570),"%d / %d" % [ceili(m.energy),int(m.max_energy())],60,13,HORIZONTAL_ALIGNMENT_CENTER)
-	for kind in ["fiber","resin"]:
+	var from_outer_garden: bool = m.area in ["forest","hedge"]
+	var shown_materials := ["acorn","silk"] if from_outer_garden else ["fiber","resin"]
+	var wallet: Array = m.growth_wallet()
+	for kind in shown_materials:
 		var at: Vector2 = RESOURCE_CENTERS[kind]
 		preload("res://region_game/creature_art.gd").draw_material(self,kind,at,26)
 		_number(at+Vector2(15,5),FieldStyle.PICKUP_NAMES[kind],47,13,HORIZONTAL_ALIGNMENT_LEFT)
-	var values := [str(m.coins),str(m.materials.fiber),str(m.materials.resin),"%d / %d" % [m.cargo_total(),m.capacity()]]
+	var values := [str(m.coins),str(wallet[3 if from_outer_garden else 1]),str(wallet[4 if from_outer_garden else 2]),"%d / %d" % [m.cargo_total(),m.capacity()]]
 	for i in values.size():
 		_number(Vector2(161+(i%2)*113,528+floori(i/2.0)*31),values[i],48,15)
 	if m.cargo_total()>=m.capacity():
