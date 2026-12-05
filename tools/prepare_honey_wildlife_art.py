@@ -16,37 +16,27 @@ def clean(image):
     return image
 
 
-def field_assets():
-    source = Image.open(SOURCE / "hwamei-poses.png")
-    sheet = Image.new("RGBA", (512, 192))
-    poses = [
-        # Source box, thorax on source, scale into a 256 x 192 frame
-        ((90, 4, 744, 416), (465, 252), .32),
-        ((961, 102, 1632, 437), (1330, 241), .33),
-    ]
-    for index, (box, pivot, scale) in enumerate(poses):
-        pose = clean(source.crop(box))
+def guard_atlas(name, eye_centers, eye_on_frame, scale):
+    """Hold the near eye steady as the wings change silhouette."""
+    sheet = clean(Image.open(SOURCE / f"{name}-poses.png"))
+    half = sheet.width // 2
+    atlas = Image.new("RGBA", (512, 192))
+    for index, (eye_x, eye_y) in enumerate(eye_centers):
+        half_sheet = sheet.crop((index * half, 0, (index + 1) * half, sheet.height))
+        left, top, right, bottom = half_sheet.getbbox()
+        pose = half_sheet.crop((left, top, right, bottom))
         pose = pose.resize((round(pose.width * scale), round(pose.height * scale)), LANCZOS)
-        x = index % 2 * 256 + 128 - round((pivot[0] - box[0]) * scale)
-        y = index // 2 * 192 + 96 - round((pivot[1] - box[1]) * scale)
-        sheet.alpha_composite(pose, (x, y))
-    sheet.save(ART / "honey-hwamei-poses.webp", lossless=True, method=6)
+        x = eye_on_frame[0] - round((eye_x - index * half - left) * scale)
+        y = eye_on_frame[1] - round((eye_y - top) * scale)
+        if x < 0 or y < 0 or x + pose.width > 256 or y + pose.height > 192:
+            raise ValueError(f"{name} pose {index} exceeds its frame")
+        atlas.alpha_composite(pose, (index * 256 + x, y))
+    atlas.save(ART / f"honey-{name}-poses.webp", lossless=True, method=6)
 
-    # The two paintings share a body pivot, so changing the wing pose does not move the insect.
-    butterfly = Image.open(SOURCE / "butterfly-poses.png").convert("RGBA")
-    alpha = butterfly.getchannel("A")
-    butterfly.putalpha(alpha.point(lambda v: max(0, min(255, (v - 168) * 255 // 62))))
-    wings = Image.new("RGBA", (512, 192))
-    for col, (box, pivot) in enumerate([
-        ((160, 40, 744, 608), (537, 455)),
-        ((1320, 238, 2010, 604), (1785, 455)),
-    ]):
-        cropped = butterfly.crop(box)
-        factor = 0.283
-        frame = cropped.resize((round(cropped.width * factor), round(cropped.height * factor)), LANCZOS)
-        wings.alpha_composite(frame, (256 * col + 128 - round((pivot[0] - box[0]) * factor),
-                                      118 - round((pivot[1] - box[1]) * factor)))
-    wings.save(ART / "honey-butterfly-poses.webp", lossless=True, method=6)
+
+def field_assets():
+    guard_atlas("butterfly", [(520, 542), (1322, 535)], (162, 103), .261)
+    guard_atlas("hwamei", [(743, 292), (1725, 314)], (189, 94), .262)
 
     specimens = {
         "butterfly-powder": Image.open(SOURCE / "butterfly-powder.png"),

@@ -416,5 +416,29 @@
       "honey-butterfly-powder.webp": "b34cea82729e0f6c6b51e3fda913aef9da87d6e44bd2236a918d3ec151a921b5",
       "honey-hwamei-poses.webp": "8b5b6819f46ce233e944538669288f8b86b29fb9987de10edffc9ebb1e8ac0a0"
     }
+  },
+  "field_style_0337": {
+    "date": "2026-12-05",
+    "tool": "OpenAI built-in ImageGen. Four transparent paintings referenced the playable honey-bee.png. Earlier dated entries describe their respective builds.",
+    "prompts": {
+      "butterfly": "Two right-facing poses of a curious round butterfly. Give it the playable bee’s expressive large eyes, warm cheek, upper-left light and soft painted color blocks. Periwinkle wings with cream scallops and a single bold teardrop per wing. Lift the wings in one pose and sweep them back in the second.",
+      "hwamei": "Two right-facing flight poses of a plump chestnut hwamei in the bee’s storybook style. Show its cream eyebrow, round eye and warm cheek. Lift one short, layered wing while hovering and lower it in a forward swoop.",
+      "blue_bloom": "One five-petalled blue flower head with plump cornflower-blue lobes, soft honey-gold light and a domed central pollen button. Keep a small centered green calyx at the bottom.",
+      "violet_bloom": "One violet blossom with two raised petals, two side petals and a rounded lower lip. Use the bee’s broad painted color shapes and warm upper light. Place a golden pollen button in the middle and a small green calyx below."
+    },
+    "registration": "tools/prepare_honey_wildlife_art.py registers the near eye in each 256 x 192 animal frame. docs/art/collection-fields/register.py extracts both flower heads. The live stem meets the bottom-center calyx. The existing menu-study exporter draws each new flower onto its regional journal page.",
+    "editable_source_sha256": {
+      "docs/art/honey-regional-creatures/butterfly-poses.png": "0d35fd178f3ccd9a15f1c3eb003886a36f77ce756246e726d88e0f7d677967ec",
+      "docs/art/honey-regional-creatures/hwamei-poses.png": "3e9eee325ba6c364df67618de96898840d08b6e7a98f2a853919fa2922de3ecc",
+      "docs/art/collection-fields/blossoms-source.png": "77ee3e2fb0964f954b859a168c4eb88c0e8c2a040be589f28ff66bc4b99de38b"
+    },
+    "runtime_sha256": {
+      "honey-butterfly-poses.webp": "bbb97a568c74d0cce709773cbd3149f6cf73de26c23d5f9d50f9819a6b4e6565",
+      "honey-hwamei-poses.webp": "560059de4b751e05b383016aab5ed6dd024950c6af971e13fbadf0eee45bc6e4",
+      "collection-blue-bloom.webp": "ff1aab121cd9c042b24c2c7beb14f14aafcedf9718e2f1a37bce60d14b87b613",
+      "collection-violet-bloom.webp": "ef436a2f96cddaaed7933a7560867c2898586b679129b85fc9e5fbecf380a239",
+      "honey-pages/guide.webp": "a3c1d3b45f62fa1234509448e751ffa5b2f332c29ecf5f963fdefe7878811fd4",
+      "honey-pages/guide-violet.webp": "2d3d2da8de1e3e814df569c7b0a6dc2cb34848c46745feb87292ec78867a17f1"
+    }
   }
 }
