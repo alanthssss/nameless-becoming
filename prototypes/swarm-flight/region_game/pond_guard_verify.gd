@@ -28,6 +28,7 @@ func wait_for(field, state: String) -> void:
 	check(false,"reach "+state)
 
 func _initialize() -> void:
+	butterfly_at_flower()
 	guard_contact()
 	close_pass()
 	for region in ["pond","violet"]: material_trip(region)
@@ -38,6 +39,19 @@ func _initialize() -> void:
 	regional_save()
 	print("Pond guard: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func butterfly_at_flower() -> void:
+	var pond = fresh()
+	var butterfly = pond.guards[2]
+	var start: Vector2 = butterfly.position()
+	advance(pond,11)
+	check(butterfly.name_text()=="蝴蝶" and butterfly.state=="perch" and start.distance_to(butterfly.position())>9.0,"butterfly flutters above its flower before the bee approaches")
+	var resume = Field.new()
+	check(resume.restore(pond.snapshot()) and resume.guards[2].position().is_equal_approx(butterfly.position()),"the restored butterfly shares the saved field clock")
+	var meadow = fresh("violet")
+	var perch: Vector2 = meadow.guards[2].position()
+	advance(meadow,11)
+	check(meadow.guards[2].name_text()=="画眉" and meadow.guards[2].position().is_equal_approx(perch),"hwamei keeps its perch until the bee approaches")
 
 func guard_contact() -> void:
 	var field = fresh()
@@ -129,6 +143,12 @@ func material_trip(region: String) -> void:
 	check(rewards.size()==1 and rewards[0].world_target.is_equal_approx(guard.anchor+guard.flee_from),"one material effect starts at defeated guard")
 	check(not field.events.any(func(e): return e.kind=="material_dropped"),"no pickup object spawned")
 	check(clone.restore(field.snapshot()) and clone.material_count==1 and clone.guards[2].hp==0,"immediate reward survives cold restore")
+	if not bird:
+		var old_trip: Dictionary = field.snapshot()
+		for old_name in ["蚊翅鳞","银翅粉"]:
+			old_trip.last_action = old_name+" +1"
+			check(clone.restore(old_trip) and clone.last_action=="蝶粉 +1" and clone.material_count==1,"previous material carries forward: "+old_name)
+		check(field.last_action=="蝶粉 +1","finishing wingbeat banks butterfly powder immediately")
 	advance(clone,30)
 	check(clone.material_count==1,"no repeat credit after reload")
 	var new_trip=fresh(region)

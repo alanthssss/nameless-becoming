@@ -1,6 +1,6 @@
 extends RefCounted
 const BODY := 20
-const PICKUP_NAMES := {"blue": "蓝花蜜", "rose": "紫花蜜", "fiber": "蚊翅鳞", "resin": "画眉羽"}
+const PICKUP_NAMES := {"blue": "蓝花蜜", "rose": "紫花蜜", "fiber": "蝶粉", "resin": "画眉羽"}
 const PICKUP_COLORS := {
 	"blue": Color("b9edff"), "rose": Color("f0c7ff"),
 	"fiber": Color("bce0de"), "resin": Color("ffc47f"),

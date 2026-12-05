@@ -393,25 +393,28 @@
     },
     "settings_symbols": "Five original interface symbols derived from the approved settings prototype, stored in art/honey-settings-symbols.svg."
   },
-  "field_creatures_0330": {
-    "generator": "Built-in ImageGen, 2026-11-30, referencing the existing Honey player painting. Internal playable art; Alan and independent player review pending.",
+  "field_creatures_0336": {
+    "generator": "Built-in ImageGen. Painted butterfly flight poses generated on 2026-12-05; the powder specimen and shelf material reuse the 2026-12-04 artwork. Hwamei poses retain the earlier painting. Internal review; player feedback pending.",
     "editable_sources": "docs/art/honey-regional-creatures",
     "prompts": {
-      "guard-poses.png": "Match the existing golden bee's warm gouache volume, soft brown edges and upper-left lighting. Rightward profile mosquito with one pair of narrow translucent wings, segmented abdomen, long proboscis and three visible angled legs, hovering and darting. Chinese hwamei with warm cinnamon wings, long tail and pale cream eye stripe, wings raised then swept downward.",
-      "loot.png": "A cool silver-blue fan of three small, ribbed, rounded mosquito wing scales, and a separate cinnamon-brown hwamei feather with pale gold quill. Preserve natural gouache modeling at 18 pixels.",
-      "stocked-shelf.png": "Replace lower-tier yarn with fan clusters of wing scales, amber nuggets with resting chestnut feathers on the existing leaf plate. Crop and feather only the replaced shelf section.",
+      "butterfly-poses.png": "Two views of one small pale periwinkle-blue butterfly flying right, creamy scalloped edges with indigo margins, two small spots, open wings in the first frame and folded back in the second. Transparent ground, warm light from upper left, soft gouache.",
+      "butterfly-powder.png": "Fine pale silvery powder with a few loose grains, lightly heaped, warm sunlight. Reuse the existing transparent powder painting.",
+      "hwamei-poses.png": "Original field-guard painting, two right-facing hwamei poses extracted from the bird row.",
+      "hwamei-feather.png": "Original feather half of the regional field reward sheet.",
+      "stocked-shelf.png": "Source shelf retains the feather dish and receives two small mounds of pale powder.",
       "petal-pan.png": "Extract the peach-rose petal pan, remove the beige load, preserve an unbroken shallow pink interior and warm umber bottom edge."
     },
-    "registration": "tools/prepare_honey_wildlife_art.py registers two RGBA poses per species about the thorax and centers the inventory icons. Drawn facing right and mirrored from the guard's actual direction. The shop image and empty pan are registered by tools/split_honey_courtyard.py; the journal labels and specimens use export_game_art.py.",
+    "registration": "tools/prepare_honey_wildlife_art.py removes the low-opacity halo and registers both butterfly wing poses to a shared thorax. Each animal has its own atlas. The inventory, journal specimen and courtyard shelf use the powder source.",
     "outputs": {
-      "honey-field-guard-poses.webp": "daf8b0f49296f55f3e1db174258d2036882722d6397e69a1ac6f8dcb39a1f114",
-      "honey-wing-scale.webp": "5ff07f990a89d4da1c9c398f190ecd3043ba79fdbbbe907c4db9de830cea4e88",
       "honey-hwamei-feather.webp": "0af87f23b48d38f01c9860566044086d3d7ca642bd35cb1ece34d8b90be6864a",
-      "honey-inner-courtyard.webp": "257f222bac80a49507297c3cffcfeb95679cbc75bf2fcd4e0f958cf1ce70596d",
+      "honey-inner-courtyard.webp": "7ecc21d8ffa769c23d2077bfb2d8915fa19ff6a4a8379c954f17c2d53a113e3e",
       "honey-steelyard-goods.webp": "78a9beb0cfbe62447ba459e960cb8e8b4f645a19969e2ed8fba2f048b5676b6a",
       "honey-pages/field-hud.webp": "6fd888f9dbd7c37366c2790781aad8fa7a768c800fe46d20dad281c79286863d",
-      "honey-pages/guide.webp": "7e943ba1457d16bc3e7e53e30b70c3e5995236181c6e0f9a7008228739de2233",
-      "honey-pages/guide-violet.webp": "e495dc3dfcb51b973ad9a390f2a5f174d3f6da7bde7b2303bded89ff504b4fda"
+      "honey-pages/guide.webp": "9e4f160b83ffdd83651427f4fddd90fd5f50386c47d8e6dbef6049e40e97ef18",
+      "honey-pages/guide-violet.webp": "c7c404af46d47bbe353547c53ec66bdc9826fdeae698a365ea5ceebe82693863",
+      "honey-butterfly-poses.webp": "298ea1356a909f2bbd51839cfabe731a0e82a41c934229796fa5d40ec60a11f9",
+      "honey-butterfly-powder.webp": "b34cea82729e0f6c6b51e3fda913aef9da87d6e44bd2236a918d3ec151a921b5",
+      "honey-hwamei-poses.webp": "8b5b6819f46ce233e944538669288f8b86b29fb9987de10edffc9ebb1e8ac0a0"
     }
   }
 }

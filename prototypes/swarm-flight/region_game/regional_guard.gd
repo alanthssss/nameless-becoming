@@ -1,7 +1,7 @@
 extends RefCounted
 ## One encounter belongs to one flower and one recoverable material slot.
 const FLOWERS := [18,12,8,26,32,34]
-const MOSQUITO := {"warn":0.7,"sweep":0.35,"recover":1.2,"flee":0.5}
+const BUTTERFLY := {"warn":0.7,"sweep":0.35,"recover":1.2,"flee":0.5}
 const HWAMEI := {"warn":0.95,"sweep":0.50,"recover":1.65,"flee":0.5}
 const Layout = preload("res://region_greybox/layout.gd")
 var slot: int
@@ -13,6 +13,7 @@ var state := "perch"
 var hp: int
 var time := 0.0
 var target: Vector2
+var flower_clock := 0.0
 var contacted := false
 var flee_from := Vector2.ZERO
 var flee_side := 1
@@ -26,10 +27,10 @@ func _init(index: int, violet: bool, field) -> void:
 	target = perch
 	hp = max_hp()
 
-func name_text() -> String: return "画眉" if bird else "小蚊"
+func name_text() -> String: return "画眉" if bird else "蝴蝶"
 func max_hp() -> int: return 4 if bird else 3
 func notice() -> float: return 188.0 if bird else 165.0
-func times() -> Dictionary: return HWAMEI if bird else MOSQUITO
+func times() -> Dictionary: return HWAMEI if bird else BUTTERFLY
 func ratio() -> float: return time / float(times()[state]) if times().has(state) else 0.0
 func direction() -> Vector2:
 	var line := perch.direction_to(target)
@@ -39,11 +40,29 @@ func position() -> Vector2:
 	var t := ratio()
 	var offset := perch
 	match state:
-		"warn": offset -= direction()*sin(t*PI)*5.0
+		"perch":
+			if not bird: offset += _flutter(flower_clock)
+		"warn":
+			offset -= direction()*sin(t*PI)*5.0
+			if not bird: offset += _flutter(flower_clock - time) * (1.0 - smoothstep(0, 1, t))
 		"sweep": offset = perch.lerp(target,t)
-		"recover": offset = target.lerp(perch,smoothstep(0.38,1.0,t))
-		"flee","away": offset = flee_from + Vector2(flee_side*98.0,-62.0)*(t*(2.0-t) if state=="flee" else 1.0)
+		"recover":
+			var progress := smoothstep(0.38,1.0,t)
+			offset = target.lerp(perch,progress)
+			if not bird:
+				offset += direction().orthogonal()*sin(t*PI)*12.0 + _flutter(flower_clock)*progress
+		"flee","away": return flee_position(t if state=="flee" else 1.0)
 	return anchor+offset
+
+func _flutter(at_time: float) -> Vector2:
+	# A small figure eight over the flower. The field clock also resumes this pose on load.
+	var phase := at_time * (2.0 + 0.11*slot)
+	return Vector2(sin(phase)*14.0, sin(2.0*phase)*6.0)
+
+func flee_position(progress: float) -> Vector2:
+	var offset := Vector2(flee_side * 98.0, -62.0) * (progress * (2.0 - progress))
+	if not bird: offset.y -= sin(PI*progress)*11.0
+	return anchor + flee_from + offset
 
 func facing() -> float:
 	if state in ["flee","away"]: return float(flee_side)
@@ -53,7 +72,7 @@ func facing() -> float:
 
 func warn(field) -> void:
 	var start := anchor+perch
-	# A mosquito locks onto the bee. The bird crosses the flower and brakes beyond it.
+	# The butterfly veers across the bee’s approach. The bird crosses the flower and brakes beyond it.
 	var aim: Vector2 = start.direction_to(anchor if bird else field.p)
 	if aim.is_zero_approx(): aim = Vector2.RIGHT
 	var reach := perch.length()+76.0 if bird else minf(start.distance_to(field.p)+15.0,notice()+perch.length())
@@ -68,6 +87,7 @@ func warn(field) -> void:
 	state = "warn"
 
 func advance(field, previous: Vector2, landed: Vector2, dt: float, immune_at_start: float) -> void:
+	flower_clock = field.elapsed
 	var used := 0.0
 	while used < dt-.000001:
 		if state == "away": return
@@ -107,7 +127,7 @@ func hit(field, aim: Vector2, power: int) -> void:
 	event.guard_slot = slot
 	if hp>0:
 		if state=="perch": warn(field)
-		field.last_action = "振翅击中"+name_text()
+		field.last_action = "振翅击中画眉" if bird else "蝴蝶收翅侧飞"
 		return
 	state = "flee"
 	time = 0

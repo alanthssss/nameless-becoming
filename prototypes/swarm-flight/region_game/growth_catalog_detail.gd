@@ -55,7 +55,7 @@ static func update_cost_stock(ui, rank: Dictionary) -> void:
 	for unit in ui.cost_stock:
 		var label: Label = ui.cost_stock[unit]
 		var key: String = "coins" if unit=="coin" else unit
-		var name: String = {"coins":"金币","fiber":"蚊翅鳞","resin":"画眉羽"}[key]
+		var name: String = preload("res://region_game/growth_requirements.gd").RESOURCE_NAMES[key]
 		var held: int = ui.driver.model.coins if key=="coins" else ui.driver.model.materials.get(key,0)
 		label.text = name
 		var price: int = rank.cost.get(key,0)

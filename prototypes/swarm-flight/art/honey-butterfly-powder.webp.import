@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpqa2nc1tgjp1"
-path="res://.godot/imported/honey-field-guard-poses.webp-cd39c7a59a934cc6a05f0aca2c6f3c9c.ctex"
+uid="uid://ldxd407b2v8a"
+path="res://.godot/imported/honey-butterfly-powder.webp-7fe45a40836acf362062ec51fd0cdae1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/honey-field-guard-poses.webp"
-dest_files=["res://.godot/imported/honey-field-guard-poses.webp-cd39c7a59a934cc6a05f0aca2c6f3c9c.ctex"]
+source_file="res://art/honey-butterfly-powder.webp"
+dest_files=["res://.godot/imported/honey-butterfly-powder.webp-7fe45a40836acf362062ec51fd0cdae1.ctex"]
 
 [params]
 

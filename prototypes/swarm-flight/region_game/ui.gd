@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func hud_symbol(parent: Node, kind: String, hint: String) -> void:
 	if kind in ["fiber","resin"]:
-		super.hud_symbol(parent,"wing_scale" if kind=="fiber" else "feather",notes.PICKUP_NAMES[kind])
+		super.hud_symbol(parent,"butterfly_powder" if kind=="fiber" else "feather",notes.PICKUP_NAMES[kind])
 	else:
 		super.hud_symbol(parent,kind,hint)
 
@@ -63,13 +63,13 @@ func transition_focus() -> Vector2:
 func _reword(node: Node) -> void:
 	if node is Label:
 		node.text = node.text.replace("每花 1 份 · 生物不会攻击。","花心带蜜光时，每朵可采一份。").replace("每花 1 份 · 可收集树脂。","回身时振翅，击退画眉得羽。")
-		node.text = node.text.replace("振翅驱离小飞虫，拾取纤维。","侧飞躲过小蚊，振翅击退得鳞。")
+		node.text = node.text.replace("振翅驱离小飞虫，拾取纤维。","侧飞让过蝴蝶，振翅收蝶粉。")
 		node.text = node.text.replace("从灯球返回","从入口木牌返回")
 		node.text = node.text.replace("花蜜在野外 18 秒后恢复","花蜜采走后会慢慢补回，花朵继续自己的花期")
 		node.text = node.text.replace("细雨增加消耗，叶棚下可避雨。","画眉掠过花心后会收翅回身。")
 		node.text = node.text.replace(" · F 使用近道","")
-		node.text = node.text.replace("0.27.0","0.33.4" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
-		node.text = node.text.replace("纤维","蚊翅鳞").replace("树脂","画眉羽")
+		node.text = node.text.replace("0.27.0","0.33.6" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
+		node.text = node.text.replace("纤维","蝶粉").replace("树脂","画眉羽")
 	for child in node.get_children(): _reword(child)
 
 func _requirements(_id: String) -> String:
@@ -86,7 +86,7 @@ func _detail() -> void:
 		detail_title.text = rank.name
 		if board.selected=="beat":
 			detail_effect.text = "每次命中削去 2 格；画眉回身时削去 3 格"
-			detail_effect.tooltip_text = "守花小蚊有三格，画眉有四格。"
+			detail_effect.tooltip_text = "守花蝴蝶有三格，画眉有四格。"
 		detail_hint.hide()
 	detail_requirements.hide()
 	CatalogDetail.update_cost_stock(self,rank)
@@ -259,7 +259,7 @@ func _refresh_journal_hints() -> void:
 	var collect: String = driver.control_hint("interact")
 	var pulse: String = driver.control_hint("pulse")
 	journal_controls.text = ("靠近紫花，按住 %s 采满一圈。" if journal_meadow else "靠近亮花心，按住 %s 采满一圈。") % collect
-	journal_material_hint.text = ("画眉回身时按 %s 振翅。击退后，画眉羽直接入袋。" if journal_meadow else "侧飞躲扑，按 %s 振翅。击退后，蚊翅鳞直接入袋。") % pulse
+	journal_material_hint.text = ("画眉回身时按 %s 振翅。击退后，画眉羽直接入袋。" if journal_meadow else "朝蝴蝶按 %s 振翅，它飞开时蝶粉直接入袋。") % pulse
 
 func _journal_return_text() -> String:
 	return "从入口木牌返程。续航耗尽会损失一半花蜜，材料、金币与成长保留。"

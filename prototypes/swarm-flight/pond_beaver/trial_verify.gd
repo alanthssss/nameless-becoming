@@ -46,7 +46,7 @@ func _run() -> void:
 	game.set_physics_process(false)
 	var ordinary = Regular.new()
 	ordinary.configure("pond",0,1)
-	expect(ordinary.guards[Field.BEAVER_SLOT].name_text()=="小蚊","ordinary demo still has its mosquito")
+	expect(ordinary.guards[Field.BEAVER_SLOT].name_text()=="蝴蝶","ordinary pond now has its butterfly")
 	var f = game.field
 	var b = f.beaver
 	expect(b.name_text()=="河狸" and f.guards[Field.BEAVER_SLOT]==b,"one actual regional guard replaced")

@@ -32,29 +32,33 @@ result = {key: catalog[key] for key in fields}
 for rank in result['ranks']:
     rank.pop('effect', None)
     rank.pop('status', None)
-# The native Demo uses dropped scales and feathers. Preserve the design branch's
+# The native Demo uses pollen and feathers. Preserve the design branch's
 # stable cell/rank IDs and prerequisite graph when translating its future previews.
+# The former pickup upgrades keep their book positions and saved rank IDs.
+# Their old ranges and timing windows do not apply to automatic collection.
+retired_pickup = {
+    'reed_flick': '顺风扬粉', 'resin_pull': '顺风接羽',
+    'catch_net': '回旋接物', 'split_seam': '趁风取材',
+}
 regional_forage = {
-    'reed_flick': ('挑鳞落点', '击退小蚊时，可用出手方向调整蚊翅鳞的落点。', '鳞片沿最后一次振翅的方向飘开。'),
-    'resin_pull': ('顺风接羽', '贴着飘下的画眉羽飞，借回旋的风把它带向自己。', '羽轴朝飞行方向偏转，接到才入袋。'),
     'fork': ('分岔风', '蓄力振翅，向前方多个守花目标分出风纹。', '每个命中的目标分别收翅。'),
-    'catch_net': ('回旋接物', '点按互动，牵引附近已掉落的鳞片与羽毛。', '掉落物绕弧接近蜜蜂，碰到后入袋。'),
-    'split_seam': ('趁风取材', '击退守花生物后，及时追接可多收一份同种材料。', '第二份鳞或羽独立入袋。'),
     'bud': ('护住嫩芽', '在尚未开放的花苞旁护芽，让花提早开放。', '花萼张开，花心逐渐露出。'),
 }
 rank_limits = {
-    'reed_flick': ('最远 44 单位。', '最远 68 单位。'),
-    'resin_pull': ('可带动 76 单位内的羽毛。', '可带动 92 单位内的羽毛。'),
     'fork': ('至多影响 2 个目标。', '至多影响 3 个目标。'),
-    'catch_net': ('100 单位内至多 2 件。', '140 单位内至多 3 件。'),
-    'split_seam': ('每趟前 2 次，落物后 1.2 秒内。', '每趟前 3 次，落物后 1.8 秒内。'),
     'bud': ('本区 1 株，剩余花期等待 ×0.78。', '本区 2 株，剩余花期等待 ×0.65。'),
 }
 for cell in result['cells']:
-    if cell['id'] in regional_forage:
+    if cell['id'] in retired_pickup:
+        cell['name'] = retired_pickup[cell['id']]
+    elif cell['id'] in regional_forage:
         cell['name'] = regional_forage[cell['id']][0]
 for rank in result['ranks']:
-    if rank['cell'] in regional_forage:
+    if rank['cell'] in retired_pickup:
+        rank['name'] = retired_pickup[rank['cell']] + ' ' + rank['name'].split()[-1]
+        rank['effect_text'] = '后续成长效果待定。'
+        rank['feedback'] = '守花生物飞开时，地区材料直接入包。'
+    elif rank['cell'] in regional_forage:
         title, effect, feedback = regional_forage[rank['cell']]
         rank['name'] = title + ' ' + rank['name'].split()[-1]
         rank['effect_text'] = effect + rank_limits[rank['cell']][int(rank['id'][-1]) - 1]

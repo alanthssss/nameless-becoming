@@ -131,7 +131,7 @@ func _physics_process(delta: float) -> void:
 				notice_left=1.3
 				sound.play_event("fiber")
 			"guard_contact":
-				notice="枝梢扫到了，向旁边飞开" if event.amount==field.beaver.flower else "被小蚊撞开了"
+				notice="枝梢扫到了，向旁边飞开" if event.amount==field.beaver.flower else "被蝴蝶撞开了"
 				notice_left=0.8
 				sound.play_event("hurt")
 			"pulse", "pulse_empty", "harvest", "material", "full":
