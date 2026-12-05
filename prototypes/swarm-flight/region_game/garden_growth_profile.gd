@@ -7,7 +7,7 @@ const NECTAR := {"pond":"blue","meadow":"rose","forest":"forest","hedge":"hedge"
 const MATERIAL := {"pond":"fiber","meadow":"resin","forest":"acorn","hedge":"silk"}
 const GATES := {"meadow":"meadow","forest":"forest_gate","hedge":"hedge_gate"}
 const HUB_LAMP := Vector2(940,540)
-const HUB_BELL := Vector2(590,525)
+const HUB_BELL := Vector2(1015,640)
 var garden_stock := {"forest":0,"hedge":0}
 var garden_materials := {"acorn":0,"silk":0}
 var returned_nectar := {"pond":0,"meadow":0,"forest":0,"hedge":0}
@@ -181,7 +181,7 @@ func goal_text() -> String:
 		if "reserve" in owned: return "蜜罐已备好 · 到蜜铺右边给第一罐按上蜡封"
 		return super.goal_text().replace("双簇采蜜或叶间近道 · 任选一项成长","学会双簇采蜜，为蜂巢准备储粮")
 	if feast_rung: return "庭院蜜宴已开席 · 可继续研习其余花园本领"
-	if "feast" in owned: return "长桌已经摆好 · 到储蜜罐右侧敲铃开席"
+	if "feast" in owned: return "长桌已经摆好 · 到庭院右下方的桌边敲铃开席"
 	if "banquet_board" in owned: return "庭院蜜宴 · 去花园实践两种枝梢本领（实作签 %d / 2）" % garden_proofs.size()
 	if "hedge_gate" in owned: return "从四片采区带蜜返巢，在书台挂起四园宴单"
 	if "forest_gate" in owned: return "前往林缘，带回四份林缘蜜或两枚橡果修花篱门"

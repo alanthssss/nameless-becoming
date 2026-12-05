@@ -461,6 +461,24 @@
       "output": "honey-hedge-garden.webp",
       "sha256": "f8b54993fc87291a0f0c1c12114a83f83d3ee6d808095140bf996f44dcf206b4"
     },
-    "forest_plate": "Reuses chipmunk_run/clearing.webp and the original forest squirrel artwork. The regional scene draws changing flowers and materials over both garden plates."
+    "forest_plate": "Reuses chipmunk_run/clearing.webp and the original forest squirrel artwork. The regional scene draws changing flowers and materials over both garden plates.",
+    "feast": {
+      "source": "docs/art/honey-four-gardens/feast-table-source.png",
+      "output": "honey-courtyard-feast.webp",
+      "usage": "Hand-painted wooden table with a hanging bell. Six different offerings are separate frames and appear only once their corresponding practice has been earned.",
+      "sha256": "26539efe0a5b6f7ca931c5a50731db5b7d7b75b1e35c8a04dc6cf6c13afe4b18"
+    },
+    "habitats": {
+      "source": "docs/art/honey-regional-creatures/field-habitats.png",
+      "output": "honey-field-habitats.webp",
+      "usage": "Registered forest hollows, branches, woven sections and silk at active harvest and flight collision sites.",
+      "sha256": "80aede81c4fdb02a7880617dec7a17d0cbe4e1cfc44a04405e99f8d0a4319e49"
+    },
+    "spider": {
+      "source": "docs/art/honey-regional-creatures/hedge-spider.png",
+      "output": "honey-hedge-spider-poses.webp",
+      "usage": "Two registered poses for the silk guard in the hedge garden.",
+      "sha256": "989b9119afe3a665979d352f07757bdf77282971a89ddb79800645e9cd64201a"
+    }
   }
 }
