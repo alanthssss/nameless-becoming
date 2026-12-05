@@ -68,7 +68,7 @@ func _reword(node: Node) -> void:
 		node.text = node.text.replace("花蜜在野外 18 秒后恢复","花蜜采走后会慢慢补回，花朵继续自己的花期")
 		node.text = node.text.replace("细雨增加消耗，叶棚下可避雨。","画眉掠过花心后会收翅回身。")
 		node.text = node.text.replace(" · F 使用近道","")
-		node.text = node.text.replace("0.27.0","0.33.6" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
+		node.text = node.text.replace("0.27.0","0.33.7" if OS.has_feature("pond_feedback") else "0.29.0").replace("10 个成长节点（共 13 级）","10 个成长节点（共 14 级）")
 		node.text = node.text.replace("纤维","蝶粉").replace("树脂","画眉羽")
 	for child in node.get_children(): _reword(child)
 

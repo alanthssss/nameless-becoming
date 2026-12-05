@@ -5,8 +5,8 @@ const HWAMEI: Texture2D = preload("res://art/honey-hwamei-poses.webp")
 const BUTTERFLY_POWDER: Texture2D = preload("res://art/honey-butterfly-powder.webp")
 const FEATHER: Texture2D = preload("res://art/honey-hwamei-feather.webp")
 # The lifted and horizontal poses put the trailing wing tip at different points.
-const LIFTED_WING_TIP := Vector2(-28, -18)
-const DART_WING_TIP := Vector2(-38, -6)
+const LIFTED_WING_TIP := Vector2(-26, -17)
+const DART_WING_TIP := Vector2(-38, 2)
 const POLLEN_RELEASE := 0.20 # Fraction of the butterfly’s half-second departure.
 const FRAME := Vector2(256, 192)
 
