@@ -35,7 +35,7 @@ def guard_atlas(name, eye_centers, eye_on_frame, scale):
 
 
 def field_assets():
-    guard_atlas("butterfly", [(520, 542), (1322, 535)], (162, 103), .261)
+    guard_atlas("butterfly", [(566, 588), (1345, 590)], (167, 128), .261)
     guard_atlas("hwamei", [(743, 292), (1725, 314)], (189, 94), .262)
 
     specimens = {
