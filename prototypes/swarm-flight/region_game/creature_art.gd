@@ -9,8 +9,8 @@ const CHIPMUNK_BOUND: Texture2D = preload("res://chipmunk_run/bound.webp")
 const ACORN: Texture2D = preload("res://chipmunk_run/acorn.webp")
 const FEATHER: Texture2D = preload("res://art/honey-hwamei-feather.webp")
 # The lifted and horizontal poses put the trailing wing tip at different points.
-const LIFTED_WING_TIP := Vector2(-26, -17)
-const DART_WING_TIP := Vector2(-38, 2)
+const LIFTED_WING_TIP := Vector2(-25, -16)
+const DART_WING_TIP := Vector2(-37, 3)
 const POLLEN_RELEASE := 0.20 # Fraction of the butterfly’s half-second departure.
 const FRAME := Vector2(256, 192)
 

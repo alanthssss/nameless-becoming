@@ -164,18 +164,6 @@
       "source_path": "/Users/alanthssss/.codex/generated_images/01a1c3f4-fbd3-78e1-998e-389ccaaf1b5b/exec-a9728ba9-21ea-43ca-91e7-7ef9bcd8674f.png",
       "source_bytes": 1698525,
       "source_unchanged": true
-    },
-    {
-      "path": "art/honey-hedge-spider-poses.webp",
-      "dimensions": [
-        512,
-        192
-      ],
-      "sha256": "989b9119afe3a665979d352f07757bdf77282971a89ddb79800645e9cd64201a",
-      "source": "docs/art/honey-regional-creatures/hedge-spider.png",
-      "generation": "OpenAI ImageGen, isolated two-pose transparent sprite strip, 2026-12-05",
-      "prompt": "One storybook gouache garden orb-weaver, in a watchful perch and a right-facing strand-changing reach; warm amber leaf markings, brown articulated legs, upper-left light. No background or stray threads.",
-      "use": "The hedge warden perches, changes its grip and reaches across an actual attached thread."
     }
   ],
   "feedback_revision": "Two native passes rejected old scene-crop tiling due to visible plants, mirrors and grids. Exactly two purpose-made object-free tiles generated; normal 512px world repeat replaces all scene crop sampling. Soft banks, inside-bank roots and monotonic stems retained. User rejected rigid monotonous shores and dense initial resource sites. 0.29 replaces actual boundary and scatters potential flower positions; resource growth becomes two paid ranks.",
@@ -452,6 +440,16 @@
       "honey-pages/guide.webp": "a3c1d3b45f62fa1234509448e751ffa5b2f332c29ecf5f963fdefe7878811fd4",
       "honey-pages/guide-violet.webp": "2d3d2da8de1e3e814df569c7b0a6dc2cb34848c46745feb87292ec78867a17f1"
     }
+  },
+  "butterfly_silhouette_0338": {
+    "date": "2026-12-05",
+    "tool": "Built-in ImageGen edit of the 0.33.7 butterfly sheet.",
+    "prompt": "Keep the two periwinkle wings, cream scallops, teardrop spots and warm painted light. Reduce the head relative to the forewing, slim the clubbed antennae, and give the elongated thorax three clearly separated, bent near-side legs in both right-facing flight poses. Refine at field scale with a slightly fuller face and clearer, warm-edged feet.",
+    "editable_source": "docs/art/honey-regional-creatures/butterfly-poses.png",
+    "source_sha256": "c159e00e4637bc90453e181ac6ec6c1283c7498556fb9d767c901022db20970c",
+    "runtime": "honey-butterfly-poses.webp",
+    "runtime_sha256": "52bd149de88ef6f86a8df6f778d74e2b0cfb3fa437d6c8e9c20e27a4bf0575bf",
+    "registration": "The near-side eye shares one anchor across both 256 × 192 frames. Pollen stays on the trailing wing margin in each pose."
   },
   "four_gardens_0340": {
     "hedge_plate": {
