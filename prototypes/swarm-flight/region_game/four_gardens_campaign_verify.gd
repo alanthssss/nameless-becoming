@@ -58,6 +58,13 @@ func visit_and_collect(m,where:String,n:int) -> void:
 	m.sell()
 
 func _initialize() -> void:
+	var original:=Model.new()
+	var old:Dictionary=original.to_payload()
+	old.version=3
+	old.erase("campaign")
+	old.profile.cargo={"blue":2,"rose":0}
+	check(original.restore_payload(old),"load original basket")
+	check(original.campaign_economy.goods.quantity(["hand"],{"area":"pond","colour":"blue"})==2,"shop counts old honey before the first new departure")
 	var m=Model.new()
 	m.coins=500000
 	m.materials={"fiber":50000,"resin":50000}

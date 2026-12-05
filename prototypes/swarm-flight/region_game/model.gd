@@ -339,7 +339,7 @@ func restore_payload(data) -> bool:
 	else:
 		if next_profile.visited_meadow: candidate.garden_visited.append("meadow")
 		if next_profile.trip_index>0: candidate.garden_visited.append("pond")
-		# Only previously sold purple honey proves its origin; old blue totals could include rescued loads.
+		candidate.campaign_economy.goods.adopt_legacy(candidate)
 	for id in extra:
 		if not candidate._missing_prerequisite(Catalog.rank(id)).is_empty(): return false
 		for requirement in candidate.rank_world_conditions(id):
@@ -421,6 +421,7 @@ func _load_campaign(c: Variant) -> bool:
 	cargo = c.basket.duplicate()
 	garden_stock = c.stock.duplicate()
 	garden_materials = c.materials.duplicate()
+	campaign_economy.goods.adopt_legacy(self)
 	returned_nectar = c.brought.duplicate()
 	returned_acorns = int(c.acorns)
 	departure_stock = int(c.start_stock)

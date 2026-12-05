@@ -72,7 +72,8 @@ func _build_hud() -> void:
 
 func _build_shop() -> void:
 	super._build_shop()
-	shop_origins = text_line(shop_goods,"",16,Color("fff0c4"),true)
+	shop_origins = text_line(shop_goods,"",17,Color("fff0c4"),true)
+	shop_goods.move_child(shop_origins,0)
 	shop_material_stock = text_line(shop_goods,"",16,Color("ffde94"),true)
 
 func _refresh_shop() -> void:
@@ -82,11 +83,10 @@ func _refresh_shop() -> void:
 	shop_material_stock.visible = shop_origins.visible
 	if not shop_origins.visible: return
 	var stocks := [int(m.cargo.blue),int(m.cargo.rose),int(m.garden_stock.forest),int(m.garden_stock.hedge)]
-	var origin_lines := PackedStringArray()
-	for i in m.AREAS.size():
-		var region: String = m.AREAS[i]
-		origin_lines.append("%s %d" % [m.area_title(region),stocks[i]])
-	shop_origins.text = "待售产地　"+"　".join(origin_lines)
+	shop_origins.text = "产地　池岸 %d　紫花地 %d　林缘 %d　花篱 %d" % stocks
+	var goods = m.campaign_economy.goods
+	for colour in shop_counts:
+		shop_counts[colour].text = "%d 份" % goods.quantity(goods.HAND,{"colour":colour})
 	var wallet: Array = m.growth_wallet()
 	shop_material_stock.text = "蝶粉 %d　画眉羽 %d　橡果 %d　蛛丝 %d" % wallet.slice(1)
 	if shop_recap.visible:
